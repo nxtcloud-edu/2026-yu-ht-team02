@@ -104,6 +104,16 @@ class AddProductTest(unittest.TestCase):
         with self.assertRaises(db.DataError):
             db.add_product(self.conn, "내 브랜드", "긴 제조사", "serum", "정제수", manufacturer="가" * 81)
 
+    def test_product_without_ingredient_list_gets_ingredients_from_name(self):
+        product_id = self.conn.execute("INSERT INTO products (brand, name, category) "
+                                       "VALUES ('시험', '레티날 300ppm 크림', 'moisturizer') RETURNING id").fetchone()["id"]
+        product = db.products(self.conn, [product_id])[0]
+        self.assertEqual([(i["name"], i["percent"], i["active"], i["inferred"]) for i in product["ingredients"]],
+                         [("레티날", 0.03, True, True)])
+        # 성분표가 있는 제품은 추정하지 않는다.
+        retinol = next(p for p in db.products(self.conn) if p["name"] == "레티놀 0.3% 세럼")
+        self.assertFalse(any(i["inferred"] for i in retinol["ingredients"]))
+
     def test_bad_values_are_refused_and_nothing_is_saved(self):
         cases = [("", "a", "serum", "정제수"), ("a", "a", "mask", "정제수"),
                  ("a", "a", "serum", " , "), ("a", "a", "serum", "레티놀 150%")]

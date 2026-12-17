@@ -113,7 +113,30 @@ class PlannerTest(unittest.TestCase):
     def test_registered_product_keeps_its_percent(self):
         product_id, _ = db.add_product(self.conn, "내 브랜드", "고함량 세럼", "serum", "나이아신아마이드 20%, 글리세린")
         plan = planner.make_plan(self.conn, [product_id], "oily")
-        self.assertEqual(plan["usage"][0]["keyActives"], [{"name": "나이아신아마이드", "percent": 20.0}])
+        self.assertEqual(plan["usage"][0]["keyActives"], [{"name": "나이아신아마이드", "percent": 20.0, "inferred": False}])
+
+    def bare(self, name, category):
+        """성분표 없이 제품명만 있는 제품을 넣는다(RDS의 지금 제품과 같은 꼴)."""
+        return self.conn.execute("INSERT INTO products (brand, name, category, price, rating) "
+                                 "VALUES ('시험', %s, %s, 10000, 4.5) RETURNING id", [name, category]).fetchone()["id"]
+
+    def test_products_without_ingredient_list_are_judged_from_name(self):
+        retinal = self.bare("레티날 300ppm 크림", "moisturizer")
+        acids = self.bare("아하/바하 클래리파잉 토너", "toner")
+        plan = planner.make_plan(self.conn, [retinal, acids], "sensitive")
+        usage = {u["id"]: u for u in plan["usage"]}
+        self.assertEqual(usage[retinal]["keyActives"], [{"name": "레티날", "percent": 0.03, "inferred": True}])
+        self.assertEqual((usage[retinal]["slots"], usage[retinal]["startPerWeek"]), (["PM"], 2))
+        self.assertIn("avoid", {c["severity"] for c in plan["conflicts"]})
+        days = lambda pid: {r["day"] for r in plan["schedule"] for s in planner.SLOTS if any(x["id"] == pid for x in r[s]["steps"])}
+        self.assertFalse(days(retinal) & days(acids))
+        self.assertEqual(plan["recovery"]["needed"], 3)
+        self.assertTrue(any("제품명에 적힌 성분만으로" in w for w in plan["warnings"]))
+
+    def test_product_with_unknown_ingredients_is_flagged_not_called_safe(self):
+        mystery = self.bare("지우개패드", "treatment")
+        plan = planner.make_plan(self.conn, [mystery, self.ids["약산성 폼 클렌저"]], "oily")
+        self.assertTrue(any("성분을 알 수 없는 제품 1개(지우개패드)" in w for w in plan["warnings"]))
 
     def test_bad_input_is_refused(self):
         for ids, skin in (([1], "외계인"), ([999], "oily"), ([], "oily")):

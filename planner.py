@@ -54,6 +54,7 @@ def make_plan(conn, product_ids, skin_type):
     usage = [decide_usage(p, families, limits) for p in products]
     needed = skin["recoveryNights"] if any(u["strong"] for u in usage) else 0
     grid, warnings = arrange_week(usage, rules, needed)
+    warnings = data_warnings(products) + warnings
     recovery_days = pick_recovery_nights(grid, needed)
     if len(recovery_days) < needed:
         warnings.append(f"회복 밤을 주 {needed}회 남기지 못했습니다(지금 {len(recovery_days)}회). "
@@ -62,6 +63,20 @@ def make_plan(conn, product_ids, skin_type):
             "usage": [public_usage(u) for u in usage], "schedule": week_table(grid, recovery_days),
             "recovery": recovery_info(products, recovery_days, needed), "warnings": warnings,
             "disclaimer": DISCLAIMER}
+
+
+def data_warnings(products):
+    """성분 정보가 부족한 제품을 알린다. 모르는 것을 안전하다고 보지 않게 루틴 위에 먼저 띄운다."""
+    unknown = [p["name"] for p in products if not p["ingredients"]]
+    guessed = [p["name"] for p in products if p["ingredients"] and all(i["inferred"] for i in p["ingredients"])]
+    warnings = []
+    if unknown:
+        warnings.append(f"성분을 알 수 없는 제품 {len(unknown)}개({', '.join(unknown)})는 매일 쓰는 기본 제품으로 두었고 "
+                        "겹침 검사에서 빠졌습니다. 각질·여드름·레티놀 성분이 든 제품이면 '직접 등록'으로 전성분을 적어 주세요.")
+    if guessed:
+        warnings.append(f"성분표가 없는 제품 {len(guessed)}개는 제품명에 적힌 성분만으로 판단했습니다. "
+                        "제품명에 없는 성분은 반영하지 못했습니다.")
+    return warnings
 
 
 def find_duplicates(products):
@@ -218,9 +233,14 @@ def week_table(grid, recovery_days):
     return rows
 
 
+def active_list(product):
+    """제품의 활성 성분과 함량. inferred가 참이면 제품명에서 추정한 성분이다."""
+    return [{"name": i["name"], "percent": i["percent"], "inferred": i["inferred"]}
+            for i in product["ingredients"] if i["active"]]
+
+
 def step(product):
-    return {"id": product["id"], "name": product["name"], "category": product["category"],
-            "actives": [{"name": i["name"], "percent": i["percent"]} for i in product["ingredients"] if i["active"]]}
+    return {"id": product["id"], "name": product["name"], "category": product["category"], "actives": active_list(product)}
 
 
 def effects_of(product):
@@ -244,6 +264,6 @@ def public_usage(item):
         ramp = f"1~2주는 주 {item['start']}회. 자극이 없으면 2주마다 1회씩 늘려 주 {item['target']}회까지."
     return {"id": product["id"], "name": product["name"], "category": product["category"],
             "families": product["families"], "irritation": item["irritation"],
-            "keyActives": [{"name": i["name"], "percent": i["percent"]} for i in product["ingredients"] if i["active"]],
+            "keyActives": active_list(product),
             "effects": effects_of(product), "slots": item["slots"], "days": [DAYS[d] for d in item["days"]],
             "startPerWeek": item["start"], "targetPerWeek": item["target"], "ramp": ramp, "notes": item["notes"]}
