@@ -51,6 +51,13 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(len(body["schedule"]), 7)
         self.assertTrue(body["disclaimer"])
 
+    def test_screen_files_are_served(self):
+        for path, kind in (("/", "text/html"), ("/static/app.js", "text/javascript"), ("/static/style.css", "text/css")):
+            with self.subTest(path=path):
+                with urllib.request.urlopen(self.base + path) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertTrue(response.headers["Content-Type"].startswith(kind))
+
     def test_bad_requests(self):
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": "1", "skinType": "oily"})[0], 400)
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": [1], "skinType": "x"})[0], 400)
