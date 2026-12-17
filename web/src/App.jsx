@@ -19,6 +19,7 @@ import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
+const DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 function loadSaved() {
   try {
@@ -159,6 +160,7 @@ export default function App() {
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
         {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
         <div className="board-wrap">
+          <span className="watermark" key={focus.day} aria-hidden="true">{DAY_CODES[focus.day]}</span>
           <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} onFocus={onFocus} onOpen={setDetail} />
         </div>
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
