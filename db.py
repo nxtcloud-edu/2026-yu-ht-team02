@@ -56,11 +56,17 @@ CREATE TABLE IF NOT EXISTS conflict_rules (
 """
 
 
-def connect(path):
-    """DB를 열고, 표를 만들고, 비어 있으면 목업 데이터를 넣는다."""
+def open_db(path):
+    """준비된 DB를 연다. 표와 데이터는 connect()가 먼저 만들어 둔다."""
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def connect(path):
+    """DB를 열고, 표를 만들고, 비어 있으면 목업 데이터를 넣는다."""
+    conn = open_db(path)
     conn.executescript(SCHEMA)
     if conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0:
         _seed(conn)
