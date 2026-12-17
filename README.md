@@ -7,9 +7,11 @@
 
 ## 실행
 
-Python 3.10 이상과 Node.js 20 이상이 필요합니다. Python 패키지는 없습니다.
+Python 3.10 이상, Node.js 20 이상, PostgreSQL(지금은 AWS RDS)이 필요합니다.
 
 ```sh
+pip install -r requirements.txt     # psycopg
+python migrate.py                   # 표를 만들고 바꿉니다. 비어 있으면 목업 데이터를 넣습니다
 python server.py                    # API 서버 http://127.0.0.1:8800
 cd web && npm install && npm run dev   # 화면 http://127.0.0.1:5173 (고치면 바로 바뀝니다)
 python -m unittest discover tests   # 테스트
@@ -18,8 +20,16 @@ python -m unittest discover tests   # 테스트
 화면은 `web/`의 React(Vite) 앱입니다. 개발 서버가 `/api`와 `/uploads` 요청을 API 서버로 넘깁니다.
 API 서버(8800)가 직접 내는 화면(`static/`)은 React로 옮기기 전의 화면이며, 다음 작업에서 React 빌드로 바꿉니다.
 
-설정은 `.env`에서 읽습니다. 값과 뜻은 `.env.example`을 보세요. DB 파일(`skinary.db`)은 처음 실행할 때 만들어지고 목업 데이터가 들어갑니다.
-DB 형식이 바뀌면 서버가 옛 파일을 고치지 않고 멈춥니다. 그때는 서버를 끄고 이 파일을 옮기거나 지운 뒤 다시 켭니다.
+설정은 `.env`에서 읽습니다. 값과 뜻은 `.env.example`을 보세요. DB 비밀번호는 `.env`에만 적고 커밋하지 않습니다.
+
+## DB와 마이그레이션
+
+- DB는 PostgreSQL입니다. 앱 표는 `app` 스키마에 있습니다. 서버는 연결 묶음(pool)으로 요청마다 연결을 빌려 씁니다.
+- 표를 만들고 바꾸는 일은 `migrations/`의 번호 붙은 SQL 파일(`NNNN_설명.sql`)로만 합니다. `python migrate.py`가 적용하지 않은 파일을 번호 순서대로 하나씩 트랜잭션으로 적용하고, 기록을 `public.schema_migrations`에 남깁니다. `--status`는 적용한 것과 남은 것만 보여 줍니다.
+- 적용한 파일은 고치지 않습니다. 바꿀 것은 다음 번호의 새 파일로 만듭니다. 적용한 파일의 내용이 바뀌면 `migrate.py`와 서버가 멈춥니다.
+- 적용하지 않은 마이그레이션이 있으면 서버가 켜지지 않습니다.
+- 운영 DB에 새 마이그레이션을 적용하기 전에는 RDS 스냅샷을 먼저 만듭니다.
+- 테스트는 같은 DB 서버에 임시 데이터베이스(`skinary_test_무작위`)를 만들어 마이그레이션을 적용하고, 끝나면 지웁니다. 앱이 쓰는 데이터베이스(`SKINARY_DB_NAME`)에는 손대지 않습니다. 계정에 데이터베이스를 만들 권한(CREATEDB)이 있어야 합니다.
 
 ## 화면
 
@@ -72,6 +82,7 @@ DB 형식이 바뀌면 서버가 옛 파일을 고치지 않고 멈춥니다. �
 | `conflict_rules` | 계열 쌍, 심각도(`avoid`, `caution`), 조언, 근거 |
 | `concerns`, `concern_ingredients` | 피부 고민과 필요한 성분, 까닭 |
 
+표는 `app` 스키마에 있고, 정의는 `migrations/0001_app.sql`에 있습니다.
 목업 데이터는 `seed.py`에 있습니다. 실제로 쓰기 전에 규칙마다 근거(`source`)를 확인해서 채워야 합니다. 처방약은 다루지 않습니다.
 
 ## API
@@ -95,14 +106,16 @@ DB 형식이 바뀌면 서버가 옛 파일을 고치지 않고 멈춥니다. �
 | `server.py` | API 서버. 올린 사진(`uploads/`)도 냅니다. `127.0.0.1`에서만 엽니다 |
 | `planner.py` | 겹침 검사, 회복 밤, 한 주 루틴 |
 | `recommend.py` | 고민별 추천과 정렬 |
-| `db.py` | SQLite 스키마, 조회, 제품 직접 등록(전성분 읽기) |
+| `db.py` | PostgreSQL 접속, 조회, 목업 데이터 넣기, 제품 직접 등록(전성분 읽기) |
+| `migrate.py`, `migrations/` | 마이그레이션 실행기와 번호 붙은 SQL 파일 |
 | `seed.py` | 목업 데이터 |
 | `web/` | React 화면. `src/App.jsx`가 상태와 흐름을, 나머지 파일이 달력과 각 칸을 맡습니다 |
 | `static/` | React로 옮기기 전의 화면 |
-| `tests/` | 단위 테스트와 API 테스트 |
+| `tests/` | 단위 테스트와 API 테스트. `tests/pg.py`가 임시 데이터베이스를 만들고 지웁니다 |
 
 ## 다음 단계로 생각해 둔 것
 
+- 검수된 참조 데이터(제품·라벨·처방·근거·위험 규칙)를 담을 `catalog` 스키마 추가.
 - API 서버가 React 빌드(`web/dist`)를 내게 하고 `static/`을 지우기.
 - 사진에서 성분을 읽는 일과 제품 이름으로 성분을 찾는 일을 AI에게 맡기기. 찾은 성분은 사람이 확인한 뒤 등록합니다.
 - `planner.make_plan`과 `recommend.recommend`를 MCP 도구로 감싸 사용자가 쓰는 AI에서 부르게 하기.
