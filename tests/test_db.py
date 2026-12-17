@@ -95,6 +95,15 @@ class AddProductTest(unittest.TestCase):
         db.add_product(self.conn, "다른 브랜드", "내 세럼", "serum", "정제수")
         self.assertEqual(len(db.products(self.conn)), len(seed.PRODUCTS) + 2)
 
+    def test_manufacturer_is_saved_or_left_unknown(self):
+        made, _ = db.add_product(self.conn, "내 브랜드", "제조사 있는 세럼", "serum", "정제수", manufacturer="  코스맥스  ")
+        blank, _ = db.add_product(self.conn, "내 브랜드", "제조사 없는 세럼", "serum", "정제수", manufacturer="   ")
+        found = {p["id"]: p["manufacturer"] for p in db.products(self.conn, [made, blank])}
+        self.assertEqual(found, {made: "코스맥스", blank: None})
+        self.assertTrue(all(p["manufacturer"] is None for p in db.products(self.conn) if not p["custom"]))
+        with self.assertRaises(db.DataError):
+            db.add_product(self.conn, "내 브랜드", "긴 제조사", "serum", "정제수", manufacturer="가" * 81)
+
     def test_bad_values_are_refused_and_nothing_is_saved(self):
         cases = [("", "a", "serum", "정제수"), ("a", "a", "mask", "정제수"),
                  ("a", "a", "serum", " , "), ("a", "a", "serum", "레티놀 150%")]

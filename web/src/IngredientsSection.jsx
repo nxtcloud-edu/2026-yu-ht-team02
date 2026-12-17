@@ -25,7 +25,7 @@ export default function IngredientsSection({ products }) {
               return (
                 <div key={p.id} className="ingredient-card">
                   <div className="name">{productLabel(p)}</div>
-                  <div className="muted small">{CATEGORIES[p.category]}</div>
+                  <div className="muted small">{CATEGORIES[p.category]}{p.manufacturer && ` · 제조 ${p.manufacturer}`}</div>
                   <div className="key">{actives.length ? actives.map(percentText).join(", ") : "활성 성분 없음 · 기본 제품"}</div>
                   <div className="chips">{effectsOf(p).map((e) => <span key={e} className="chip">{e}</span>)}</div>
                   {unknown.length > 0 && (

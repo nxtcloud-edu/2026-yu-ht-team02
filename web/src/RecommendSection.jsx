@@ -6,7 +6,7 @@ function RecommendRow({ product, have, warnSensitive, onOwned }) {
     <li className="rec-row">
       <div className="rec-text">
         <div className="name">{productLabel(product)}</div>
-        <div className="muted small">{CATEGORIES[product.category]}</div>
+        <div className="muted small">{CATEGORIES[product.category]}{product.manufacturer && ` · 제조 ${product.manufacturer}`}</div>
         <div className="facts">
           <span className="fact key">{product.matched.map(percentText).join(", ")}</span>
           <span className="fact">★ {product.rating.toFixed(1)} · 후기 {product.reviewCount.toLocaleString("ko-KR")}</span>
