@@ -12,13 +12,14 @@ Python 3.10 이상, Node.js 20 이상, PostgreSQL(지금은 AWS RDS)이 필요�
 ```sh
 pip install -r requirements.txt     # psycopg
 python migrate.py                   # 표를 만들고 바꿉니다. 비어 있으면 목업 데이터를 넣습니다
-python server.py                    # API 서버 http://127.0.0.1:8800
-cd web && npm install && npm run dev   # 화면 http://127.0.0.1:5173 (고치면 바로 바뀝니다)
+cd web && npm install && npm run build && cd ..   # 화면 빌드(web/dist)
+python server.py                    # API와 화면 http://127.0.0.1:8800
+cd web && npm run dev               # 화면을 고칠 때 http://127.0.0.1:5173 (고치면 바로 바뀝니다)
 python -m unittest discover tests   # 테스트
 ```
 
-화면은 `web/`의 React(Vite) 앱입니다. 개발 서버가 `/api`와 `/uploads` 요청을 API 서버로 넘깁니다.
-API 서버(8800)가 직접 내는 화면(`static/`)은 React로 옮기기 전의 화면이며, 다음 작업에서 React 빌드로 바꿉니다.
+화면은 `web/`의 React(Vite) 앱입니다. API 서버가 빌드한 화면(`web/dist`)을 내고, 빌드가 없으면 화면 주소에 `503`과 빌드 방법을 답합니다.
+개발 서버(5173)는 `/api`와 `/uploads` 요청을 API 서버로 넘깁니다.
 
 설정은 `.env`에서 읽습니다. 값과 뜻은 `.env.example`을 보세요. DB 비밀번호는 `.env`에만 적고 커밋하지 않습니다.
 
@@ -97,25 +98,25 @@ API 서버(8800)가 직접 내는 화면(`static/`)은 React로 옮기기 전의
 | `POST /api/plan` `{"productIds", "skinType"}` | 겹침, 회복 밤, 한 주 루틴 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
 | `GET /api/recommendations?concerns=acne,pores&sort=score` | 고민별 추천 | `{"sort", "sortName", "concerns": [{"code", "name", "ingredients", "products", "total"}]}` |
 
-틀린 입력은 `400`, 너무 큰 사진은 `413`입니다.
+틀린 입력은 `400`, 너무 큰 사진(5MB 초과)이나 JSON 본문(1MB 초과)은 `413`입니다. `productIds`는 60개까지입니다.
+예상하지 못한 서버 오류는 서버 기록에 남기고 `500 {"error"}`로 답합니다. 오류 내용은 응답에 넣지 않습니다.
+`/api/`와 `/uploads/`가 아닌 주소는 화면 빌드에서 냅니다. 빌드의 `assets/` 파일(이름에 내용 해시가 붙음)과 올린 사진은 오래 캐시하고, `index.html`은 매번 새로 읽습니다.
 
 ## 구조
 
 | 파일 | 하는 일 |
 |---|---|
-| `server.py` | API 서버. 올린 사진(`uploads/`)도 냅니다. `127.0.0.1`에서만 엽니다 |
+| `server.py` | API 서버. 화면 빌드(`web/dist`)와 올린 사진(`uploads/`)도 냅니다. `127.0.0.1`에서만 엽니다 |
 | `planner.py` | 겹침 검사, 회복 밤, 한 주 루틴 |
 | `recommend.py` | 고민별 추천과 정렬 |
 | `db.py` | PostgreSQL 접속, 조회, 목업 데이터 넣기, 제품 직접 등록(전성분 읽기) |
 | `migrate.py`, `migrations/` | 마이그레이션 실행기와 번호 붙은 SQL 파일 |
 | `seed.py` | 목업 데이터 |
 | `web/` | React 화면. `src/App.jsx`가 상태와 흐름을, 나머지 파일이 달력과 각 칸을 맡습니다 |
-| `static/` | React로 옮기기 전의 화면 |
 | `tests/` | 단위 테스트와 API 테스트. `tests/pg.py`가 임시 데이터베이스를 만들고 지웁니다 |
 
 ## 다음 단계로 생각해 둔 것
 
 - 검수된 참조 데이터(제품·라벨·처방·근거·위험 규칙)를 담을 `catalog` 스키마 추가.
-- API 서버가 React 빌드(`web/dist`)를 내게 하고 `static/`을 지우기.
 - 사진에서 성분을 읽는 일과 제품 이름으로 성분을 찾는 일을 AI에게 맡기기. 찾은 성분은 사람이 확인한 뒤 등록합니다.
 - `planner.make_plan`과 `recommend.recommend`를 MCP 도구로 감싸 사용자가 쓰는 AI에서 부르게 하기.
