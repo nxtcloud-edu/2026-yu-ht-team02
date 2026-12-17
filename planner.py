@@ -230,8 +230,9 @@ def effects_of(product):
 
 def recovery_info(products, recovery_days, needed):
     """회복 밤 요일과, 그 밤에 쓸 진정·장벽 제품."""
-    helpers = [p["name"] for p in products if p["irritation"] == 0 and RECOVERY_EFFECTS & set(effects_of(p))]
-    return {"needed": needed, "days": [DAYS[d] for d in recovery_days], "products": helpers,
+    helpers = [p for p in products if p["irritation"] == 0 and RECOVERY_EFFECTS & set(effects_of(p))]
+    return {"needed": needed, "days": [DAYS[d] for d in recovery_days], "products": [p["name"] for p in helpers],
+            "productIds": [p["id"] for p in helpers],
             "advice": RECOVERY_ADVICE if needed else "", "missing": bool(needed) and not helpers}
 
 

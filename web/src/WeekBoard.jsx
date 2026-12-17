@@ -4,6 +4,7 @@
 // 칸을 누르면 그때의 자세한 루틴을 연다.
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { CATEGORIES, DAY_NAMES, KIND_NAMES, SLOT_NAMES, SLOTS, percentText } from "./labels.js";
+import { useLabel } from "./ProductNames.jsx";
 
 const EMPTY = { kind: "empty", steps: [] };
 
@@ -46,6 +47,7 @@ export function MoonIcon() {
 }
 
 function Cell({ plan, day, slot, onOpen }) {
+  const label = useLabel();
   const info = slotOf(plan, day, slot);
   // 칸에는 이때 실제로 함께 쓰게 된 겹침만 표시한다. 다른 날로 나눠 둔 규칙은 자세히 팝업에서 알려 준다.
   const here = new Set(info.steps.map((s) => s.id));
@@ -67,7 +69,7 @@ function Cell({ plan, day, slot, onOpen }) {
             <li key={s.id} style={{ "--i": i }}>
               <span className="cell-order">{String(i + 1).padStart(2, "0")}</span>
               <span className="cell-text">
-                <span className="cell-name">{s.name}</span>
+                <span className="cell-name">{label(s.id, s.name)}</span>
                 <span className="cell-cat">{CATEGORIES[s.category]}</span>
                 {s.actives.length > 0 && <span className="actives">{s.actives.map(percentText).join(", ")}</span>}
               </span>

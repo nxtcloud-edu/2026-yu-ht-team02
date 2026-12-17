@@ -69,6 +69,7 @@ class PlannerTest(unittest.TestCase):
         recovery = plan["recovery"]
         self.assertEqual((recovery["needed"], len(recovery["days"])), (1, 1))
         self.assertEqual(recovery["products"], ["세라마이드 장벽 크림"])
+        self.assertEqual(recovery["productIds"], [self.ids["세라마이드 장벽 크림"]])
         for day in recovery["days"]:
             index = planner.DAYS.index(day)
             self.assertEqual(plan["schedule"][index]["PM"]["kind"], "recovery")

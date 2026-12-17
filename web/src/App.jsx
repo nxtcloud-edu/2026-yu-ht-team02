@@ -7,6 +7,7 @@ import { api } from "./api.js";
 import DayDetail from "./DayDetail.jsx";
 import IngredientsSection from "./IngredientsSection.jsx";
 import Popup from "./Popup.jsx";
+import { ProductNames } from "./ProductNames.jsx";
 import ProductsSection from "./ProductsSection.jsx";
 import RecommendSection from "./RecommendSection.jsx";
 import RulesSection from "./RulesSection.jsx";
@@ -17,6 +18,7 @@ import WeekBoard from "./WeekBoard.jsx";
 import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES } from "./labels.js";
 
 const SAVED = "skinary.v2";
+const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
 const DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 function loadSaved() {
@@ -150,6 +152,7 @@ export default function App() {
   }
 
   return (
+    <ProductNames products={catalog?.products || NO_PRODUCTS}>
     <div className="app" data-slot={focus.slot}>
       <Sidebar current={panel} counts={counts} onOpen={setPanel} />
       <main className="stage">
@@ -181,5 +184,6 @@ export default function App() {
         {detail && <DayDetail plan={plan} selected={detail} />}
       </Popup>
     </div>
+    </ProductNames>
   );
 }

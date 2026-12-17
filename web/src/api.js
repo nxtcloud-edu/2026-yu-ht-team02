@@ -2,7 +2,13 @@
 
 async function read(res) {
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || res.statusText);
+  if (!res.ok) {
+    // 상태 코드와 응답 본문을 남긴다. 예: 제품이 이미 있으면 409와 그 제품 번호(productId)가 온다.
+    const error = new Error(data.error || res.statusText);
+    error.status = res.status;
+    error.data = data;
+    throw error;
+  }
   return data;
 }
 

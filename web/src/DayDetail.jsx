@@ -1,8 +1,10 @@
 // 보드에서 고른 때의 루틴(팝업 안): 바르는 순서, 활성 성분 함량, 이때 같이 쓰면 안 되는 제품.
 import { conflictsAt, slotOf } from "./WeekBoard.jsx";
 import { CATEGORIES, KIND_NAMES, SEVERITY, percentText } from "./labels.js";
+import { useLabel } from "./ProductNames.jsx";
 
 export default function DayDetail({ plan, selected }) {
+  const label = useLabel();
   const { day, slot } = selected;
   const info = slotOf(plan, day, slot);
   const usage = new Map((plan?.usage || []).map((u) => [u.id, u]));
@@ -19,7 +21,7 @@ export default function DayDetail({ plan, selected }) {
         <ol className="steps">
           {info.steps.map((s) => (
             <li key={s.id}>
-              <span className="step-name">{s.name}</span>
+              <span className="step-name">{label(s.id, s.name)}</span>
               <span className="muted small">{CATEGORIES[s.category]}</span>
               {s.actives.length > 0 && <span className="actives">{s.actives.map(percentText).join(", ")}</span>}
             </li>
@@ -34,8 +36,8 @@ export default function DayDetail({ plan, selected }) {
           <p key={c.products.join("-") + c.families.join("-")} className={`note ${c.severity}`}>
             <b>{SEVERITY[c.severity]}</b>
             {other === undefined
-              ? <>{c.names.join(" + ")}을(를) 이때 함께 씁니다. </>
-              : <>{c.names[c.products.indexOf(other)]}{days.length > 0 && <>은(는) {days.join("·")}에 씁니다</>}. </>}
+              ? <>{c.products.map((id, i) => label(id, c.names[i])).join(" + ")}을(를) 이때 함께 씁니다. </>
+              : <>{label(other, c.names[c.products.indexOf(other)])}{days.length > 0 && <>은(는) {days.join("·")}에 씁니다</>}. </>}
             {c.advice}
           </p>
         );

@@ -1,13 +1,17 @@
 // 내가 쓰는 화장품(팝업): 넣은 제품 목록, 브랜드·제품명·성분으로 찾기, 사진 올리기, 직접 등록.
 import { useState } from "react";
 import { api, uploadPhoto } from "./api.js";
-import { CATEGORIES, normalize } from "./labels.js";
+import { CATEGORIES, MATCH_NAMES, productLabel, searchProducts } from "./labels.js";
 
-function ProductLine({ product }) {
+// kind는 찾기 결과가 왜 걸렸는지(이름 일치, 이름에 포함, 브랜드, 성분). 이름이 그대로 맞은 것은 진하게 보인다.
+function ProductLine({ product, kind }) {
   return (
     <div>
-      <div className="name">{product.name}</div>
-      <div className="muted small">{product.brand} · {CATEGORIES[product.category]}</div>
+      <div className="name">{productLabel(product)}</div>
+      <div className="muted small">
+        {CATEGORIES[product.category]}
+        {kind && <> <span className={`chip${kind === "exact" ? " effect" : ""}`}>{MATCH_NAMES[kind]}</span></>}
+      </div>
     </div>
   );
 }
@@ -20,9 +24,9 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
   const [registerNote, setRegisterNote] = useState("");
 
   const mine = products.filter((p) => owned.includes(p.id));
-  const q = normalize(query);
-  const shown = products.filter((p) => !q ||
-    [p.brand, p.name, ...p.ingredients.flatMap((i) => [i.name, i.inci])].some((w) => normalize(w).includes(q)));
+  const shown = searchProducts(products, query);
+  const searching = query.trim() !== "";
+  const hasExact = shown.some((hit) => hit.kind === "exact");
 
   async function choosePhoto(event) {
     const file = event.target.files[0];
@@ -52,7 +56,13 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
         : "등록했습니다.");
       onRegistered(result.product);
     } catch (error) {
-      setRegisterNote(`등록하지 못했습니다: ${error.message}`);
+      if (error.status === 409 && error.data?.productId) {
+        // 같은 브랜드와 제품명이 이미 있다. 새로 만들지 않고 그 제품을 넣는다.
+        onOwned(error.data.productId, true);
+        setRegisterNote(`${error.message} 새로 만들지 않고 그 제품을 내 화장품에 넣었습니다.`);
+      } else {
+        setRegisterNote(`등록하지 못했습니다: ${error.message}`);
+      }
     }
   }
 
@@ -65,23 +75,26 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
           <div key={p.id} className="owned-item">
             {p.photo && <img className="thumb" src={p.photo} alt="" />}
             <ProductLine product={p} />
-            <button type="button" className="icon" aria-label={`${p.name} 빼기`} onClick={() => onOwned(p.id, false)}>✕</button>
+            <button type="button" className="icon" aria-label={`${productLabel(p)} 빼기`} onClick={() => onOwned(p.id, false)}>✕</button>
           </div>
         ))}
       </div>
 
       <div className="add-grid">
         <div>
-          <h3>브랜드·제품명으로 찾기</h3>
+          <h3>제품명으로 찾기</h3>
           <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="예: 샘플더마, 레티놀, 나이아신아마이드" aria-label="제품 찾기" />
+            placeholder="제품명을 그대로 적어 주세요. 예: 샘플더마 레티놀 0.3% 세럼" aria-label="제품 찾기" />
           <div className="catalog">
+            {searching && shown.length > 0 && !hasExact && (
+              <p className="muted small">이름이 정확히 같은 제품은 없습니다. 비슷한 제품을 보여 드립니다.</p>
+            )}
             {shown.length === 0 && <p className="muted small">찾는 제품이 없습니다. 오른쪽 '직접 등록'으로 넣을 수 있습니다.</p>}
-            {shown.map((p) => {
+            {shown.map(({ product: p, kind }) => {
               const have = owned.includes(p.id);
               return (
                 <div key={p.id} className="catalog-row">
-                  <ProductLine product={p} />
+                  <ProductLine product={p} kind={kind} />
                   <button type="button" className={`small${have ? " on" : ""}`} onClick={() => onOwned(p.id, !have)}>
                     {have ? "넣음" : "넣기"}
                   </button>

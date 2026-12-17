@@ -1,12 +1,12 @@
 // 고민별 추천(팝업): 고민 → 필요한 성분 → 추천 제품. 다섯 가지로 정렬하고, 바로 내 루틴에 넣는다.
-import { CATEGORIES, SENSITIVE, percentText, won } from "./labels.js";
+import { CATEGORIES, SENSITIVE, percentText, productLabel, won } from "./labels.js";
 
 function RecommendRow({ product, have, warnSensitive, onOwned }) {
   return (
     <li className="rec-row">
       <div className="rec-text">
-        <div className="name">{product.name}</div>
-        <div className="muted small">{product.brand} · {CATEGORIES[product.category]}</div>
+        <div className="name">{productLabel(product)}</div>
+        <div className="muted small">{CATEGORIES[product.category]}</div>
         <div className="facts">
           <span className="fact key">{product.matched.map(percentText).join(", ")}</span>
           <span className="fact">★ {product.rating.toFixed(1)} · 후기 {product.reviewCount.toLocaleString("ko-KR")}</span>

@@ -16,6 +16,7 @@ cd web && npm install && npm run build && cd ..   # 화면 빌드(web/dist)
 python server.py                    # API와 화면 http://127.0.0.1:8800
 cd web && npm run dev               # 화면을 고칠 때 http://127.0.0.1:5173 (고치면 바로 바뀝니다)
 python -m unittest discover tests   # 테스트
+cd web && npm test                  # 화면의 제품 이름 표시와 찾기 테스트
 ```
 
 화면은 `web/`의 React(Vite) 앱입니다. API 서버가 빌드한 화면(`web/dist`)을 내고, 빌드가 없으면 화면 주소에 `503`과 빌드 방법을 답합니다.
@@ -43,7 +44,7 @@ python -m unittest discover tests   # 테스트
 | 작은 한 주 달력 | 해(아침)·달(저녁) 칸. 진한 칸은 활성 성분을 쓰는 때, 연한 칸은 기본 루틴입니다. 저녁 칸 아래에 쓰는 성분이나 "회복"이 나옵니다. 누르면 보드가 그 요일로 갑니다 |
 | 칸 팝업 | 보드 칸을 누르면 그때 바르는 순서, 활성 성분 함량, 같은 날·같은 때 쓰면 안 되는 제품과 그 제품을 쓰는 요일이 나옵니다 |
 | 메뉴 · 내 피부 | 피부 타입(수부지, 건성, 지성, 민감성)과 피부 고민(여러 개) |
-| 메뉴 · 내 화장품 | 브랜드·제품명·성분으로 찾아 넣기, 사진 올리기, 목록에 없는 제품 직접 등록(전성분 붙여 넣기) |
+| 메뉴 · 내 화장품 | 제품명으로 찾아 넣기, 사진 올리기, 목록에 없는 제품 직접 등록(전성분 붙여 넣기). 제품 이름은 어디서나 "브랜드 제품명" 한 가지 꼴로 보입니다. 찾을 때는 이름이 그대로 맞는 제품이 가장 먼저 나오고, 이름 일부, 브랜드, 성분 순으로 이어지며, 결과마다 왜 걸렸는지 표시합니다. 이름이 정확히 같은 제품이 없으면 그렇게 알려 줍니다 |
 | 메뉴 · 성분 | 내 루틴이 하는 일(효과별 제품 수), 제품마다 활성 성분 함량과 효과 |
 | 메뉴 · 주의 조합 | 같은 날 금지·같은 때 주의 조합, 성분 중복, 회복 밤, 제품별 사용법 |
 | 메뉴 · 추천 | 고민 → 필요한 성분 → 추천 제품. 평균적으로 좋은순, 고함량순, 가성비순, 리뷰 평점순, 후기 많은순으로 정렬하고 바로 루틴에 넣습니다 |
@@ -99,7 +100,7 @@ python -m unittest discover tests   # 테스트
 | `GET /api/skin-types` | 피부 타입 | `{"skinTypes": [{"code", "name", "description", "recoveryNights"}]}` |
 | `GET /api/concerns` | 피부 고민과 필요한 성분, 정렬 방법 | `{"concerns": [{"code", "name", "ingredients"}], "sorts": [{"code", "name"}]}` |
 | `GET /api/products` | 제품과 성분 | `{"products": [{"id", "brand", "name", "category", "price", "volumeMl", "rating", "reviewCount", "custom", "photo", "ingredients": [{"name", "inci", "family", "active", "percent", "effects"}]}]}` |
-| `POST /api/products` `{"brand", "name", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다 |
+| `POST /api/products` `{"brand", "name", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다. 같은 브랜드와 제품명(띄어쓰기·대소문자 무시)이 이미 있으면 새로 만들지 않습니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다. 이미 있으면 `409 {"error", "productId"}`로 그 제품 번호를 알려 줍니다 |
 | `POST /api/photos` | 사진 올리기. 본문이 PNG, JPEG, WEBP 파일입니다(5MB까지) | `201 {"photo", "url", "message"}` |
 | `POST /api/plan` `{"productIds", "skinType"}` | 겹침, 회복 밤, 한 주 루틴 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
 | `GET /api/recommendations?concerns=acne,pores&sort=score` | 고민별 추천 | `{"sort", "sortName", "concerns": [{"code", "name", "ingredients", "products", "total"}]}` |

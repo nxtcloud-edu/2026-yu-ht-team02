@@ -200,6 +200,9 @@ def make_handler(pool, uploads, web):
             parsed = urlparse(self.path)
             try:
                 route(parsed.path, parsed.query)
+            except db.DuplicateProduct as error:
+                # 이미 있는 제품의 번호를 같이 알려서, 화면이 그 제품을 그대로 넣게 한다.
+                self.send_json(409, {"error": str(error), "productId": error.product_id})
             except (recommend.RecommendError, planner.PlanError, db.DataError) as error:
                 self.send_json(400, {"error": str(error)})
             except ApiError as error:
