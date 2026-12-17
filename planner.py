@@ -1,21 +1,27 @@
-"""고른 제품과 피부 타입으로 겹침을 검사하고 첫 주의 사용 계획을 만든다.
+"""고른 제품과 피부 타입으로 겹침을 검사하고 한 주의 아침·저녁 루틴을 만든다.
 
-판단은 모두 DB의 규칙(성분 계열, 겹침 규칙, 피부 타입별 상한)으로 한다. AI를 부르지 않는다.
+판단은 모두 DB의 규칙(성분 계열, 겹침 규칙, 피부 타입별 상한과 회복 밤 수)으로 한다. AI를 부르지 않는다.
 
 순서:
-1. 제품마다 활성 성분 계열을 모은다. 기본 계열은 뺀다.
+1. 제품마다 활성 성분 계열과 자극 단계를 모은다. 기본 계열은 뺀다.
 2. 겹침을 찾는다: 같은 계열이 여러 제품에 있는 중복, 겹침 규칙에 걸리는 제품 쌍.
 3. 제품마다 쓰는 때(아침, 저녁)와 첫 주 횟수, 적응한 뒤 목표 횟수를 정한다.
-4. 요일에 배치한다. avoid 쌍은 같은 날, caution 쌍은 같은 때에 두지 않는다.
+4. 요일에 배치한다. avoid 쌍은 같은 날, caution 쌍과 자극 성분이 겹치는 중복은 같은 때에 두지 않는다.
+   자극이 센 성분을 쓸 때는 피부 타입이 정한 회복 밤 수만큼 그 성분이 없는 밤을 남긴다.
    피할 수 없으면 배치하고 경고를 남긴다.
+5. 회복 밤을 고른다. 센 성분을 쓴 밤 바로 다음 밤을 먼저 고른다.
 """
 
 import db
 
 DAYS = ["월", "화", "수", "목", "금", "토", "일"]
 SLOTS = ["AM", "PM"]
-# 같은 때 안에서 바르는 순서
-CATEGORY_ORDER = ["cleanser", "toner", "serum", "treatment", "moisturizer", "sunscreen"]
+CATEGORY_ORDER = list(db.CATEGORIES)   # 같은 때 안에서 바르는 순서
+# 한 때에 하나만 쓰는 종류. 같은 종류의 활성 제품을 쓰는 때에는 기본 제품을 쉰다.
+ONE_PER_SLOT = {"cleanser", "toner", "moisturizer", "sunscreen"}
+STRONG = 2                             # 이 자극 단계 이상이면 저녁에 쓰고 회복 밤을 따로 둔다
+RECOVERY_EFFECTS = {"장벽강화", "진정"}
+RECOVERY_ADVICE = "이 밤에는 각질·여드름·레티놀 성분을 쉬고 세안, 보습, 장벽 제품만 씁니다."
 DISCLAIMER = "의료 조언이 아닙니다. 목업 규칙으로 만든 계획이며, 자극이 있으면 사용을 멈추고 전문가와 상의하세요."
 
 
@@ -24,10 +30,13 @@ class PlanError(Exception):
 
 
 def make_plan(conn, product_ids, skin_type):
-    """제품 번호들과 피부 타입 코드로 겹침과 주간 계획을 돌려준다."""
-    if skin_type not in {s["code"] for s in db.skin_types(conn)}:
+    """제품 번호들과 피부 타입 코드로 겹침, 회복 밤, 한 주 아침·저녁 루틴을 돌려준다."""
+    skin = next((s for s in db.skin_types(conn) if s["code"] == skin_type), None)
+    if skin is None:
         raise PlanError(f"피부 타입 '{skin_type}'이 없습니다.")
     ids = sorted(set(product_ids))
+    if not ids:
+        raise PlanError("제품을 하나 이상 고릅니다.")
     products = db.products(conn, ids)
     missing = sorted(set(ids) - {p["id"] for p in products})
     if missing:
@@ -37,14 +46,22 @@ def make_plan(conn, product_ids, skin_type):
     limits = db.skin_limits(conn, skin_type)
     for product in products:
         product["families"] = sorted({i["family"] for i in product["ingredients"] if i["active"]})
+        product["irritation"] = max((families[f]["irritation"] for f in product["families"]), default=0)
 
     duplicates = find_duplicates(products)
     conflicts = find_conflicts(products, db.conflict_rules(conn))
+    rules = pair_rules(conflicts, duplicates, families)
     usage = [decide_usage(p, families, limits) for p in products]
-    schedule, warnings = arrange_week(usage, conflicts)
+    needed = skin["recoveryNights"] if any(u["strong"] for u in usage) else 0
+    grid, warnings = arrange_week(usage, rules, needed)
+    recovery_days = pick_recovery_nights(grid, needed)
+    if len(recovery_days) < needed:
+        warnings.append(f"회복 밤을 주 {needed}회 남기지 못했습니다(지금 {len(recovery_days)}회). "
+                        "자극이 센 제품 수를 줄이세요.")
     return {"skinType": skin_type, "duplicates": duplicates, "conflicts": conflicts,
-            "usage": [public_usage(u) for u in usage], "schedule": schedule,
-            "warnings": warnings, "disclaimer": DISCLAIMER}
+            "usage": [public_usage(u) for u in usage], "schedule": week_table(grid, recovery_days),
+            "recovery": recovery_info(products, recovery_days, needed), "warnings": warnings,
+            "disclaimer": DISCLAIMER}
 
 
 def find_duplicates(products):
@@ -52,8 +69,9 @@ def find_duplicates(products):
     owners = {}
     for product in products:
         for family in product["families"]:
-            owners.setdefault(family, []).append(product["name"])
-    return [{"family": f, "products": names} for f, names in sorted(owners.items()) if len(names) > 1]
+            owners.setdefault(family, []).append(product)
+    return [{"family": family, "products": [p["name"] for p in found], "productIds": [p["id"] for p in found]}
+            for family, found in sorted(owners.items()) if len(found) > 1]
 
 
 def find_conflicts(products, rules):
@@ -72,14 +90,36 @@ def find_conflicts(products, rules):
     return found
 
 
+def pair_rules(conflicts, duplicates, families):
+    """(제품, 제품) → "avoid" 또는 "caution". 자극 성분이 겹치는 중복도 같은 때에 두지 않는다."""
+    rules = {}
+
+    def add(a, b, severity):
+        if severity == "avoid" or rules.get((a, b)) != "avoid":
+            rules[(a, b)] = rules[(b, a)] = severity
+
+    for conflict in conflicts:
+        add(*conflict["products"], conflict["severity"])
+    for duplicate in duplicates:
+        if families[duplicate["family"]]["irritation"] < 1:
+            continue   # 나이아신아마이드처럼 자극이 없는 성분은 겹쳐 써도 된다. 알리기만 한다
+        ids = duplicate["productIds"]
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                add(a, b, "caution")
+    return rules
+
+
 def decide_usage(product, families, limits):
     """제품 하나의 쓰는 때와 횟수. 활성 계열 가운데 가장 엄한 값을 따른다."""
     actives = [families[f] for f in product["families"]]
     notes = [limits[f]["note"] for f in product["families"] if f in limits]
+    item = {"product": product, "irritation": product["irritation"], "strong": product["irritation"] >= STRONG,
+            "notes": notes}
     if not actives:
         # 활성 성분이 없는 기본 제품은 매일 쓴다. 선크림은 아침만이다.
         slots = ["AM"] if product["category"] == "sunscreen" else ["AM", "PM"]
-        return {"product": product, "slots": slots, "start": 7, "target": 7, "notes": notes}
+        return {**item, "slots": slots, "start": 7, "target": 7}
 
     caps = [min(f["max_per_week"], limits.get(f["name"], {}).get("max_per_week", 7)) for f in actives]
     target = min(caps)
@@ -93,8 +133,8 @@ def decide_usage(product, families, limits):
         slots = ["AM", "PM"]
     else:
         # 어느 때든 되는 자극 성분은 저녁에 쓴다. 자고 나면 진정할 시간이 있다.
-        slots = ["PM"] if max(f["irritation"] for f in actives) >= 2 else ["AM"]
-    return {"product": product, "slots": slots, "start": start, "target": target, "notes": notes}
+        slots = ["PM"] if item["strong"] else ["AM"]
+    return {**item, "slots": slots, "start": start, "target": target}
 
 
 def spread(count, offset):
@@ -102,15 +142,12 @@ def spread(count, offset):
     return sorted({(offset + round(i * 7 / count)) % 7 for i in range(count)})
 
 
-def arrange_week(usage, conflicts):
-    """요일과 때에 제품을 놓는다. 매일 쓰는 것부터, 횟수가 적고 자극이 센 것은 그다음에 놓는다."""
-    rules = {}
-    for c in conflicts:
-        a, b = c["products"]
-        # 한 쌍에 규칙이 여럿이면 더 엄한 avoid를 남긴다.
-        worse = "avoid" if "avoid" in (c["severity"], rules.get((a, b))) else "caution"
-        rules[(a, b)] = rules[(b, a)] = worse
-    grid = {(d, s): [] for d in range(7) for s in SLOTS}
+def arrange_week(usage, rules, recovery_nights):
+    """요일과 때에 제품을 놓는다. 매일 쓰는 것부터, 같은 횟수면 자극이 센 것부터 놓는다.
+
+    요일 조합은 (겹침 수, 모자라는 회복 밤 수, 이미 놓인 제품 수)가 가장 작은 것을 고른다.
+    """
+    grid = {(day, slot): [] for day in range(7) for slot in SLOTS}
     warnings = []
 
     def clashes(item, days):
@@ -123,27 +160,79 @@ def arrange_week(usage, conflicts):
                         count += 1
         return count
 
-    order = sorted(usage, key=lambda u: (-u["start"], u["product"]["id"]))
-    for item in order:
+    def recovery_shortfall(item, days):
+        strong = {day for day in range(7) if any(u["strong"] for u in grid[(day, "PM")])}
+        if item["strong"]:
+            strong |= set(days)
+        return max(0, recovery_nights - (7 - len(strong)))
+
+    def load(item, days):
+        return sum(len(grid[(day, slot)]) for day in days for slot in item["slots"])
+
+    for item in sorted(usage, key=lambda u: (-u["start"], -u["irritation"], u["product"]["id"])):
         options = [spread(item["start"], offset) for offset in range(7)]
-        load = lambda days: sum(len(grid[(d, s)]) for d in days for s in item["slots"])
-        days = min(options, key=lambda days: (clashes(item, days), load(days)))
+        days = min(options, key=lambda d: (clashes(item, d), recovery_shortfall(item, d), load(item, d)))
         if clashes(item, days):
             warnings.append(f"{item['product']['name']}: 겹침을 피할 요일이 없어 겹치는 날이 있습니다. 횟수를 줄이세요.")
         item["days"] = days
         for day in days:
             for slot in item["slots"]:
                 grid[(day, slot)].append(item)
+    return grid, warnings
 
-    schedule = []
+
+def pick_recovery_nights(grid, needed):
+    """센 성분이 없는 밤 가운데 회복 밤을 고른다. 센 성분을 쓴 밤 바로 다음 밤을 먼저 고른다."""
+    if not needed:
+        return []
+    strong = {day for day in range(7) if any(u["strong"] for u in grid[(day, "PM")])}
+    free = [day for day in range(7) if day not in strong]
+    free.sort(key=lambda day: (0 if (day - 1) % 7 in strong else 1, day))
+    return sorted(free[:needed])
+
+
+def one_per_slot(items):
+    """한 때에 하나만 쓰는 종류는 활성 제품이 있으면 기본 제품을 뺀다. 예: 각질 토너를 쓰는 밤에는 수분 토너를 쉰다."""
+    active_kinds = {u["product"]["category"] for u in items if u["product"]["families"]} & ONE_PER_SLOT
+    return [u for u in items if u["product"]["families"] or u["product"]["category"] not in active_kinds]
+
+
+def week_table(grid, recovery_days):
+    """요일마다 아침·저녁의 종류(active, recovery, basic, empty)와 바르는 순서."""
+    order = lambda u: (CATEGORY_ORDER.index(u["product"]["category"]), u["product"]["id"])
+    rows = []
     for day in range(7):
         row = {"day": DAYS[day]}
         for slot in SLOTS:
-            items = sorted(grid[(day, slot)], key=lambda u: (CATEGORY_ORDER.index(u["product"]["category"]),
-                                                            u["product"]["id"]))
-            row[slot] = [{"id": u["product"]["id"], "name": u["product"]["name"]} for u in items]
-        schedule.append(row)
-    return schedule, warnings
+            items = one_per_slot(sorted(grid[(day, slot)], key=order))
+            if any(u["irritation"] >= 1 for u in items):
+                kind = "active"
+            elif slot == "PM" and day in recovery_days:
+                kind = "recovery"
+            elif items:
+                kind = "basic"
+            else:
+                kind = "empty"
+            row[slot] = {"kind": kind, "steps": [step(u["product"]) for u in items]}
+        rows.append(row)
+    return rows
+
+
+def step(product):
+    return {"id": product["id"], "name": product["name"], "category": product["category"],
+            "actives": [{"name": i["name"], "percent": i["percent"]} for i in product["ingredients"] if i["active"]]}
+
+
+def effects_of(product):
+    """제품의 효과. 성분표 순서대로 겹치지 않게 모은다."""
+    return list(dict.fromkeys(e for i in product["ingredients"] for e in i["effects"]))
+
+
+def recovery_info(products, recovery_days, needed):
+    """회복 밤 요일과, 그 밤에 쓸 진정·장벽 제품."""
+    helpers = [p["name"] for p in products if p["irritation"] == 0 and RECOVERY_EFFECTS & set(effects_of(p))]
+    return {"needed": needed, "days": [DAYS[d] for d in recovery_days], "products": helpers,
+            "advice": RECOVERY_ADVICE if needed else "", "missing": bool(needed) and not helpers}
 
 
 def public_usage(item):
@@ -153,5 +242,7 @@ def public_usage(item):
     if item["target"] > item["start"]:
         ramp = f"1~2주는 주 {item['start']}회. 자극이 없으면 2주마다 1회씩 늘려 주 {item['target']}회까지."
     return {"id": product["id"], "name": product["name"], "category": product["category"],
-            "families": product["families"], "slots": item["slots"], "days": [DAYS[d] for d in item["days"]],
+            "families": product["families"], "irritation": item["irritation"],
+            "keyActives": [{"name": i["name"], "percent": i["percent"]} for i in product["ingredients"] if i["active"]],
+            "effects": effects_of(product), "slots": item["slots"], "days": [DAYS[d] for d in item["days"]],
             "startPerWeek": item["start"], "targetPerWeek": item["target"], "ramp": ramp, "notes": item["notes"]}
