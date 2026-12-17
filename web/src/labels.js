@@ -18,3 +18,41 @@ export const percentText = (ingredient) =>
 export const effectsOf = (product) => [...new Set(product.ingredients.flatMap((i) => i.effects))];
 export const won = (amount) => `${Math.round(amount).toLocaleString("ko-KR")}원`;
 export const normalize = (text) => String(text || "").toLowerCase().replace(/[\s\-_·()]/g, "");
+
+// 제품 이름은 어디서나 "브랜드 제품명" 한 가지 꼴로 쓴다. 제품명이 이미 브랜드로 시작하면 그대로 둔다.
+export function productLabel(product) {
+  const brand = String(product.brand || "").trim();
+  const name = String(product.name || "").trim();
+  return !brand || normalize(name).startsWith(normalize(brand)) ? name : `${brand} ${name}`;
+}
+
+// 찾기 결과가 왜 걸렸는지. 숫자가 작을수록 먼저 보인다.
+export const MATCH = { exact: 0, prefix: 1, name: 2, brand: 3, ingredient: 4 };
+export const MATCH_NAMES = { exact: "이름 일치", prefix: "이름으로 시작", name: "이름에 포함", brand: "브랜드", ingredient: "성분에 포함" };
+
+// 제품 하나가 검색어와 어떻게 맞는지. 맞지 않으면 null.
+// 이름(브랜드 제품명, 제품명)이 그대로 맞는 것을 가장 앞에 두고, 이름 일부, 브랜드, 성분(한글명·INCI) 순으로 본다.
+export function matchKind(product, query) {
+  const q = normalize(query);
+  if (!q) return null;
+  const label = normalize(productLabel(product));
+  const name = normalize(product.name);
+  const brand = normalize(product.brand);
+  if (q === label || q === name) return "exact";
+  // 브랜드만 적은 검색("샘플")은 브랜드 일치다. 브랜드 뒤의 제품명까지 이어서 적었을 때만 이름으로 본다.
+  if (name.startsWith(q) || (label.startsWith(q) && q.length > brand.length)) return "prefix";
+  if (name.includes(q) || (label.includes(q) && !brand.includes(q))) return "name";
+  if (brand.includes(q)) return "brand";
+  if (product.ingredients.some((i) => normalize(i.name).includes(q) || normalize(i.inci).includes(q))) return "ingredient";
+  return null;
+}
+
+// 검색어에 맞는 제품을 [{product, kind}] 로 돌려준다. 검색어가 없으면 모두(kind는 null)이고, 같은 순위 안에서는 원래 순서를 지킨다.
+export function searchProducts(products, query) {
+  if (!normalize(query)) return products.map((product) => ({ product, kind: null }));
+  return products
+    .map((product, order) => ({ product, kind: matchKind(product, query), order }))
+    .filter((hit) => hit.kind)
+    .sort((a, b) => MATCH[a.kind] - MATCH[b.kind] || a.order - b.order)
+    .map(({ product, kind }) => ({ product, kind }));
+}

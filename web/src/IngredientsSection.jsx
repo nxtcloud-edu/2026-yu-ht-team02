@@ -1,10 +1,10 @@
 // 성분과 효과(팝업): 내 화장품 전체가 하는 일(효과별 제품 수)과 제품마다 활성 성분 함량, 효과, 전성분.
-import { UNKNOWN_FAMILY, effectsOf, percentText } from "./labels.js";
+import { CATEGORIES, UNKNOWN_FAMILY, effectsOf, percentText, productLabel } from "./labels.js";
 
 export default function IngredientsSection({ products }) {
   const byEffect = new Map();
   for (const p of products) {
-    for (const effect of effectsOf(p)) byEffect.set(effect, [...(byEffect.get(effect) || []), p.name]);
+    for (const effect of effectsOf(p)) byEffect.set(effect, [...(byEffect.get(effect) || []), productLabel(p)]);
   }
 
   return (
@@ -24,8 +24,8 @@ export default function IngredientsSection({ products }) {
               const unknown = p.ingredients.filter((i) => i.family === UNKNOWN_FAMILY);
               return (
                 <div key={p.id} className="ingredient-card">
-                  <div className="name">{p.name}</div>
-                  <div className="muted small">{p.brand}</div>
+                  <div className="name">{productLabel(p)}</div>
+                  <div className="muted small">{CATEGORIES[p.category]}</div>
                   <div className="key">{actives.length ? actives.map(percentText).join(", ") : "활성 성분 없음 · 기본 제품"}</div>
                   <div className="chips">{effectsOf(p).map((e) => <span key={e} className="chip">{e}</span>)}</div>
                   {unknown.length > 0 && (

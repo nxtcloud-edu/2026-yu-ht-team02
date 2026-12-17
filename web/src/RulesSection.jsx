@@ -1,5 +1,6 @@
 // 주의 조합과 회복 루틴(팝업): 위험 조합, 성분 중복, 배치 경고, 회복 밤, 제품별 사용법.
 import { SEVERITY, SLOT_NAMES } from "./labels.js";
+import { useLabel } from "./ProductNames.jsx";
 
 function Notice({ tone, tag, title, children }) {
   return (
@@ -11,6 +12,7 @@ function Notice({ tone, tag, title, children }) {
 }
 
 function Recovery({ recovery, onShowConcern }) {
+  const label = useLabel();
   if (!recovery.needed) {
     return (
       <div className="recovery-card">
@@ -24,7 +26,9 @@ function Recovery({ recovery, onShowConcern }) {
       <b>회복 밤 · 주 {recovery.needed}회</b>
       <p>{recovery.days.length ? `${recovery.days.map((d) => `${d}요일`).join(", ")} 저녁` : "이번 주에는 비울 밤이 없습니다"}</p>
       <p className="muted small">{recovery.advice}</p>
-      {recovery.products.length > 0 && <p className="small">이 밤에 쓸 내 제품: {recovery.products.join(", ")}</p>}
+      {recovery.products.length > 0 && (
+        <p className="small">이 밤에 쓸 내 제품: {recovery.productIds.map((id, i) => label(id, recovery.products[i])).join(", ")}</p>
+      )}
       {recovery.missing && (
         <>
           <p className="small">진정·장벽 제품이 없습니다. 하나 넣어 두면 회복 밤에 씁니다.</p>
@@ -36,6 +40,7 @@ function Recovery({ recovery, onShowConcern }) {
 }
 
 export default function RulesSection({ plan, error, onShowConcern }) {
+  const label = useLabel();
   const empty = plan && !plan.conflicts.length && !plan.duplicates.length && !plan.warnings.length;
   return (
     <div className="panel">
@@ -46,13 +51,13 @@ export default function RulesSection({ plan, error, onShowConcern }) {
           <div className="notices">
             {plan.conflicts.map((c) => (
               <Notice key={c.products.join("-") + c.families.join("-")} tone={c.severity} tag={SEVERITY[c.severity]}
-                title={`${c.names[0]} + ${c.names[1]}`}>
+                title={`${label(c.products[0], c.names[0])} + ${label(c.products[1], c.names[1])}`}>
                 {c.families.join(" · ")}: {c.advice} <span className="muted">(근거: {c.source})</span>
               </Notice>
             ))}
             {plan.duplicates.map((d) => (
               <Notice key={d.family} tone="info" tag="중복" title={`${d.family}이(가) ${d.products.length}개 제품에 있습니다`}>
-                {d.products.join(", ")}
+                {d.productIds.map((id, i) => label(id, d.products[i])).join(", ")}
               </Notice>
             ))}
             {plan.warnings.map((w) => <Notice key={w} tone="caution" tag="배치" title={w} />)}
@@ -63,7 +68,7 @@ export default function RulesSection({ plan, error, onShowConcern }) {
           <div className="usage">
             {plan.usage.map((u) => (
               <div key={u.id} className="usage-item">
-                <b>{u.name}</b>
+                <b>{label(u.id, u.name)}</b>
                 <span className="muted">
                   {u.slots.map((s) => SLOT_NAMES[s]).join(", ")} · {u.startPerWeek >= 7 ? "매일" : `주 ${u.startPerWeek}회 (${u.days.join(", ")})`}
                 </span>
