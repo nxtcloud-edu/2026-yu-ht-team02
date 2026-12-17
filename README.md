@@ -86,11 +86,11 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 | `families` | 성분 계열. 활성 여부, 자극 단계, 쓰는 때, 시작·상한 주당 횟수 |
 | `skin_types`, `skin_limits` | 피부 타입, 회복 밤 수, 타입별 계열 주당 상한 |
 | `ingredients`, `ingredient_effects` | 성분 이름, INCI, 계열, 효과 |
-| `products`, `product_ingredients` | 제품, 가격, 용량, 평점, 후기 수, 사진, 성분표(순서, 함량) |
+| `products`, `product_ingredients` | 제품, 브랜드, 제조사(실제로 만든 회사, 모르면 비움), 가격, 용량, 평점, 후기 수, 사진, 성분표(순서, 함량) |
 | `conflict_rules` | 계열 쌍, 심각도(`avoid`, `caution`), 조언, 근거 |
 | `concerns`, `concern_ingredients` | 피부 고민과 필요한 성분, 까닭 |
 
-표는 `app` 스키마에 있고, 정의는 `migrations/0001_app.sql`에 있습니다.
+표는 `app` 스키마에 있고, 정의는 `migrations/`의 파일을 번호 순서로 적용한 결과입니다(`0001_app.sql`, `0002_product_manufacturer.sql`).
 목업 데이터는 `seed.py`에 있습니다. 실제로 쓰기 전에 규칙마다 근거(`source`)를 확인해서 채워야 합니다. 처방약은 다루지 않습니다.
 
 ## API
@@ -99,8 +99,8 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 |---|---|---|
 | `GET /api/skin-types` | 피부 타입 | `{"skinTypes": [{"code", "name", "description", "recoveryNights"}]}` |
 | `GET /api/concerns` | 피부 고민과 필요한 성분, 정렬 방법 | `{"concerns": [{"code", "name", "ingredients"}], "sorts": [{"code", "name"}]}` |
-| `GET /api/products` | 제품과 성분 | `{"products": [{"id", "brand", "name", "category", "price", "volumeMl", "rating", "reviewCount", "custom", "photo", "ingredients": [{"name", "inci", "family", "active", "percent", "effects"}]}]}` |
-| `POST /api/products` `{"brand", "name", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다. 같은 브랜드와 제품명(띄어쓰기·대소문자 무시)이 이미 있으면 새로 만들지 않습니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다. 이미 있으면 `409 {"error", "productId"}`로 그 제품 번호를 알려 줍니다 |
+| `GET /api/products` | 제품과 성분 | `{"products": [{"id", "brand", "name", "manufacturer", "category", "price", "volumeMl", "rating", "reviewCount", "custom", "photo", "ingredients": [{"name", "inci", "family", "active", "percent", "effects"}]}]}` |
+| `POST /api/products` `{"brand", "name", "manufacturer", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다. `manufacturer`(제조사)는 적지 않아도 됩니다. 같은 브랜드와 제품명(띄어쓰기·대소문자 무시)이 이미 있으면 새로 만들지 않습니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다. 이미 있으면 `409 {"error", "productId"}`로 그 제품 번호를 알려 줍니다 |
 | `POST /api/photos` | 사진 올리기. 본문이 PNG, JPEG, WEBP 파일입니다(5MB까지) | `201 {"photo", "url", "message"}` |
 | `POST /api/plan` `{"productIds", "skinType"}` | 겹침, 회복 밤, 한 주 루틴 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
 | `GET /api/recommendations?concerns=acne,pores&sort=score` | 고민별 추천 | `{"sort", "sortName", "concerns": [{"code", "name", "ingredients", "products", "total"}]}` |
