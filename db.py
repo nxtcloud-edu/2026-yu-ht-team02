@@ -136,7 +136,8 @@ def products(conn, ids=None):
     found = {}
     for row in conn.execute(query + " ORDER BY id", params):
         found[row["id"]] = {
-            "id": row["id"], "brand": row["brand"], "name": row["name"], "category": row["category"],
+            "id": row["id"], "brand": row["brand"], "name": row["name"], "manufacturer": row["manufacturer"],
+            "category": row["category"],
             "price": row["price"], "volumeMl": row["volume_ml"], "rating": row["rating"],
             "reviewCount": row["review_count"], "custom": row["custom"],
             "photo": f"/uploads/{row['photo']}" if row["photo"] else None, "ingredients": []}
@@ -223,12 +224,14 @@ def _text(value, label):
     return text
 
 
-def add_product(conn, brand, name, category, ingredients_text, photo=None):
+def add_product(conn, brand, name, category, ingredients_text, photo=None, manufacturer=None):
     """사용자가 적은 제품을 등록한다. 돌려주는 값: (제품 번호, DB가 효과를 모르는 성분 이름들).
 
     성분은 한글 이름이나 INCI로 DB의 성분과 맞춘다. 맞는 것이 없으면 미확인 계열로 새로 넣는다.
+    제조사는 적지 않아도 된다. 비우면 모르는 것으로 둔다.
     """
     brand, name = _text(brand, "브랜드"), _text(name, "제품명")
+    manufacturer = _text(manufacturer, "제조사") if str(manufacturer or "").strip() else None
     if category not in CATEGORIES:
         raise DataError(f"종류는 {', '.join(CATEGORIES)} 가운데 하나입니다.")
     items = parse_ingredient_list(ingredients_text)
@@ -252,9 +255,9 @@ def add_product(conn, brand, name, category, ingredients_text, photo=None):
             for label in (row["name"], row["inci"]):
                 if label:
                     known.setdefault(normalize(label), (row["id"], row["family"]))
-        product_id = conn.execute("INSERT INTO products (brand, name, category, custom, photo) "
-                                  "VALUES (%s, %s, %s, true, %s) RETURNING id",
-                                  [brand, name, category, photo]).fetchone()["id"]
+        product_id = conn.execute("INSERT INTO products (brand, name, manufacturer, category, custom, photo) "
+                                  "VALUES (%s, %s, %s, %s, true, %s) RETURNING id",
+                                  [brand, name, manufacturer, category, photo]).fetchone()["id"]
         unknown, used, rows = [], set(), []
         for label, percent in items:
             ingredient_id, family = known.get(normalize(label), (None, None))

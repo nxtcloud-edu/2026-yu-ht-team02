@@ -90,8 +90,10 @@ class ServerTest(unittest.TestCase):
             self.assertEqual((response.headers["Content-Type"], response.read()), ("image/png", PNG))
         status, body = self.call("POST", "/api/products", {
             "brand": "내 브랜드", "name": "테스트 세럼", "category": "serum",
-            "ingredients": "정제수, 나이아신아마이드 20%, Glycerin, 테스트추출물", "photo": photo["photo"]})
+            "ingredients": "정제수, 나이아신아마이드 20%, Glycerin, 테스트추출물", "photo": photo["photo"],
+            "manufacturer": "한국콜마"})
         self.assertEqual(status, 201)
+        self.assertEqual(body["product"]["manufacturer"], "한국콜마")
         self.assertEqual(body["unknown"], ["테스트추출물"])
         self.assertEqual(body["product"]["photo"], photo["url"])
         self.assertEqual(body["product"]["ingredients"][1]["percent"], 20.0)

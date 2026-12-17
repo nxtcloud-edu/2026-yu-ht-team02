@@ -151,7 +151,7 @@ def make_handler(pool, uploads, web):
                 raise ApiError(400, "올린 사진을 찾지 못했습니다.")
             with pool.connection() as conn:
                 product_id, unknown = db.add_product(conn, body.get("brand"), body.get("name"), body.get("category"),
-                                                     body.get("ingredients"), photo)
+                                                     body.get("ingredients"), photo, body.get("manufacturer"))
                 product = db.products(conn, [product_id])[0]
             self.send_json(201, {"product": product, "unknown": unknown})
 
