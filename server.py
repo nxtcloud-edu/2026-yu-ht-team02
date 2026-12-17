@@ -15,6 +15,7 @@ API
 """
 
 import json
+import logging
 import os
 import pathlib
 import re
@@ -40,9 +41,12 @@ NO_BUILD = "화면 빌드(web/dist)가 없습니다. web 폴더에서 npm run bu
 PHOTO_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 PHOTO_NAME = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp)")
 MAX_PHOTO_BYTES = 5_000_000
+MAX_JSON_BYTES = 1_000_000
+MAX_PLAN_PRODUCTS = 60
 PHOTO_MESSAGE = ("사진을 저장했습니다. 사진에서 성분을 읽는 기능은 아직 없습니다(AI 연동 단계에서 붙입니다). "
                  "아래에 브랜드, 제품명, 전성분을 적어 등록해 주세요.")
 HOST = "127.0.0.1"
+log = logging.getLogger("skinary")
 
 
 def looks_like(kind, data):
@@ -86,9 +90,13 @@ def make_handler(pool, uploads, web):
                 raise ApiError(400, "Content-Length가 숫자가 아닙니다.")
 
         def read_json(self):
+            length = self.body_length()
+            if length > MAX_JSON_BYTES:
+                self.close_connection = True   # 읽지 않은 본문이 다음 요청으로 섞이지 않게 연결을 닫는다
+                raise ApiError(413, f"요청은 {MAX_JSON_BYTES // 1_000_000}MB까지입니다.")
             try:
-                body = json.loads(self.rfile.read(self.body_length()) or b"{}")
-            except json.JSONDecodeError:
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except (json.JSONDecodeError, UnicodeDecodeError):
                 raise ApiError(400, "JSON이 아닙니다.")
             if not isinstance(body, dict):
                 raise ApiError(400, "JSON 객체를 보냅니다.")
@@ -174,8 +182,11 @@ def make_handler(pool, uploads, web):
             if path == "/api/plan":
                 body = self.read_json()
                 ids = body.get("productIds")
-                if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+                # bool도 int의 한 종류라서 따로 뺀다.
+                if not isinstance(ids, list) or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
                     raise ApiError(400, "productIds는 숫자 목록입니다.")
+                if len(ids) > MAX_PLAN_PRODUCTS:
+                    raise ApiError(400, f"제품은 {MAX_PLAN_PRODUCTS}개까지 고릅니다.")
                 with pool.connection() as conn:
                     return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or "")))
             if path == "/api/products":
@@ -185,7 +196,7 @@ def make_handler(pool, uploads, web):
             raise ApiError(404, "없는 주소입니다.")
 
         def answer(self, route):
-            """요청을 처리한다. 입력 오류는 400으로 답한다."""
+            """요청을 처리한다. 입력 오류는 400, 그 밖의 예상하지 못한 오류는 기록을 남기고 500으로 답한다."""
             parsed = urlparse(self.path)
             try:
                 route(parsed.path, parsed.query)
@@ -193,6 +204,12 @@ def make_handler(pool, uploads, web):
                 self.send_json(400, {"error": str(error)})
             except ApiError as error:
                 self.send_json(error.status, {"error": str(error)})
+            except (BrokenPipeError, ConnectionResetError):
+                pass   # 브라우저가 응답을 받기 전에 연결을 끊었다
+            except Exception:
+                log.exception("%s %s 처리 중 오류", self.command, parsed.path)
+                self.close_connection = True
+                self.send_json(500, {"error": "서버 오류입니다. 잠시 뒤 다시 시도하세요."})
 
         def do_GET(self):
             self.answer(self.route_get)
@@ -211,6 +228,7 @@ def serve(pool, port, uploads=UPLOADS, web=WEB):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     db.load_env()
     port = int(os.environ.get("SKINARY_PORT", "8800"))
     pool = db.make_pool()
@@ -222,7 +240,7 @@ def main():
         raise SystemExit(f"적용하지 않은 마이그레이션이 있습니다: {', '.join(waiting)}. python migrate.py를 먼저 실행하세요.")
     server = serve(pool, port)
     if not (WEB / "index.html").is_file():
-        print(NO_BUILD)
+        log.warning(NO_BUILD)
     print(f"Skinary: http://{HOST}:{port}  (끝내려면 Ctrl+C)")
     try:
         server.serve_forever()

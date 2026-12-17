@@ -128,10 +128,22 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(status, 503)
         self.assertIn("npm run build", body["error"])
 
+    def test_unexpected_error_is_json(self):
+        with mock.patch.object(server.db, "skin_types", side_effect=RuntimeError("boom")), \
+                self.assertLogs("skinary", level="ERROR"):
+            status, body = self.call("GET", "/api/skin-types")
+        self.assertEqual(status, 500)
+        self.assertNotIn("boom", body["error"])
+
     def test_bad_requests(self):
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": "1", "skinType": "oily"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/plan", {"productIds": [True], "skinType": "oily"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/plan", {"productIds": list(range(100)), "skinType": "oily"})[0], 400)
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": [1], "skinType": "x"})[0], 400)
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": [999], "skinType": "oily"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/plan", raw=b"\xff\xfe", kind="application/json")[0], 400)
+        with mock.patch.object(server, "MAX_JSON_BYTES", 10):
+            self.assertEqual(self.call("POST", "/api/plan", {"productIds": [1, 2, 3], "skinType": "oily"})[0], 413)
         self.assertEqual(self.call("GET", "/api/nope")[0], 404)
         self.assertEqual(self.call("GET", "/static/../server.py")[0], 404)
         self.assertEqual(self.call("GET", "/../server.py")[0], 404)
