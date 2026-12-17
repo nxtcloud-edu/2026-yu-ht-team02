@@ -13,8 +13,10 @@ export const UNKNOWN_FAMILY = "미확인";
 export const SENSITIVE = "sensitive";
 export const DEFAULT_DISCLAIMER = "의료 조언이 아닙니다. 지금 들어 있는 제품과 규칙은 모두 검증 전의 목업 데이터입니다.";
 
+// 성분 이름과 함량. 성분표가 없어 제품명에서 추정한 성분(inferred)은 "(추정)"을 붙인다.
 export const percentText = (ingredient) =>
-  ingredient.percent == null ? ingredient.name : `${ingredient.name} ${ingredient.percent}%`;
+  (ingredient.percent == null ? ingredient.name : `${ingredient.name} ${ingredient.percent}%`)
+  + (ingredient.inferred ? " (추정)" : "");
 export const effectsOf = (product) => [...new Set(product.ingredients.flatMap((i) => i.effects))];
 export const won = (amount) => `${Math.round(amount).toLocaleString("ko-KR")}원`;
 export const normalize = (text) => String(text || "").toLowerCase().replace(/[\s\-_·()]/g, "");

@@ -9,8 +9,9 @@ function RecommendRow({ product, have, warnSensitive, onOwned }) {
         <div className="muted small">{CATEGORIES[product.category]}{product.manufacturer && ` · 제조 ${product.manufacturer}`}</div>
         <div className="facts">
           <span className="fact key">{product.matched.map(percentText).join(", ")}</span>
-          <span className="fact">★ {product.rating.toFixed(1)} · 후기 {product.reviewCount.toLocaleString("ko-KR")}</span>
-          <span className="fact">{won(product.price)} · ml당 {won(product.pricePerMl)}</span>
+          {/* 모르는 값(후기 수 0, 용량 없음)은 0으로 보이지 않게 뺀다. */}
+          <span className="fact">★ {product.rating.toFixed(1)}{product.reviewCount > 0 && ` · 후기 ${product.reviewCount.toLocaleString("ko-KR")}`}</span>
+          <span className="fact">{won(product.price)}{product.pricePerMl != null && ` · ml당 ${won(product.pricePerMl)}`}</span>
           {warnSensitive && <span className="fact warn">민감성 주의</span>}
         </div>
       </div>
