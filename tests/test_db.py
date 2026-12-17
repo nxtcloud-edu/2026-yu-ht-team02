@@ -1,30 +1,31 @@
-"""DB 스키마, 목업 데이터 적재, 전성분 읽기, 제품 직접 등록을 확인한다."""
+"""목업 데이터 적재, 조회, 전성분 읽기, 제품 직접 등록을 임시 PostgreSQL DB로 확인한다."""
 
 import pathlib
-import shutil
-import sqlite3
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 import db  # noqa: E402
+import pg  # noqa: E402
 import seed  # noqa: E402
 
 
 class DbTest(unittest.TestCase):
     def setUp(self):
-        self.conn = db.connect(":memory:")
+        self.conn = pg.fresh()
         self.addCleanup(self.conn.close)
 
     def product(self, name):
         return next(p for p in db.products(self.conn) if p["name"] == name)
 
-    def test_seed_is_loaded(self):
+    def test_seed_is_loaded_once(self):
         self.assertEqual(len(db.products(self.conn)), len(seed.PRODUCTS))
         self.assertEqual(len(db.conflict_rules(self.conn)), len(seed.CONFLICT_RULES))
         self.assertEqual(len(db.concerns(self.conn)), len(seed.CONCERNS))
+        self.assertFalse(db.seed_app(self.conn))
+        self.assertEqual(len(db.products(self.conn)), len(seed.PRODUCTS))
 
     def test_product_has_percent_effects_and_shop_facts(self):
         retinol = self.product("레티놀 0.3% 세럼")
@@ -45,34 +46,21 @@ class DbTest(unittest.TestCase):
         self.assertEqual(next(t for t in types if t["code"] == "sensitive")["recoveryNights"], 3)
         self.assertEqual(db.skin_limits(self.conn, "sensitive")["AHA"]["max_per_week"], 1)
 
-    def test_concerns_list_needed_ingredients(self):
-        acne = next(c for c in db.concerns(self.conn) if c["code"] == "acne")
-        self.assertIn("살리실산", [i["name"] for i in acne["ingredients"]])
+    def test_concerns_list_needed_ingredients_in_order(self):
+        concerns = db.concerns(self.conn)
+        self.assertEqual([c["code"] for c in concerns], [code for code, _, _ in seed.CONCERNS])
+        acne = concerns[0]
+        self.assertEqual([i["name"] for i in acne["ingredients"]], [name for name, _ in seed.CONCERNS[0][2]])
         self.assertTrue(all(i["why"] for i in acne["ingredients"]))
-
-    def test_reconnect_does_not_seed_twice(self):
-        folder = pathlib.Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, folder)
-        db.connect(folder / "t.db").close()
-        conn = db.connect(folder / "t.db")
-        self.addCleanup(conn.close)
-        self.assertEqual(len(db.products(conn)), len(seed.PRODUCTS))
-
-    def test_old_db_file_is_refused_not_changed(self):
-        folder = pathlib.Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, folder)
-        old = sqlite3.connect(folder / "old.db")
-        old.execute("CREATE TABLE products (id INTEGER PRIMARY KEY)")
-        old.commit()
-        old.close()
-        with self.assertRaises(RuntimeError):
-            db.connect(folder / "old.db")
 
 
 class AddProductTest(unittest.TestCase):
     def setUp(self):
-        self.conn = db.connect(":memory:")
+        self.conn = pg.fresh()
         self.addCleanup(self.conn.close)
+
+    def count(self):
+        return self.conn.execute("SELECT count(*) AS n FROM ingredients").fetchone()["n"]
 
     def test_ingredient_list_is_split_with_percent(self):
         text = "정제수, 나이아신아마이드(20%), 1,2-헥산다이올,글리세린\n레티놀 0.1 %; 정제수"
@@ -80,8 +68,7 @@ class AddProductTest(unittest.TestCase):
             ("정제수", None), ("나이아신아마이드", 20.0), ("1,2-헥산다이올", None), ("글리세린", None), ("레티놀", 0.1)])
 
     def test_names_and_inci_are_matched_and_unknown_kept(self):
-        count = lambda: self.conn.execute("SELECT COUNT(*) FROM ingredients").fetchone()[0]
-        before = count()
+        before = self.count()
         product_id, unknown = db.add_product(self.conn, "내 브랜드", "테스트 세럼", "serum",
                                              "정제수, Niacinamide 10%, 글리세린, Glycerin, 테스트추출물")
         product = db.products(self.conn, [product_id])[0]
@@ -92,15 +79,16 @@ class AddProductTest(unittest.TestCase):
         self.assertTrue(product["custom"])
         # 같은 모르는 성분을 다시 적어도 성분을 새로 만들지 않고, 모르는 성분으로 알린다.
         _, again = db.add_product(self.conn, "내 브랜드", "테스트 토너", "toner", "테스트추출물")
-        self.assertEqual((again, count()), (["테스트추출물"], before + 1))
+        self.assertEqual((again, self.count()), (["테스트추출물"], before + 1))
 
-    def test_bad_values_are_refused(self):
+    def test_bad_values_are_refused_and_nothing_is_saved(self):
         cases = [("", "a", "serum", "정제수"), ("a", "a", "mask", "정제수"),
                  ("a", "a", "serum", " , "), ("a", "a", "serum", "레티놀 150%")]
         for args in cases:
             with self.subTest(args=args):
                 with self.assertRaises(db.DataError):
                     db.add_product(self.conn, *args)
+        self.assertEqual(len(db.products(self.conn)), len(seed.PRODUCTS))
 
 
 if __name__ == "__main__":
