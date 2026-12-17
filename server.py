@@ -1,7 +1,8 @@
-"""Skinary 로컬 서버. JSON API와 화면 파일(static/), 올린 사진(uploads/)을 낸다.
+"""Skinary 로컬 서버. JSON API와 React 빌드 화면(web/dist), 올린 사진(uploads/)을 낸다.
 
-실행: python migrate.py && python server.py   → http://127.0.0.1:8800
+실행: python migrate.py && (cd web && npm run build) && python server.py   → http://127.0.0.1:8800
 DB는 PostgreSQL이다. 접속 정보는 .env에서 읽는다(.env.example 참고). 서버는 내 컴퓨터(127.0.0.1)에서만 연다.
+화면을 고치는 동안에는 web/에서 npm run dev로 개발 서버를 쓴다. 그 서버가 /api와 /uploads를 이 서버로 넘긴다.
 
 API
   GET  /api/skin-types        피부 타입 목록
@@ -27,10 +28,15 @@ import planner
 import recommend
 
 ROOT = pathlib.Path(__file__).parent
-STATIC = ROOT / "static"
+WEB = ROOT / "web" / "dist"
 UPLOADS = ROOT / "uploads"
-STATIC_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                ".css": "text/css; charset=utf-8"}
+WEB_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+             ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+             ".ico": "image/x-icon", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8"}
+# Vite가 assets/ 아래에 내는 파일은 이름에 내용 해시가 붙어 있어 오래 캐시해도 된다. index.html은 매번 새로 읽는다.
+HASHED_CACHE = "public, max-age=31536000, immutable"
+NO_CACHE = "no-cache"
+NO_BUILD = "화면 빌드(web/dist)가 없습니다. web 폴더에서 npm run build를 먼저 실행하세요."
 PHOTO_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 PHOTO_NAME = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp)")
 MAX_PHOTO_BYTES = 5_000_000
@@ -54,15 +60,18 @@ class ApiError(Exception):
         self.status = status
 
 
-def make_handler(pool, uploads):
+def make_handler(pool, uploads, web):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
-        def send_body(self, status, data, content_type):
+        def send_body(self, status, data, content_type, cache=NO_CACHE):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", cache)
+            # 브라우저가 Content-Type을 짐작해 바꾸지 않게 한다(올린 사진을 스크립트로 읽는 일을 막는다).
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(data)
 
@@ -85,19 +94,29 @@ def make_handler(pool, uploads):
                 raise ApiError(400, "JSON 객체를 보냅니다.")
             return body
 
-        def serve_static(self, path):
-            name = "index.html" if path == "/" else path.removeprefix("/static/")
-            file = (STATIC / name).resolve()
-            # static 폴더 밖의 파일은 내지 않는다.
-            if STATIC.resolve() not in file.parents or not file.is_file() or file.suffix not in STATIC_TYPES:
+        def serve_web(self, path):
+            """React 빌드 파일을 낸다. 파일이 아닌 주소는 index.html을 내서 화면이 주소를 처리하게 한다."""
+            root = web.resolve()
+            index = root / "index.html"
+            if not index.is_file():
+                raise ApiError(503, NO_BUILD)
+            file = (root / path.lstrip("/")).resolve()
+            # 빌드 폴더 밖의 파일은 내지 않는다.
+            if root != file and root not in file.parents:
                 raise ApiError(404, "없는 주소입니다.")
-            self.send_body(200, file.read_bytes(), STATIC_TYPES[file.suffix])
+            if file.is_file() and file.suffix in WEB_TYPES:
+                hashed = (root / "assets") in file.parents
+                return self.send_body(200, file.read_bytes(), WEB_TYPES[file.suffix],
+                                      HASHED_CACHE if hashed else NO_CACHE)
+            if file.suffix:   # 없는 파일(.js, .png 등)에 화면을 내면 브라우저가 헷갈린다
+                raise ApiError(404, "없는 파일입니다.")
+            self.send_body(200, index.read_bytes(), WEB_TYPES[".html"])
 
         def serve_photo(self, name):
             if not PHOTO_NAME.fullmatch(name) or not (uploads / name).is_file():
                 raise ApiError(404, "없는 사진입니다.")
             kind = next(k for k, suffix in PHOTO_TYPES.items() if name.endswith(suffix))
-            self.send_body(200, (uploads / name).read_bytes(), kind)
+            self.send_body(200, (uploads / name).read_bytes(), kind, HASHED_CACHE)
 
         def save_photo(self):
             kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
@@ -128,64 +147,67 @@ def make_handler(pool, uploads):
                 product = db.products(conn, [product_id])[0]
             self.send_json(201, {"product": product, "unknown": unknown})
 
-        def do_GET(self):
-            parsed = urlparse(self.path)
-            path = parsed.path
-            try:
-                if path == "/api/skin-types":
-                    with pool.connection() as conn:
-                        return self.send_json(200, {"skinTypes": db.skin_types(conn)})
-                if path == "/api/concerns":
-                    sorts = [{"code": code, "name": name} for code, name in recommend.SORTS.items()]
-                    with pool.connection() as conn:
-                        return self.send_json(200, {"concerns": db.concerns(conn), "sorts": sorts})
-                if path == "/api/products":
-                    with pool.connection() as conn:
-                        return self.send_json(200, {"products": db.products(conn)})
-                if path == "/api/recommendations":
-                    query = parse_qs(parsed.query)
-                    codes = [c for c in ",".join(query.get("concerns", [])).split(",") if c]
-                    sort = query.get("sort", ["score"])[0]
-                    with pool.connection() as conn:
-                        return self.send_json(200, recommend.recommend(conn, codes, sort))
-                if path.startswith("/uploads/"):
-                    return self.serve_photo(path.removeprefix("/uploads/"))
-                if path == "/" or path.startswith("/static/"):
-                    return self.serve_static(path)
+        def route_get(self, path, query):
+            if path == "/api/skin-types":
+                with pool.connection() as conn:
+                    return self.send_json(200, {"skinTypes": db.skin_types(conn)})
+            if path == "/api/concerns":
+                sorts = [{"code": code, "name": name} for code, name in recommend.SORTS.items()]
+                with pool.connection() as conn:
+                    return self.send_json(200, {"concerns": db.concerns(conn), "sorts": sorts})
+            if path == "/api/products":
+                with pool.connection() as conn:
+                    return self.send_json(200, {"products": db.products(conn)})
+            if path == "/api/recommendations":
+                query = parse_qs(query)
+                codes = [c for c in ",".join(query.get("concerns", [])).split(",") if c]
+                sort = query.get("sort", ["score"])[0]
+                with pool.connection() as conn:
+                    return self.send_json(200, recommend.recommend(conn, codes, sort))
+            if path.startswith("/uploads/"):
+                return self.serve_photo(path.removeprefix("/uploads/"))
+            if path.startswith("/api/"):
                 raise ApiError(404, "없는 주소입니다.")
-            except recommend.RecommendError as error:
+            return self.serve_web(path)
+
+        def route_post(self, path, query):
+            if path == "/api/plan":
+                body = self.read_json()
+                ids = body.get("productIds")
+                if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+                    raise ApiError(400, "productIds는 숫자 목록입니다.")
+                with pool.connection() as conn:
+                    return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or "")))
+            if path == "/api/products":
+                return self.register_product()
+            if path == "/api/photos":
+                return self.save_photo()
+            raise ApiError(404, "없는 주소입니다.")
+
+        def answer(self, route):
+            """요청을 처리한다. 입력 오류는 400으로 답한다."""
+            parsed = urlparse(self.path)
+            try:
+                route(parsed.path, parsed.query)
+            except (recommend.RecommendError, planner.PlanError, db.DataError) as error:
                 self.send_json(400, {"error": str(error)})
             except ApiError as error:
                 self.send_json(error.status, {"error": str(error)})
 
+        def do_GET(self):
+            self.answer(self.route_get)
+
         def do_POST(self):
-            path = urlparse(self.path).path
-            try:
-                if path == "/api/plan":
-                    body = self.read_json()
-                    ids = body.get("productIds")
-                    if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
-                        raise ApiError(400, "productIds는 숫자 목록입니다.")
-                    with pool.connection() as conn:
-                        return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or "")))
-                if path == "/api/products":
-                    return self.register_product()
-                if path == "/api/photos":
-                    return self.save_photo()
-                raise ApiError(404, "없는 주소입니다.")
-            except (planner.PlanError, db.DataError) as error:
-                self.send_json(400, {"error": str(error)})
-            except ApiError as error:
-                self.send_json(error.status, {"error": str(error)})
+            self.answer(self.route_post)
 
     return Handler
 
 
-def serve(pool, port, uploads=UPLOADS):
+def serve(pool, port, uploads=UPLOADS, web=WEB):
     """사진 폴더를 준비하고 서버를 만든다. 요청마다 pool에서 DB 연결을 빌려 쓴다."""
     uploads = pathlib.Path(uploads)
     uploads.mkdir(parents=True, exist_ok=True)
-    return ThreadingHTTPServer((HOST, port), make_handler(pool, uploads))
+    return ThreadingHTTPServer((HOST, port), make_handler(pool, uploads, pathlib.Path(web)))
 
 
 def main():
@@ -199,6 +221,8 @@ def main():
         pool.close()
         raise SystemExit(f"적용하지 않은 마이그레이션이 있습니다: {', '.join(waiting)}. python migrate.py를 먼저 실행하세요.")
     server = serve(pool, port)
+    if not (WEB / "index.html").is_file():
+        print(NO_BUILD)
     print(f"Skinary: http://{HOST}:{port}  (끝내려면 Ctrl+C)")
     try:
         server.serve_forever()

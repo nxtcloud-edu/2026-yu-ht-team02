@@ -30,7 +30,13 @@ class ServerTest(unittest.TestCase):
         folder = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder)
         self.uploads = folder / "uploads"
-        self.http = server.serve(pool, 0, self.uploads)
+        # 화면 빌드(web/dist) 대신 쓰는 작은 빌드 폴더.
+        self.web = folder / "dist"
+        (self.web / "assets").mkdir(parents=True)
+        (self.web / "index.html").write_text("<!doctype html><div id=root></div>", encoding="utf-8")
+        (self.web / "assets" / "index-abc123.js").write_text("console.log(1)", encoding="utf-8")
+        (self.web / "assets" / "index-abc123.css").write_text("body{}", encoding="utf-8")
+        self.http = server.serve(pool, 0, self.uploads, self.web)
         self.base = f"http://127.0.0.1:{self.http.server_address[1]}"
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         self.addCleanup(self.http.server_close)
@@ -105,10 +111,22 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/products", {**base, "photo": "../server.py"})[0], 400)
 
     def test_screen_files_are_served(self):
-        for path, kind in (("/", "text/html"), ("/static/app.js", "text/javascript"), ("/static/style.css", "text/css")):
+        cases = (("/", "text/html", "no-cache"), ("/routine/3", "text/html", "no-cache"),
+                 ("/assets/index-abc123.js", "text/javascript", "immutable"),
+                 ("/assets/index-abc123.css", "text/css", "immutable"))
+        for path, kind, cache in cases:
             with self.subTest(path=path):
                 with urllib.request.urlopen(self.base + path) as response:
                     self.assertTrue(response.headers["Content-Type"].startswith(kind))
+                    self.assertIn(cache, response.headers["Cache-Control"])
+                    self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(self.call("GET", "/assets/missing.js")[0], 404)
+
+    def test_missing_build(self):
+        (self.web / "index.html").unlink()
+        status, body = self.call("GET", "/")
+        self.assertEqual(status, 503)
+        self.assertIn("npm run build", body["error"])
 
     def test_bad_requests(self):
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": "1", "skinType": "oily"})[0], 400)
@@ -116,6 +134,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": [999], "skinType": "oily"})[0], 400)
         self.assertEqual(self.call("GET", "/api/nope")[0], 404)
         self.assertEqual(self.call("GET", "/static/../server.py")[0], 404)
+        self.assertEqual(self.call("GET", "/../server.py")[0], 404)
         self.assertEqual(self.call("GET", "/uploads/../server.py")[0], 404)
 
 
