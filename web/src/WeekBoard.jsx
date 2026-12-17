@@ -1,5 +1,5 @@
 // 가운데 한 주 루틴 보드. 요일마다 세로 열 하나에 아침·저녁 칸이 있고, 칸마다 바르는 순서와 활성 성분 함량을 바로 보인다.
-// 보드는 좌우·상하로 스크롤한다. 스크롤하는 동안 가운데에서 먼 열은 옅게 보인다.
+// 보드는 좌우·상하로 스크롤한다. 스크롤하는 동안 가운데에 가까운 열은 또렷하게, 먼 열은 흐리게 바뀐다.
 // 가운데 열(요일)과 보고 있는 때(아침·저녁)는 onFocus로 알려서 위 머리글과 배경이 따라 바뀌게 한다.
 // 칸을 누르면 그때의 자세한 루틴을 연다.
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
@@ -60,15 +60,14 @@ function Cell({ plan, day, slot, onOpen }) {
       <span className="cell-head">
         <span className="cell-icon">{slot === "AM" ? <SunIcon /> : <MoonIcon />}</span>
         <span className="cell-slot">{SLOT_NAMES[slot]}</span>
-        {/* 비어 있으면 아래 본문이 같은 말을 하므로 표시는 생략한다. */}
-        {info.kind !== "empty" && <span className={`badge ${info.kind}`}>{KIND_NAMES[info.kind]}</span>}
+        <span className={`badge ${info.kind}`}>{KIND_NAMES[info.kind]}</span>
       </span>
       {info.steps.length === 0 && <span className="cell-empty">쓰는 제품 없음</span>}
       {info.steps.length > 0 && (
         <ol className="cell-steps">
           {info.steps.map((s, i) => (
-            <li key={s.id}>
-              <span className="cell-order">{i + 1}</span>
+            <li key={s.id} style={{ "--i": i }}>
+              <span className="cell-order">{String(i + 1).padStart(2, "0")}</span>
               <span className="cell-text">
                 <span className="cell-name">{label(s.id, s.name)}</span>
                 <span className="cell-cat">{CATEGORIES[s.category]}</span>
@@ -81,6 +80,7 @@ function Cell({ plan, day, slot, onOpen }) {
       {clashes.length > 0 && (
         <span className={`cell-warn ${avoid ? "avoid" : "caution"}`}>함께 쓰는 주의 조합 {clashes.length}건</span>
       )}
+      <span className="cell-more" aria-hidden="true">자세히 ↗</span>
     </button>
   );
 }
@@ -122,6 +122,8 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
       const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
       const nightUp = night && night.getBoundingClientRect().top < box.getBoundingClientRect().top + box.clientHeight * 0.5;
       const slot = atBottom || nightUp ? "PM" : "AM";
+      // 뒤 배경 글씨가 스크롤보다 느리게 따라 움직이도록(시차) 보드를 감싼 곳에 가로 스크롤 값을 남긴다.
+      box.parentElement.style.setProperty("--sx", String(box.scrollLeft));
       if (best !== last.current.day || slot !== last.current.slot) {
         last.current = { day: best, slot };
         onFocus({ day: best, slot });
@@ -145,12 +147,13 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
         {DAY_NAMES.map((name, day) => {
           const [caption, tone] = nightCaption(plan, day);
           return (
-            <section key={name} ref={(el) => { columns.current[day] = el; }}
+            <section key={name} ref={(el) => { columns.current[day] = el; }} style={{ "--col": day }}
               className={`day-col${day === today ? " today" : ""}${day === focusDay ? " focus" : ""}`}
               aria-label={name}>
               <header className="day-head">
+                <span className="day-num">{String(day + 1).padStart(2, "0")}</span>
                 <span className="day-name">{name}</span>
-                {day === today && <span className="today-mark">오늘</span>}
+                {day === today && <span className="today-mark">TODAY</span>}
                 <span className={`day-caption ${tone}`}>{caption}</span>
               </header>
               {SLOTS.map((slot) => <Cell key={slot} plan={plan} day={day} slot={slot} onOpen={onOpen} />)}

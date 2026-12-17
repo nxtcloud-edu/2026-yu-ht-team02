@@ -19,11 +19,7 @@ export default function Popup({ title, open, wide, side, onClose, children }) {
         <div className="popup-inner" key={title}>
           <header className="popup-head">
             <h2>{title}</h2>
-            <button type="button" className="icon" aria-label="닫기" onClick={onClose}>
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
+            <button type="button" className="icon" aria-label="닫기" onClick={onClose}>✕</button>
           </header>
           <div className="popup-body">{children}</div>
         </div>
