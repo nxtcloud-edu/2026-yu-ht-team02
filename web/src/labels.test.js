@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchKind, productLabel, searchProducts } from "./labels.js";
+import { matchKind, percentText, productLabel, searchProducts } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -29,6 +29,11 @@ test("이름, 브랜드, 성분 순서로 찾는다", () => {
   assert.equal(matchKind(toner, "Retinol"), "ingredient");
   const hits = searchProducts(all, "레티놀");
   assert.deepEqual(hits.map((h) => [h.product.id, h.kind]), [[3, "prefix"], [1, "prefix"], [2, "ingredient"]]);
+});
+
+test("제품명에서 추정한 성분에는 (추정)을 붙인다", () => {
+  assert.equal(percentText({ name: "레티날", percent: 0.03, inferred: true }), "레티날 0.03% (추정)");
+  assert.equal(percentText({ name: "글리세린", percent: null, inferred: false }), "글리세린");
 });
 
 test("맞지 않으면 빠지고, 검색어가 없으면 모두 원래 순서로 나온다", () => {

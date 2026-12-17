@@ -31,6 +31,10 @@ export default function IngredientsSection({ products }) {
                   {unknown.length > 0 && (
                     <p className="muted small">효과를 모르는 성분 {unknown.length}개: {unknown.map((i) => i.name).join(", ")}</p>
                   )}
+                  {p.ingredients.length === 0 && <p className="muted small">성분 정보가 없습니다. '직접 등록'으로 전성분을 적으면 판단에 씁니다.</p>}
+                  {p.ingredients.length > 0 && p.ingredients.every((i) => i.inferred) && (
+                    <p className="muted small">성분표가 없어 제품명으로 추정한 성분입니다.</p>
+                  )}
                   <details className="all">
                     <summary>전성분 보기</summary>
                     <p className="small">{p.ingredients.map(percentText).join(", ")}</p>

@@ -13,6 +13,7 @@ from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+import infer
 import seed
 
 ROOT = pathlib.Path(__file__).parent
@@ -152,7 +153,15 @@ def products(conn, ids=None):
     for row in rows:
         found[row["product_id"]]["ingredients"].append({
             "name": row["name"], "inci": row["inci"], "family": row["family"], "active": row["active"],
-            "percent": row["percent"], "effects": effects.get(row["id"], [])})
+            "percent": row["percent"], "effects": effects.get(row["id"], []), "base": row["name"], "inferred": False})
+    # 성분표가 없는 제품은 제품명에서 성분을 추정한다(infer.py). 추정한 성분은 inferred가 참이다.
+    bare = [p for p in found.values() if not p["ingredients"]]
+    if bare:
+        dictionary = {row["name"]: {"family": row["family"], "active": row["active"], "effects": effects.get(row["id"], [])}
+                      for row in conn.execute("SELECT i.id, i.name, i.family, f.active FROM ingredients i "
+                                              "JOIN families f ON f.name = i.family")}
+        for product in bare:
+            product["ingredients"] = infer.infer(product["name"], dictionary)
     return list(found.values())
 
 

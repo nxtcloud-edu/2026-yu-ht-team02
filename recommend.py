@@ -57,14 +57,16 @@ def recommend(conn, concern_codes, sort="score"):
 
 def candidate(product, needed, mean, families):
     """필요한 성분이 든 제품이면 정렬에 쓸 값을 붙여 돌려준다. 아니면 None."""
-    hits = [i for i in product["ingredients"] if i["name"] in needed]
+    # 제품명에서 추정한 성분은 base(사전 성분 이름)로 고민의 필요 성분과 맞춘다. 성분표의 성분은 base가 곧 이름이다.
+    hits = [i for i in product["ingredients"] if i["base"] in needed]
     if not hits:
         return None
     percents = [i["percent"] for i in hits if i["percent"] is not None]
     reviews = product["reviewCount"]
-    score = (PRIOR_REVIEWS * mean + product["rating"] * reviews) / (PRIOR_REVIEWS + reviews)
+    # 후기 수를 모르면(0) 평점을 그대로 쓴다. 0을 그대로 넣으면 모든 제품이 전체 평균이 되어 순서가 사라진다.
+    score = product["rating"] if not reviews else (PRIOR_REVIEWS * mean + product["rating"] * reviews) / (PRIOR_REVIEWS + reviews)
     per_ml = product["price"] / product["volumeMl"] if product["price"] and product["volumeMl"] else None
     irritation = max((families[i["family"]]["irritation"] for i in product["ingredients"] if i["active"]), default=0)
-    return {**product, "matched": [{"name": i["name"], "percent": i["percent"]} for i in hits],
+    return {**product, "matched": [{"name": i["name"], "percent": i["percent"], "inferred": i["inferred"]} for i in hits],
             "keyPercent": max(percents) if percents else None, "score": round(score, 2),
             "pricePerMl": round(per_ml, 1) if per_ml is not None else None, "irritation": irritation}
