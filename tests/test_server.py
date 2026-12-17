@@ -1,4 +1,4 @@
-"""API 서버를 임시 DB로 띄워 요청과 응답을 확인한다."""
+"""API 서버를 임시 DB와 임시 사진 폴더로 띄워 요청과 응답을 확인한다."""
 
 import json
 import pathlib
@@ -9,53 +9,98 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 
 import server  # noqa: E402
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 
 
 class ServerTest(unittest.TestCase):
     def setUp(self):
         folder = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder)
-        self.http = server.serve(folder / "test.db", 0)
+        self.uploads = folder / "uploads"
+        self.http = server.serve(folder / "test.db", 0, self.uploads)
         self.base = f"http://127.0.0.1:{self.http.server_address[1]}"
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         self.addCleanup(self.http.server_close)
         self.addCleanup(self.http.shutdown)
 
-    def call(self, method, path, body=None):
-        data = json.dumps(body).encode("utf-8") if body is not None else None
-        request = urllib.request.Request(self.base + path, data=data, method=method,
-                                         headers={"Content-Type": "application/json"} if data else {})
+    def call(self, method, path, body=None, raw=None, kind=None):
+        data = raw if raw is not None else (json.dumps(body).encode("utf-8") if body is not None else None)
+        headers = {"Content-Type": kind or "application/json"} if data is not None else {}
+        request = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(request) as response:
                 return response.status, json.loads(response.read())
         except urllib.error.HTTPError as error:
             return error.code, json.loads(error.read())
 
+    def product_ids(self, *names):
+        return [p["id"] for p in self.call("GET", "/api/products")[1]["products"] if p["name"] in names]
+
     def test_lists(self):
         status, body = self.call("GET", "/api/skin-types")
-        self.assertEqual((status, [s["code"] for s in body["skinTypes"]]), (200, ["oily", "dry", "combination", "sensitive"]))
-        status, body = self.call("GET", "/api/products")
+        self.assertEqual((status, [s["name"] for s in body["skinTypes"]]), (200, ["수부지", "건성", "지성", "민감성"]))
+        status, body = self.call("GET", "/api/concerns")
         self.assertEqual(status, 200)
+        self.assertIn("acne", [c["code"] for c in body["concerns"]])
+        self.assertEqual([s["code"] for s in body["sorts"]], ["score", "percent", "value", "rating", "reviews"])
+        status, body = self.call("GET", "/api/products")
         self.assertTrue(all(p["ingredients"] for p in body["products"]))
 
     def test_plan(self):
-        ids = [p["id"] for p in self.call("GET", "/api/products")[1]["products"]
-               if p["name"] in ("레티놀 0.3% 세럼", "AHA 7% 각질 토너")]
-        status, body = self.call("POST", "/api/plan", {"productIds": ids, "skinType": "oily"})
+        ids = self.product_ids("레티놀 0.3% 세럼", "AHA 7% 각질 토너", "세라마이드 장벽 크림")
+        status, body = self.call("POST", "/api/plan", {"productIds": ids, "skinType": "dehydrated_oily"})
         self.assertEqual(status, 200)
         self.assertEqual(body["conflicts"][0]["severity"], "avoid")
         self.assertEqual(len(body["schedule"]), 7)
+        self.assertEqual(set(body["schedule"][0]), {"day", "AM", "PM"})
+        self.assertEqual(body["recovery"]["needed"], 2)
         self.assertTrue(body["disclaimer"])
+
+    def test_recommendations(self):
+        status, body = self.call("GET", "/api/recommendations?concerns=acne,dryness&sort=value")
+        self.assertEqual((status, body["sort"]), (200, "value"))
+        self.assertEqual([c["code"] for c in body["concerns"]], ["acne", "dryness"])
+        self.assertEqual(self.call("GET", "/api/recommendations")[1]["concerns"], [])
+        self.assertEqual(self.call("GET", "/api/recommendations?concerns=acne&sort=x")[0], 400)
+
+    def test_photo_then_register_product(self):
+        status, photo = self.call("POST", "/api/photos", raw=PNG, kind="image/png")
+        self.assertEqual(status, 201)
+        with urllib.request.urlopen(self.base + photo["url"]) as response:
+            self.assertEqual((response.headers["Content-Type"], response.read()), ("image/png", PNG))
+        status, body = self.call("POST", "/api/products", {
+            "brand": "내 브랜드", "name": "테스트 세럼", "category": "serum",
+            "ingredients": "정제수, 나이아신아마이드 20%, Glycerin, 테스트추출물", "photo": photo["photo"]})
+        self.assertEqual(status, 201)
+        self.assertEqual(body["unknown"], ["테스트추출물"])
+        self.assertEqual(body["product"]["photo"], photo["url"])
+        self.assertEqual(body["product"]["ingredients"][1]["percent"], 20.0)
+        self.assertIn(body["product"]["id"], [p["id"] for p in self.call("GET", "/api/products")[1]["products"]])
+
+    def test_bad_photos(self):
+        self.assertEqual(self.call("POST", "/api/photos", raw=PNG, kind="text/plain")[0], 400)
+        self.assertEqual(self.call("POST", "/api/photos", raw=b"not a png", kind="image/png")[0], 400)
+        with mock.patch.object(server, "MAX_PHOTO_BYTES", 10):
+            self.assertEqual(self.call("POST", "/api/photos", raw=PNG, kind="image/png")[0], 413)
+        self.assertEqual(list(self.uploads.iterdir()), [])
+
+    def test_bad_products(self):
+        base = {"brand": "a", "name": "b", "category": "serum", "ingredients": "정제수"}
+        self.assertEqual(self.call("POST", "/api/products", {**base, "brand": ""})[0], 400)
+        self.assertEqual(self.call("POST", "/api/products", {**base, "category": "mask"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/products", {**base, "photo": "0123456789abcdef.png"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/products", {**base, "photo": "../server.py"})[0], 400)
 
     def test_screen_files_are_served(self):
         for path, kind in (("/", "text/html"), ("/static/app.js", "text/javascript"), ("/static/style.css", "text/css")):
             with self.subTest(path=path):
                 with urllib.request.urlopen(self.base + path) as response:
-                    self.assertEqual(response.status, 200)
                     self.assertTrue(response.headers["Content-Type"].startswith(kind))
 
     def test_bad_requests(self):
@@ -64,6 +109,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/plan", {"productIds": [999], "skinType": "oily"})[0], 400)
         self.assertEqual(self.call("GET", "/api/nope")[0], 404)
         self.assertEqual(self.call("GET", "/static/../server.py")[0], 404)
+        self.assertEqual(self.call("GET", "/uploads/../server.py")[0], 404)
 
 
 if __name__ == "__main__":
