@@ -1,0 +1,124 @@
+// 2. 내가 쓰는 화장품: 넣은 제품 목록, 브랜드·제품명·성분으로 찾기, 사진 올리기, 직접 등록.
+import { useState } from "react";
+import { api, uploadPhoto } from "./api.js";
+import { CATEGORIES, normalize } from "./labels.js";
+
+function ProductLine({ product }) {
+  return (
+    <div>
+      <div className="name">{product.name}</div>
+      <div className="muted small">{product.brand} · {CATEGORIES[product.category]}</div>
+    </div>
+  );
+}
+
+export default function ProductsSection({ products, owned, onOwned, onRegistered }) {
+  const [query, setQuery] = useState("");
+  const [photo, setPhoto] = useState(null);           // 올린 사진 {photo, url, message}
+  const [photoNote, setPhotoNote] = useState("");
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [registerNote, setRegisterNote] = useState("");
+
+  const mine = products.filter((p) => owned.includes(p.id));
+  const q = normalize(query);
+  const shown = products.filter((p) => !q ||
+    [p.brand, p.name, ...p.ingredients.flatMap((i) => [i.name, i.inci])].some((w) => normalize(w).includes(q)));
+
+  async function choosePhoto(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const result = await uploadPhoto(file);
+      setPhoto(result);
+      setPhotoNote(result.message);
+      setRegisterOpen(true);
+    } catch (error) {
+      setPhotoNote(`사진을 올리지 못했습니다: ${error.message}`);
+    }
+  }
+
+  async function register(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    try {
+      const result = await api("POST", "/api/products", { ...fields, photo: photo?.photo ?? null });
+      form.reset();
+      setPhoto(null);
+      setPhotoNote("");
+      setRegisterNote(result.unknown.length
+        ? `등록했습니다. DB에 없는 성분 ${result.unknown.length}개(${result.unknown.join(", ")})는 효과를 모르는 성분으로 둡니다.`
+        : "등록했습니다.");
+      onRegistered(result.product);
+    } catch (error) {
+      setRegisterNote(`등록하지 못했습니다: ${error.message}`);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2><span className="num">2</span>내가 쓰는 화장품</h2>
+      <div className="owned">
+        {mine.length === 0 && <p className="muted">아직 넣은 화장품이 없습니다. 찾거나 사진을 올려 넣어 주세요.</p>}
+        {mine.map((p) => (
+          <div key={p.id} className="owned-item">
+            {p.photo && <img className="thumb" src={p.photo} alt="" />}
+            <ProductLine product={p} />
+            <button type="button" className="icon" aria-label={`${p.name} 빼기`} onClick={() => onOwned(p.id, false)}>✕</button>
+          </div>
+        ))}
+      </div>
+
+      <div className="add-grid">
+        <div>
+          <h3>브랜드·제품명으로 찾기</h3>
+          <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="예: 샘플더마, 레티놀, 나이아신아마이드" aria-label="제품 찾기" />
+          <div className="catalog">
+            {shown.length === 0 && <p className="muted small">찾는 제품이 없습니다. 오른쪽 '직접 등록'으로 넣을 수 있습니다.</p>}
+            {shown.map((p) => {
+              const have = owned.includes(p.id);
+              return (
+                <div key={p.id} className="catalog-row">
+                  <ProductLine product={p} />
+                  <button type="button" className={`small${have ? " on" : ""}`} onClick={() => onOwned(p.id, !have)}>
+                    {have ? "넣음" : "넣기"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <h3>사진으로 올리기</h3>
+          <label className="upload">
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={choosePhoto} />
+            <span>제품 사진 고르기</span>
+          </label>
+          {photo && <img className="photo-preview" src={photo.url} alt="올린 제품 사진" />}
+          {photoNote && <p className="muted small">{photoNote}</p>}
+          <details className="register" open={registerOpen} onToggle={(e) => setRegisterOpen(e.currentTarget.open)}>
+            <summary>목록에 없는 제품 직접 등록</summary>
+            <form onSubmit={register}>
+              <label>브랜드<input className="field" name="brand" required maxLength={80} /></label>
+              <label>제품명<input className="field" name="name" required maxLength={80} /></label>
+              <label>종류
+                <select className="field" name="category">
+                  {Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+              <label>전성분
+                <textarea className="field" name="ingredients" rows={4} required
+                  placeholder="정제수, 나이아신아마이드 10%, 글리세린, ..." />
+              </label>
+              <button type="submit">등록하고 내 화장품에 넣기</button>
+            </form>
+            {registerNote && <p className="muted small">{registerNote}</p>}
+          </details>
+        </div>
+      </div>
+    </section>
+  );
+}
