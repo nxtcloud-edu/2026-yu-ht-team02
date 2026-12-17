@@ -1,4 +1,4 @@
-// 2. 내가 쓰는 화장품: 넣은 제품 목록, 브랜드·제품명·성분으로 찾기, 사진 올리기, 직접 등록.
+// 내가 쓰는 화장품(팝업): 넣은 제품 목록, 브랜드·제품명·성분으로 찾기, 사진 올리기, 직접 등록.
 import { useState } from "react";
 import { api, uploadPhoto } from "./api.js";
 import { CATEGORIES, normalize } from "./labels.js";
@@ -57,8 +57,8 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
   }
 
   return (
-    <section className="card">
-      <h2><span className="num">2</span>내가 쓰는 화장품</h2>
+    <div className="panel">
+      <h3 className="first">넣은 화장품 <span className="muted small">{mine.length}개</span></h3>
       <div className="owned">
         {mine.length === 0 && <p className="muted">아직 넣은 화장품이 없습니다. 찾거나 사진을 올려 넣어 주세요.</p>}
         {mine.map((p) => (
@@ -119,6 +119,6 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
           </details>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

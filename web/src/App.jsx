@@ -1,19 +1,23 @@
-// Skinary 화면. 위는 한 주 아침·저녁 루틴 달력, 아래는 1 내 피부 → 2 내 화장품 → 3 성분과 효과
-// → 4 주의 조합과 회복 → 5 고민별 추천이다.
+// Skinary 화면. 한 화면 안에 왼쪽 메뉴 버튼, 위 머리글, 가운데 한 주 루틴 보드가 있다.
+// 메뉴 버튼(내 피부, 내 화장품, 성분, 주의 조합, 추천)과 보드 칸은 팝업을 연다. 화면 전체는 스크롤하지 않고 보드만 좌우·상하로 스크롤한다.
 // 흐름: 피부 타입·고민·제품 목록을 읽는다 → 사용자가 고른다 → /api/plan으로 루틴, /api/recommendations로 추천을 받는다.
 // 고른 값은 이 브라우저(localStorage)에 남긴다.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
-import Calendar from "./Calendar.jsx";
 import DayDetail from "./DayDetail.jsx";
 import IngredientsSection from "./IngredientsSection.jsx";
+import Popup from "./Popup.jsx";
 import ProductsSection from "./ProductsSection.jsx";
 import RecommendSection from "./RecommendSection.jsx";
 import RulesSection from "./RulesSection.jsx";
+import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
-import { DEFAULT_DISCLAIMER } from "./labels.js";
+import StageHead from "./StageHead.jsx";
+import WeekBoard from "./WeekBoard.jsx";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES } from "./labels.js";
 
 const SAVED = "skinary.v2";
+const DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 function loadSaved() {
   try {
@@ -48,7 +52,11 @@ export default function App() {
   const [planError, setPlanError] = useState("");
   const [recs, setRecs] = useState(null);
   const [recsError, setRecsError] = useState("");
-  const [selected, setSelected] = useState(now);
+  const [today] = useState(() => now().day);
+  const [focus, setFocus] = useState(now);           // 보드 가운데 온 요일과 보고 있는 때
+  const [panel, setPanel] = useState(null);          // 열린 메뉴 팝업(PANELS의 key)
+  const [detail, setDetail] = useState(null);        // 열린 칸 팝업 {day, slot}
+  const board = useRef(null);
 
   useEffect(() => {
     Promise.all([api("GET", "/api/skin-types"), api("GET", "/api/concerns"), api("GET", "/api/products")])
@@ -60,6 +68,9 @@ export default function App() {
       })
       .catch((error) => setLoadError(error.message));
   }, []);
+
+  // 처음에는 오늘 요일을 보드 가운데에 둔다.
+  useEffect(() => { board.current?.scrollToDay(today, false); }, [today]);
 
   useEffect(() => {
     if (choice) localStorage.setItem(SAVED, JSON.stringify(choice));
@@ -100,47 +111,75 @@ export default function App() {
     ...c, owned: on ? [...new Set([...c.owned, id])] : c.owned.filter((x) => x !== id) }));
   const toggleConcern = (code) => setChoice((c) => ({
     ...c, concerns: c.concerns.includes(code) ? c.concerns.filter((x) => x !== code) : [...c.concerns, code] }));
+  // 주의 조합 팝업의 "장벽 제품 추천 보기"는 그 고민을 고르고 추천 팝업으로 바꿔 연다.
   const showConcern = (code) => {
     setChoice((c) => (c.concerns.includes(code) ? c : { ...c, concerns: [...c.concerns, code] }));
-    document.getElementById("recommend")?.scrollIntoView({ behavior: "smooth" });
+    setPanel("recommend");
   };
   const addRegistered = (product) => {
     setCatalog((c) => ({ ...c, products: [...c.products, product] }));
     setOwned(product.id, true);
   };
+  const onFocus = useCallback((next) => setFocus(next), []);
+  const pickDay = (day) => board.current?.scrollToDay(day);
+  const stepDay = (delta) => board.current?.scrollToDay((focus.day + delta + 7) % 7);
+
+  const owned = catalog && choice ? catalog.products.filter((p) => choice.owned.includes(p.id)) : [];
+  const counts = {
+    products: owned.length,
+    rules: plan ? plan.conflicts.length + plan.warnings.length : 0,
+    recommend: choice?.concerns.length || 0,
+  };
+  const current = PANELS.find((p) => p.key === panel);
+
+  function panelBody(key) {
+    if (!catalog || !choice) return <p className="muted">목록을 불러오는 중입니다.</p>;
+    if (key === "skin") {
+      return <SkinSection skinTypes={catalog.skinTypes} concerns={catalog.concerns} skinType={choice.skinType}
+        myConcerns={choice.concerns} onSkinType={(skinType) => update({ skinType })} onToggleConcern={toggleConcern} />;
+    }
+    if (key === "products") {
+      return <ProductsSection products={catalog.products} owned={choice.owned} onOwned={setOwned}
+        onRegistered={addRegistered} />;
+    }
+    if (key === "ingredients") return <IngredientsSection products={owned} />;
+    if (key === "rules") return <RulesSection plan={plan} error={planError} onShowConcern={showConcern} />;
+    return <RecommendSection recs={recs} error={recsError} sorts={catalog.sorts} sort={choice.sort}
+      onSort={(sort) => update({ sort })} hasConcerns={choice.concerns.length > 0} owned={choice.owned}
+      skinType={choice.skinType} onOwned={setOwned} />;
+  }
 
   return (
-    <>
-      <header className="hero">
-        <h1>skin ary.</h1>
-        <p className="sub">SKIN · ROUTINE · CALENDAR</p>
-        <Calendar plan={plan} selected={selected} onSelect={setSelected} />
-        <p className="tagline">매일의 루틴이 만드는 피부의 변화.</p>
-        <ul className="legend">
-          <li><i className="swatch sun active" /><i className="swatch moon active" />활성 성분을 쓰는 때</li>
-          <li><i className="swatch sun" /><i className="swatch moon" />기본 루틴</li>
-          <li><span className="caption recovery">회복</span>성분을 쉬는 밤</li>
-        </ul>
-      </header>
-
-      <main className="page">
+    <div className="app" data-slot={focus.slot}>
+      <Sidebar current={panel} counts={counts} onOpen={setPanel} />
+      <main className="stage">
+        <StageHead plan={plan} focus={focus} today={today} ownedCount={owned.length} onPick={pickDay} onStep={stepDay} />
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
-        <DayDetail plan={plan} selected={selected} />
-        {catalog && choice && (
-          <>
-            <SkinSection skinTypes={catalog.skinTypes} concerns={catalog.concerns} skinType={choice.skinType}
-              myConcerns={choice.concerns} onSkinType={(skinType) => update({ skinType })} onToggleConcern={toggleConcern} />
-            <ProductsSection products={catalog.products} owned={choice.owned} onOwned={setOwned}
-              onRegistered={addRegistered} />
-            <IngredientsSection products={catalog.products.filter((p) => choice.owned.includes(p.id))} />
-            <RulesSection plan={plan} error={planError} onShowConcern={showConcern} />
-            <RecommendSection recs={recs} error={recsError} sorts={catalog.sorts} sort={choice.sort}
-              onSort={(sort) => update({ sort })} hasConcerns={choice.concerns.length > 0} owned={choice.owned}
-              skinType={choice.skinType} onOwned={setOwned} />
-          </>
-        )}
+        {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
+        <div className="board-wrap">
+          <span className="watermark" key={focus.day} aria-hidden="true">{DAY_CODES[focus.day]}</span>
+          <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} onFocus={onFocus} onOpen={setDetail} />
+        </div>
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
       </main>
-    </>
+
+      <Popup title={current?.title || ""} open={Boolean(current)} wide={current?.wide} side
+        onClose={() => setPanel(null)}>
+        {/* 팝업이 열린 동안 뒤의 메뉴는 누를 수 없으므로, 팝업 안에서 다른 메뉴로 바로 바꾼다. */}
+        <div className="popup-tabs" role="tablist" aria-label="메뉴 바꾸기">
+          {PANELS.map((p) => (
+            <button key={p.key} type="button" role="tab" aria-selected={p.key === panel}
+              className={`tab${p.key === panel ? " on" : ""}`} onClick={() => setPanel(p.key)}>
+              {p.label}{counts[p.key] > 0 && <i>{counts[p.key]}</i>}
+            </button>
+          ))}
+        </div>
+        {current && panelBody(current.key)}
+      </Popup>
+      <Popup title={detail ? `${DAY_NAMES[detail.day]} ${SLOT_NAMES[detail.slot]}` : ""} open={Boolean(detail)}
+        onClose={() => setDetail(null)}>
+        {detail && <DayDetail plan={plan} selected={detail} />}
+      </Popup>
+    </div>
   );
 }

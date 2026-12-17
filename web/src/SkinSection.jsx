@@ -1,4 +1,4 @@
-// 1. 내 피부: 피부 타입(하나)과 피부 고민(여러 개).
+// 내 피부(팝업): 피부 타입(하나)과 피부 고민(여러 개).
 
 function Pill({ on, onClick, children }) {
   return (
@@ -9,9 +9,8 @@ function Pill({ on, onClick, children }) {
 export default function SkinSection({ skinTypes, concerns, skinType, myConcerns, onSkinType, onToggleConcern }) {
   const current = skinTypes.find((t) => t.code === skinType);
   return (
-    <section className="card">
-      <h2><span className="num">1</span>내 피부</h2>
-      <h3>피부 타입</h3>
+    <div className="panel">
+      <h3 className="first">피부 타입</h3>
       <div className="pills" role="group" aria-label="피부 타입">
         {skinTypes.map((t) => (
           <Pill key={t.code} on={t.code === skinType} onClick={() => onSkinType(t.code)}>{t.name}</Pill>
@@ -26,6 +25,6 @@ export default function SkinSection({ skinTypes, concerns, skinType, myConcerns,
           <Pill key={c.code} on={myConcerns.includes(c.code)} onClick={() => onToggleConcern(c.code)}>{c.name}</Pill>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
