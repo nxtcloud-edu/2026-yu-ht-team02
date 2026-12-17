@@ -1,4 +1,4 @@
-// 4. 주의 조합과 회복 루틴: 위험 조합, 성분 중복, 배치 경고, 회복 밤, 제품별 사용법.
+// 주의 조합과 회복 루틴(팝업): 위험 조합, 성분 중복, 배치 경고, 회복 밤, 제품별 사용법.
 import { SEVERITY, SLOT_NAMES } from "./labels.js";
 
 function Notice({ tone, tag, title, children }) {
@@ -38,8 +38,7 @@ function Recovery({ recovery, onShowConcern }) {
 export default function RulesSection({ plan, error, onShowConcern }) {
   const empty = plan && !plan.conflicts.length && !plan.duplicates.length && !plan.warnings.length;
   return (
-    <section className="card">
-      <h2><span className="num">4</span>주의 조합과 회복 루틴</h2>
+    <div className="panel">
       {error && <Notice tone="avoid" title={`루틴을 만들지 못했습니다: ${error}`} />}
       {!plan && !error && <p className="muted">내 화장품을 넣으면 같이 쓰면 안 되는 조합과 회복 루틴을 알려 드립니다.</p>}
       {plan && (
@@ -75,6 +74,6 @@ export default function RulesSection({ plan, error, onShowConcern }) {
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }

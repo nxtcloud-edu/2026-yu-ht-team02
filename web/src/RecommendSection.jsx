@@ -1,4 +1,4 @@
-// 5. 고민별 추천: 고민 → 필요한 성분 → 추천 제품. 다섯 가지로 정렬하고, 바로 내 루틴에 넣는다.
+// 고민별 추천(팝업): 고민 → 필요한 성분 → 추천 제품. 다섯 가지로 정렬하고, 바로 내 루틴에 넣는다.
 import { CATEGORIES, SENSITIVE, percentText, won } from "./labels.js";
 
 function RecommendRow({ product, have, warnSensitive, onOwned }) {
@@ -23,16 +23,16 @@ function RecommendRow({ product, have, warnSensitive, onOwned }) {
 
 export default function RecommendSection({ recs, error, sorts, sort, onSort, hasConcerns, owned, skinType, onOwned }) {
   return (
-    <section className="card" id="recommend">
-      <div className="card-head">
-        <h2><span className="num">5</span>고민별 추천</h2>
+    <div className="panel">
+      <div className="panel-head">
+        <span className="muted small">고민마다 필요한 성분과 그 성분이 든 제품입니다.</span>
         <label className="sort">정렬
           <select className="field" value={sort} onChange={(e) => onSort(e.target.value)}>
             {sorts.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
           </select>
         </label>
       </div>
-      {!hasConcerns && <p className="muted">1번에서 피부 고민을 고르면 필요한 성분과 추천 제품을 보여 드립니다.</p>}
+      {!hasConcerns && <p className="muted">'내 피부'에서 피부 고민을 고르면 필요한 성분과 추천 제품을 보여 드립니다.</p>}
       {hasConcerns && error && <p className="notice avoid">추천을 불러오지 못했습니다: {error}</p>}
       {hasConcerns && recs?.concerns.map((concern) => (
         <div key={concern.code} className="rec-block">
@@ -52,6 +52,6 @@ export default function RecommendSection({ recs, error, sorts, sort, onSort, has
           )}
         </div>
       ))}
-    </section>
+    </div>
   );
 }

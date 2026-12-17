@@ -1,4 +1,4 @@
-// 3. 성분과 효과: 내 화장품 전체가 하는 일(효과별 제품 수)과 제품마다 활성 성분 함량, 효과, 전성분.
+// 성분과 효과(팝업): 내 화장품 전체가 하는 일(효과별 제품 수)과 제품마다 활성 성분 함량, 효과, 전성분.
 import { UNKNOWN_FAMILY, effectsOf, percentText } from "./labels.js";
 
 export default function IngredientsSection({ products }) {
@@ -8,12 +8,11 @@ export default function IngredientsSection({ products }) {
   }
 
   return (
-    <section className="card">
-      <h2><span className="num">3</span>성분과 효과</h2>
+    <div className="panel">
       {products.length === 0 && <p className="muted">내 화장품을 넣으면 성분과 효과를 정리합니다.</p>}
       {products.length > 0 && (
         <>
-          <h3>내 루틴이 하는 일</h3>
+          <h3 className="first">내 루틴이 하는 일</h3>
           <div className="chips">
             {[...byEffect].map(([effect, names]) => (
               <span key={effect} className="chip effect" title={names.join(", ")}>{effect} · {names.length}</span>
@@ -42,6 +41,6 @@ export default function IngredientsSection({ products }) {
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }
