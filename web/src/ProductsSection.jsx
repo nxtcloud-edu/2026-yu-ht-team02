@@ -10,6 +10,7 @@ function ProductLine({ product, kind }) {
       <div className="name">{productLabel(product)}</div>
       <div className="muted small">
         {CATEGORIES[product.category]}
+        {product.manufacturer && ` · 제조 ${product.manufacturer}`}
         {kind && <> <span className={`chip${kind === "exact" ? " effect" : ""}`}>{MATCH_NAMES[kind]}</span></>}
       </div>
     </div>
@@ -117,6 +118,9 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
             <form onSubmit={register}>
               <label>브랜드<input className="field" name="brand" required maxLength={80} /></label>
               <label>제품명<input className="field" name="name" required maxLength={80} /></label>
+              <label>제조사 <span className="muted small">(선택. 포장의 '제조업자'. 예: 코스맥스)</span>
+                <input className="field" name="manufacturer" maxLength={80} />
+              </label>
               <label>종류
                 <select className="field" name="category">
                   {Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
