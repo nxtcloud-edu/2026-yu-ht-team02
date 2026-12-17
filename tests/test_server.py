@@ -17,6 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 import db  # noqa: E402
 import pg  # noqa: E402
+import seed  # noqa: E402
 import server  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
@@ -102,6 +103,13 @@ class ServerTest(unittest.TestCase):
         with mock.patch.object(server, "MAX_PHOTO_BYTES", 10):
             self.assertEqual(self.call("POST", "/api/photos", raw=PNG, kind="image/png")[0], 413)
         self.assertEqual(list(self.uploads.iterdir()), [])
+
+    def test_registering_an_existing_product_answers_409_with_its_id(self):
+        existing = next(p for p in self.call("GET", "/api/products")[1]["products"] if p["name"] == "레티놀 0.3% 세럼")
+        status, body = self.call("POST", "/api/products", {
+            "brand": existing["brand"], "name": existing["name"], "category": "serum", "ingredients": "정제수"})
+        self.assertEqual((status, body["productId"]), (409, existing["id"]))
+        self.assertEqual(len(self.call("GET", "/api/products")[1]["products"]), len(seed.PRODUCTS))
 
     def test_bad_products(self):
         base = {"brand": "a", "name": "b", "category": "serum", "ingredients": "정제수"}

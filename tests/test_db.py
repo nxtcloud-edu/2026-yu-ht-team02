@@ -81,6 +81,20 @@ class AddProductTest(unittest.TestCase):
         _, again = db.add_product(self.conn, "내 브랜드", "테스트 토너", "toner", "테스트추출물")
         self.assertEqual((again, self.count()), (["테스트추출물"], before + 1))
 
+    def test_same_brand_and_name_is_not_registered_twice(self):
+        existing = self.conn.execute("SELECT id FROM products WHERE name = '레티놀 0.3% 세럼'").fetchone()["id"]
+        # 띄어쓰기와 대소문자가 달라도 같은 제품이다.
+        with self.assertRaises(db.DuplicateProduct) as caught:
+            db.add_product(self.conn, "샘플 더마", "레티놀 0.3%세럼", "serum", "레티놀 0.3%")
+        self.assertEqual(caught.exception.product_id, existing)
+        first, _ = db.add_product(self.conn, "내 브랜드", "내 세럼", "serum", "정제수")
+        with self.assertRaises(db.DuplicateProduct) as again:
+            db.add_product(self.conn, "내 브랜드", "내 세럼", "toner", "글리세린")
+        self.assertEqual(again.exception.product_id, first)
+        # 브랜드가 다르면 다른 제품이다.
+        db.add_product(self.conn, "다른 브랜드", "내 세럼", "serum", "정제수")
+        self.assertEqual(len(db.products(self.conn)), len(seed.PRODUCTS) + 2)
+
     def test_bad_values_are_refused_and_nothing_is_saved(self):
         cases = [("", "a", "serum", "정제수"), ("a", "a", "mask", "정제수"),
                  ("a", "a", "serum", " , "), ("a", "a", "serum", "레티놀 150%")]

@@ -20,6 +20,7 @@ CATEGORIES = ("cleanser", "toner", "serum", "treatment", "moisturizer", "sunscre
 UNKNOWN_FAMILY = "미확인"
 TEXT_CHARS = 80
 MAX_INGREDIENTS = 120
+PRODUCT_LOCK = 4208   # 제품 등록을 한 줄로 세우는 advisory lock 번호(migrate.py는 4207)
 # 목업 데이터를 다시 넣을 때 비우는 표. 참조하는 표가 먼저 온다.
 APP_TABLES = ("product_ingredients", "concern_ingredients", "ingredient_effects", "conflict_rules", "skin_limits",
               "products", "concerns", "ingredients", "skin_types", "families")
@@ -27,6 +28,14 @@ APP_TABLES = ("product_ingredients", "concern_ingredients", "ingredient_effects"
 
 class DataError(Exception):
     """등록하려는 값이 틀렸을 때 낸다."""
+
+
+class DuplicateProduct(DataError):
+    """같은 브랜드와 제품명의 제품이 이미 있을 때 낸다. product_id는 이미 있는 제품의 번호다."""
+
+    def __init__(self, product_id, label):
+        super().__init__(f"이미 있는 제품입니다: {label}")
+        self.product_id = product_id
 
 
 def load_env(path=ROOT / ".env"):
@@ -232,6 +241,12 @@ def add_product(conn, brand, name, category, ingredients_text, photo=None):
             raise DataError(f"{label}의 함량 {percent}%가 0~100% 밖입니다.")
 
     with conn.transaction():
+        # 같은 제품을 동시에 두 번 등록하지 못하게 등록을 한 줄로 세운다. 이름은 띄어쓰기·대소문자를 무시하고 비교한다.
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (PRODUCT_LOCK,))
+        same = (normalize(brand), normalize(name))
+        for row in conn.execute("SELECT id, brand, name FROM products ORDER BY id"):
+            if (normalize(row["brand"]), normalize(row["name"])) == same:
+                raise DuplicateProduct(row["id"], f"{row['brand']} {row['name']}")
         known = {}
         for row in conn.execute("SELECT id, name, inci, family FROM ingredients"):
             for label in (row["name"], row["inci"]):
