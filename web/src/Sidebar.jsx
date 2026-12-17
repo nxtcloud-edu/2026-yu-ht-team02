@@ -18,7 +18,7 @@ export const PANELS = [
 export default function Sidebar({ current, counts, onOpen }) {
   return (
     <nav className="side" aria-label="메뉴">
-      <div className="logo" aria-hidden="true">s.</div>
+      <div className="logo" aria-hidden="true">skinary</div>
       {PANELS.map((p) => (
         <button key={p.key} type="button" className={`side-btn${current === p.key ? " on" : ""}`}
           aria-haspopup="dialog" onClick={() => onOpen(p.key)}>
