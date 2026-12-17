@@ -1,173 +1,135 @@
-"""SQLite 스키마와 조회. 제품, 성분과 효과, 성분 계열, 겹침 규칙, 피부 타입, 피부 고민을 담는다.
+"""PostgreSQL 접속과 조회. 앱 데이터는 app 스키마에 있다(migrations/0001_app.sql).
 
-DB 파일이 비어 있으면 seed.py의 목업 데이터를 넣는다.
-사용자가 직접 등록한 제품(custom)도 같은 표에 들어간다.
+표: 제품, 성분과 효과, 성분 계열, 겹침 규칙, 피부 타입, 피부 고민, 사용자가 직접 등록한 제품(custom).
+접속 정보는 .env의 SKINARY_DB_* 값에서 읽는다(.env.example 참고). 표를 만들고 바꾸는 일은 migrate.py가 한다.
 """
 
+import os
+import pathlib
 import re
-import sqlite3
+
+import psycopg
+from psycopg.conninfo import make_conninfo
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 import seed
 
-SCHEMA_VERSION = 2
+ROOT = pathlib.Path(__file__).parent
 CATEGORIES = ("cleanser", "toner", "serum", "treatment", "moisturizer", "sunscreen")
 UNKNOWN_FAMILY = "미확인"
 TEXT_CHARS = 80
 MAX_INGREDIENTS = 120
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS families (
-    name TEXT PRIMARY KEY,
-    active INTEGER NOT NULL,
-    irritation INTEGER NOT NULL,
-    time TEXT NOT NULL CHECK (time IN ('AM', 'PM', 'BOTH')),
-    start_per_week INTEGER NOT NULL,
-    max_per_week INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS skin_types (
-    code TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    description TEXT NOT NULL,
-    recovery_nights INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS skin_limits (
-    skin_type TEXT NOT NULL REFERENCES skin_types(code),
-    family TEXT NOT NULL REFERENCES families(name),
-    max_per_week INTEGER NOT NULL,
-    note TEXT NOT NULL,
-    PRIMARY KEY (skin_type, family)
-);
-CREATE TABLE IF NOT EXISTS ingredients (
-    id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
-    inci TEXT NOT NULL,
-    family TEXT NOT NULL REFERENCES families(name)
-);
-CREATE TABLE IF NOT EXISTS ingredient_effects (
-    ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
-    effect TEXT NOT NULL,
-    PRIMARY KEY (ingredient_id, effect)
-);
-CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY,
-    brand TEXT NOT NULL,
-    name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    price INTEGER,
-    volume_ml REAL,
-    rating REAL,
-    review_count INTEGER NOT NULL DEFAULT 0,
-    custom INTEGER NOT NULL DEFAULT 0,
-    photo TEXT
-);
-CREATE TABLE IF NOT EXISTS product_ingredients (
-    product_id INTEGER NOT NULL REFERENCES products(id),
-    ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
-    position INTEGER NOT NULL,
-    percent REAL,
-    PRIMARY KEY (product_id, ingredient_id)
-);
-CREATE TABLE IF NOT EXISTS conflict_rules (
-    id INTEGER PRIMARY KEY,
-    family_a TEXT NOT NULL REFERENCES families(name),
-    family_b TEXT NOT NULL REFERENCES families(name),
-    severity TEXT NOT NULL CHECK (severity IN ('avoid', 'caution')),
-    advice TEXT NOT NULL,
-    source TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS concerns (
-    code TEXT PRIMARY KEY,
-    name TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS concern_ingredients (
-    concern TEXT NOT NULL REFERENCES concerns(code),
-    ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
-    why TEXT NOT NULL,
-    PRIMARY KEY (concern, ingredient_id)
-);
-"""
+# 목업 데이터를 다시 넣을 때 비우는 표. 참조하는 표가 먼저 온다.
+APP_TABLES = ("product_ingredients", "concern_ingredients", "ingredient_effects", "conflict_rules", "skin_limits",
+              "products", "concerns", "ingredients", "skin_types", "families")
 
 
 class DataError(Exception):
     """등록하려는 값이 틀렸을 때 낸다."""
 
 
-def open_db(path):
-    """준비된 DB를 연다. 표와 데이터는 connect()가 먼저 만들어 둔다."""
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+def load_env(path=ROOT / ".env"):
+    """.env의 KEY=VALUE 줄을 환경변수로 읽는다. 이미 있는 값은 덮어쓰지 않는다."""
+    try:
+        lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip())
 
 
-def connect(path):
-    """DB를 열고, 표를 만들고, 비어 있으면 목업 데이터를 넣는다.
-
-    형식이 다른 옛 DB 파일은 고치지 않고 멈춘다. 그 안에 직접 등록한 제품이 있을 수 있기 때문이다.
-    """
-    conn = open_db(path)
-    version = conn.execute("PRAGMA user_version").fetchone()[0]
-    has_tables = conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'").fetchone()
-    if has_tables and version != SCHEMA_VERSION:
-        conn.close()
-        raise RuntimeError(f"DB 형식이 다릅니다(파일 v{version}, 코드 v{SCHEMA_VERSION}). 서버를 끄고 {path} 파일을 "
-                           "옮기거나 지운 뒤 다시 켜면 목업 데이터로 새로 만듭니다.")
-    conn.executescript(SCHEMA)
-    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-    if conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0:
-        _seed(conn)
-    return conn
+def conninfo(dbname=None):
+    """접속 문자열. dbname을 주면 그 데이터베이스에 붙는다(테스트용 임시 DB)."""
+    missing = [k for k in ("SKINARY_DB_HOST", "SKINARY_DB_USERNAME", "SKINARY_DB_PW") if not os.environ.get(k)]
+    if missing:
+        raise RuntimeError(f"DB 접속 정보가 없습니다: {', '.join(missing)}. .env.example을 보고 .env에 적습니다.")
+    return make_conninfo(
+        host=os.environ["SKINARY_DB_HOST"], port=os.environ.get("SKINARY_DB_PORT") or "5432",
+        dbname=dbname or os.environ.get("SKINARY_DB_NAME") or "postgres",
+        user=os.environ["SKINARY_DB_USERNAME"], password=os.environ["SKINARY_DB_PW"],
+        sslmode=os.environ.get("SKINARY_DB_SSLMODE") or "require", connect_timeout=10,
+        options="-c search_path=app,public", application_name="skinary")
 
 
-def _seed(conn):
-    with conn:
-        conn.executemany("INSERT INTO families VALUES (?, ?, ?, ?, ?, ?)", seed.FAMILIES)
-        conn.executemany("INSERT INTO skin_types VALUES (?, ?, ?, ?)", seed.SKIN_TYPES)
-        conn.executemany("INSERT INTO skin_limits VALUES (?, ?, ?, ?)", seed.SKIN_LIMITS)
-        for name, inci, family, effects in seed.INGREDIENTS:
-            ingredient_id = conn.execute("INSERT INTO ingredients (name, inci, family) VALUES (?, ?, ?)",
-                                         (name, inci, family)).lastrowid
-            conn.executemany("INSERT INTO ingredient_effects VALUES (?, ?)", [(ingredient_id, e) for e in effects])
-        ids = {row["name"]: row["id"] for row in conn.execute("SELECT id, name FROM ingredients")}
-        for brand, name, category, price, volume, rating, reviews, items in seed.PRODUCTS:
-            product_id = conn.execute(
-                "INSERT INTO products (brand, name, category, price, volume_ml, rating, review_count) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)", (brand, name, category, price, volume, rating, reviews)).lastrowid
+def connect(info=None):
+    """연결 하나. 문장마다 바로 반영하고(autocommit), 여러 문장을 묶을 때는 conn.transaction()을 쓴다."""
+    return psycopg.connect(info or conninfo(), autocommit=True, row_factory=dict_row)
+
+
+def make_pool(info=None, max_size=5):
+    """서버가 요청마다 빌려 쓰는 연결 묶음. 처음 연결이 10초 안에 안 되면 멈춘다."""
+    pool = ConnectionPool(info or conninfo(), min_size=1, max_size=max_size, open=True,
+                          kwargs={"autocommit": True, "row_factory": dict_row})
+    pool.wait(timeout=10)
+    return pool
+
+
+# ---- 목업 데이터 ----
+
+def seed_app(conn):
+    """app 표가 비어 있으면 seed.py의 목업 데이터를 넣는다. 넣었으면 True."""
+    with conn.transaction():
+        if conn.execute("SELECT EXISTS (SELECT 1 FROM products) AS found").fetchone()["found"]:
+            return False
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO families VALUES (%s, %s, %s, %s, %s, %s)",
+                            [(name, bool(active), *rest) for name, active, *rest in seed.FAMILIES])
+            cur.executemany("INSERT INTO skin_types VALUES (%s, %s, %s, %s, %s)",
+                            [(*row, order) for order, row in enumerate(seed.SKIN_TYPES)])
+            cur.executemany("INSERT INTO skin_limits VALUES (%s, %s, %s, %s)", seed.SKIN_LIMITS)
+            cur.executemany("INSERT INTO ingredients (name, inci, family) VALUES (%s, %s, %s)",
+                            [(name, inci, family) for name, inci, family, _ in seed.INGREDIENTS])
+            ids = {row["name"]: row["id"] for row in cur.execute("SELECT id, name FROM ingredients")}
+            cur.executemany("INSERT INTO ingredient_effects VALUES (%s, %s, %s)",
+                            [(ids[name], effect, position) for name, _, _, effects in seed.INGREDIENTS
+                             for position, effect in enumerate(effects)])
+            cur.executemany("INSERT INTO products (brand, name, category, price, volume_ml, rating, review_count) "
+                            "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                            [row[:7] for row in seed.PRODUCTS], returning=True)
+            product_ids = [result.fetchone()["id"] for result in cur.results()]
             rows = []
-            for position, item in enumerate(items):
-                ingredient, percent = item if isinstance(item, tuple) else (item, None)
-                rows.append((product_id, ids[ingredient], position, percent))
-            conn.executemany("INSERT INTO product_ingredients VALUES (?, ?, ?, ?)", rows)
-        conn.executemany("INSERT INTO conflict_rules (family_a, family_b, severity, advice, source) "
-                         "VALUES (?, ?, ?, ?, ?)", [(*rule, seed.SOURCE) for rule in seed.CONFLICT_RULES])
-        for code, name, items in seed.CONCERNS:
-            conn.execute("INSERT INTO concerns VALUES (?, ?)", (code, name))
-            conn.executemany("INSERT INTO concern_ingredients VALUES (?, ?, ?)",
-                             [(code, ids[ingredient], why) for ingredient, why in items])
+            for product_id, product in zip(product_ids, seed.PRODUCTS):
+                for position, item in enumerate(product[7]):
+                    ingredient, percent = item if isinstance(item, tuple) else (item, None)
+                    rows.append((product_id, ids[ingredient], position, percent))
+            cur.executemany("INSERT INTO product_ingredients VALUES (%s, %s, %s, %s)", rows)
+            cur.executemany("INSERT INTO conflict_rules (family_a, family_b, severity, advice, source) "
+                            "VALUES (%s, %s, %s, %s, %s)", [(*rule, seed.SOURCE) for rule in seed.CONFLICT_RULES])
+            cur.executemany("INSERT INTO concerns VALUES (%s, %s, %s)",
+                            [(code, name, order) for order, (code, name, _) in enumerate(seed.CONCERNS)])
+            cur.executemany("INSERT INTO concern_ingredients VALUES (%s, %s, %s, %s)",
+                            [(code, ids[ingredient], why, position) for code, _, items in seed.CONCERNS
+                             for position, (ingredient, why) in enumerate(items)])
+    return True
 
+
+# ---- 조회 ----
 
 def _effects(conn):
     """성분 번호 → 효과 목록."""
     effects = {}
-    for row in conn.execute("SELECT ingredient_id, effect FROM ingredient_effects ORDER BY rowid"):
+    for row in conn.execute("SELECT ingredient_id, effect FROM ingredient_effects ORDER BY ingredient_id, position"):
         effects.setdefault(row["ingredient_id"], []).append(row["effect"])
     return effects
 
 
 def products(conn, ids=None):
     """제품 목록과 각 제품의 성분(성분표 순서, 함량, 효과). ids가 있으면 그 제품만."""
+    if ids is not None and not ids:
+        return []
     query, params = "SELECT * FROM products", []
     if ids is not None:
-        if not ids:
-            return []
-        query += f" WHERE id IN ({','.join('?' * len(ids))})"
-        params = list(ids)
+        query, params = query + " WHERE id = ANY(%s)", [list(ids)]
     found = {}
     for row in conn.execute(query + " ORDER BY id", params):
         found[row["id"]] = {
             "id": row["id"], "brand": row["brand"], "name": row["name"], "category": row["category"],
             "price": row["price"], "volumeMl": row["volume_ml"], "rating": row["rating"],
-            "reviewCount": row["review_count"], "custom": bool(row["custom"]),
+            "reviewCount": row["review_count"], "custom": row["custom"],
             "photo": f"/uploads/{row['photo']}" if row["photo"] else None, "ingredients": []}
     if not found:
         return []
@@ -176,42 +138,41 @@ def products(conn, ids=None):
         "SELECT pi.product_id, pi.percent, i.id, i.name, i.inci, i.family, f.active "
         "FROM product_ingredients pi JOIN ingredients i ON i.id = pi.ingredient_id "
         "JOIN families f ON f.name = i.family "
-        f"WHERE pi.product_id IN ({','.join('?' * len(found))}) ORDER BY pi.product_id, pi.position",
-        list(found))
+        "WHERE pi.product_id = ANY(%s) ORDER BY pi.product_id, pi.position", [list(found)])
     for row in rows:
         found[row["product_id"]]["ingredients"].append({
-            "name": row["name"], "inci": row["inci"], "family": row["family"], "active": bool(row["active"]),
+            "name": row["name"], "inci": row["inci"], "family": row["family"], "active": row["active"],
             "percent": row["percent"], "effects": effects.get(row["id"], [])})
     return list(found.values())
 
 
 def families(conn):
-    return {row["name"]: dict(row) for row in conn.execute("SELECT * FROM families")}
+    return {row["name"]: row for row in conn.execute("SELECT * FROM families")}
 
 
 def skin_types(conn):
     return [{"code": row["code"], "name": row["name"], "description": row["description"],
              "recoveryNights": row["recovery_nights"]}
-            for row in conn.execute("SELECT * FROM skin_types ORDER BY rowid")]
+            for row in conn.execute("SELECT * FROM skin_types ORDER BY sort_order")]
 
 
 def skin_limits(conn, skin_type):
     """그 피부 타입의 계열별 주당 상한과 메모."""
-    rows = conn.execute("SELECT family, max_per_week, note FROM skin_limits WHERE skin_type = ?", (skin_type,))
-    return {row["family"]: dict(row) for row in rows}
+    rows = conn.execute("SELECT family, max_per_week, note FROM skin_limits WHERE skin_type = %s", [skin_type])
+    return {row["family"]: row for row in rows}
 
 
 def conflict_rules(conn):
-    return [dict(row) for row in conn.execute("SELECT family_a, family_b, severity, advice, source FROM conflict_rules")]
+    return conn.execute("SELECT family_a, family_b, severity, advice, source FROM conflict_rules ORDER BY id").fetchall()
 
 
 def concerns(conn):
     """피부 고민과 고민마다 필요한 성분(까닭, 효과)."""
     effects = _effects(conn)
     found = {row["code"]: {"code": row["code"], "name": row["name"], "ingredients": []}
-             for row in conn.execute("SELECT code, name FROM concerns ORDER BY rowid")}
+             for row in conn.execute("SELECT code, name FROM concerns ORDER BY sort_order")}
     rows = conn.execute("SELECT ci.concern, ci.why, i.id, i.name FROM concern_ingredients ci "
-                        "JOIN ingredients i ON i.id = ci.ingredient_id ORDER BY ci.rowid")
+                        "JOIN ingredients i ON i.id = ci.ingredient_id ORDER BY ci.concern, ci.position")
     for row in rows:
         found[row["concern"]]["ingredients"].append(
             {"name": row["name"], "why": row["why"], "effects": effects.get(row["id"], [])})
@@ -270,20 +231,21 @@ def add_product(conn, brand, name, category, ingredients_text, photo=None):
         if percent is not None and not 0 < percent <= 100:
             raise DataError(f"{label}의 함량 {percent}%가 0~100% 밖입니다.")
 
-    known = {}
-    for row in conn.execute("SELECT id, name, inci, family FROM ingredients"):
-        for label in (row["name"], row["inci"]):
-            if label:
-                known.setdefault(normalize(label), (row["id"], row["family"]))
-    unknown, used, rows = [], set(), []
-    with conn:
-        product_id = conn.execute("INSERT INTO products (brand, name, category, custom, photo) VALUES (?, ?, ?, 1, ?)",
-                                  (brand, name, category, photo)).lastrowid
+    with conn.transaction():
+        known = {}
+        for row in conn.execute("SELECT id, name, inci, family FROM ingredients"):
+            for label in (row["name"], row["inci"]):
+                if label:
+                    known.setdefault(normalize(label), (row["id"], row["family"]))
+        product_id = conn.execute("INSERT INTO products (brand, name, category, custom, photo) "
+                                  "VALUES (%s, %s, %s, true, %s) RETURNING id",
+                                  [brand, name, category, photo]).fetchone()["id"]
+        unknown, used, rows = [], set(), []
         for label, percent in items:
             ingredient_id, family = known.get(normalize(label), (None, None))
             if ingredient_id is None:
-                ingredient_id = conn.execute("INSERT INTO ingredients (name, inci, family) VALUES (?, '', ?)",
-                                             (label, UNKNOWN_FAMILY)).lastrowid
+                ingredient_id = conn.execute("INSERT INTO ingredients (name, family) VALUES (%s, %s) RETURNING id",
+                                             [label, UNKNOWN_FAMILY]).fetchone()["id"]
                 family = UNKNOWN_FAMILY
                 known[normalize(label)] = (ingredient_id, family)
             # "글리세린"과 "Glycerin"처럼 같은 성분을 두 번 적으면 처음 것만 둔다.
@@ -293,5 +255,6 @@ def add_product(conn, brand, name, category, ingredients_text, photo=None):
             if family == UNKNOWN_FAMILY:
                 unknown.append(label)
             rows.append((product_id, ingredient_id, len(rows), percent))
-        conn.executemany("INSERT INTO product_ingredients VALUES (?, ?, ?, ?)", rows)
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO product_ingredients VALUES (%s, %s, %s, %s)", rows)
     return product_id, unknown

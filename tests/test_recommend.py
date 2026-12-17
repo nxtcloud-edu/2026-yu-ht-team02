@@ -6,13 +6,16 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+
 import db  # noqa: E402
+import pg  # noqa: E402
 import recommend  # noqa: E402
 
 
 class RecommendTest(unittest.TestCase):
     def setUp(self):
-        self.conn = db.connect(":memory:")
+        self.conn = pg.fresh()
         self.addCleanup(self.conn.close)
 
     def acne(self, sort):

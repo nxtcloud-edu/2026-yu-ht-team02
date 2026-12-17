@@ -13,6 +13,10 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+
+import db  # noqa: E402
+import pg  # noqa: E402
 import server  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
@@ -20,10 +24,13 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 
 class ServerTest(unittest.TestCase):
     def setUp(self):
+        pg.fresh().close()
+        pool = db.make_pool(pg.database(), max_size=3)
+        self.addCleanup(pool.close)
         folder = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, folder)
         self.uploads = folder / "uploads"
-        self.http = server.serve(folder / "test.db", 0, self.uploads)
+        self.http = server.serve(pool, 0, self.uploads)
         self.base = f"http://127.0.0.1:{self.http.server_address[1]}"
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         self.addCleanup(self.http.server_close)
