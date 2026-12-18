@@ -39,6 +39,7 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 
 | 자리 | 하는 일 |
 |---|---|
+| 메뉴 · 내 루틴 | 보드 자리에 루틴 만들기 화면을 엽니다(주소 `#routine`, 뒤로가기로 보드로 돌아감). 1 피부 타입 → 2 화장품 고르기(체크) → 3 제품마다 쓰는 때(아침·저녁·둘 다)와 주 횟수 → 4 한 주 미리보기와 주의 조합. 비워 둔 칸은 권장값을 쓰고, 권장과 다르게 정하면 막지 않고 경고합니다. "이 루틴으로 저장"을 눌러야 보드와 다른 메뉴에 반영됩니다 |
 | 가운데 보드 | 요일마다 열 하나에 아침·저녁 칸이 있고, 칸마다 바르는 순서와 활성 성분 함량이 바로 보입니다. 가운데에 온 요일은 또렷하고 먼 요일은 흐립니다. 그때 함께 쓰게 된 주의 조합은 칸에 표시합니다 |
 | 위 머리글 | 보드 가운데 요일과 보고 있는 때(아침·저녁)를 큰 글씨로 보입니다. 저녁 칸까지 내리면 배경이 라벤더로 바뀝니다. 오른쪽은 내 화장품 수, 같은 날 금지·같은 때 주의 조합 수, 회복 밤 수입니다 |
 | 작은 한 주 달력 | 해(아침)·달(저녁) 칸. 진한 칸은 활성 성분을 쓰는 때, 연한 칸은 기본 루틴입니다. 저녁 칸 아래에 쓰는 성분이나 "회복"이 나옵니다. 누르면 보드가 그 요일로 갑니다 |
@@ -104,7 +105,7 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 | `GET /api/products` | 제품과 성분 | `{"products": [{"id", "brand", "name", "manufacturer", "category", "price", "volumeMl", "rating", "reviewCount", "custom", "photo", "ingredients": [{"name", "inci", "family", "active", "percent", "effects"}]}]}` |
 | `POST /api/products` `{"brand", "name", "manufacturer", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다. `manufacturer`(제조사)는 적지 않아도 됩니다. 같은 브랜드와 제품명(띄어쓰기·대소문자 무시)이 이미 있으면 새로 만들지 않습니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다. 이미 있으면 `409 {"error", "productId"}`로 그 제품 번호를 알려 줍니다 |
 | `POST /api/photos` | 사진 올리기. 본문이 PNG, JPEG, WEBP 파일입니다(5MB까지) | `201 {"photo", "url", "message"}` |
-| `POST /api/plan` `{"productIds", "skinType"}` | 겹침, 회복 밤, 한 주 루틴 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
+| `POST /api/plan` `{"productIds", "skinType", "overrides"}` | 겹침, 회복 밤, 한 주 루틴. `overrides`(생략 가능)는 내 루틴에서 정한 `{"제품 번호": {"slots": ["AM", "PM"] 중 일부, "perWeek": 1~7}}`이고, 권장과 다르면 경고를 붙여 그대로 따릅니다. `usage`마다 권장값(`suggested`)과 직접 정했는지(`custom`)가 옵니다 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
 | `GET /api/recommendations?concerns=acne,pores&sort=score` | 고민별 추천 | `{"sort", "sortName", "concerns": [{"code", "name", "ingredients", "products", "total"}]}` |
 
 틀린 입력은 `400`, 너무 큰 사진(5MB 초과)이나 JSON 본문(1MB 초과)은 `413`입니다. `productIds`는 60개까지입니다.
@@ -122,7 +123,7 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 | `db.py` | PostgreSQL 접속, 조회, 목업 데이터 넣기, 제품 직접 등록(전성분 읽기) |
 | `migrate.py`, `migrations/` | 마이그레이션 실행기와 번호 붙은 SQL 파일 |
 | `seed.py` | 목업 데이터 |
-| `web/` | React 화면. `src/App.jsx`가 상태와 흐름, `WeekBoard.jsx`가 보드와 스크롤 연동, `StageHead.jsx`가 머리글과 작은 달력, `Sidebar.jsx`·`Popup.jsx`가 메뉴와 팝업, `*Section.jsx`가 팝업 내용을 맡습니다. `public/fonts/`는 Space Grotesk·Space Mono 글꼴(SIL OFL)입니다 |
+| `web/` | React 화면. `src/App.jsx`가 상태와 흐름, `WeekBoard.jsx`가 보드와 스크롤 연동, `StageHead.jsx`가 머리글과 작은 달력, `Sidebar.jsx`·`Popup.jsx`가 메뉴와 팝업, `RoutineBuilder.jsx`가 내 루틴 만들기 화면, `*Section.jsx`가 팝업 내용을 맡습니다. `public/fonts/`는 Space Grotesk·Space Mono 글꼴(SIL OFL)입니다 |
 | `tests/` | 단위 테스트와 API 테스트. `tests/pg.py`가 임시 데이터베이스를 만들고 지웁니다 |
 
 ## 다음 단계로 생각해 둔 것

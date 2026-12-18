@@ -187,8 +187,13 @@ def make_handler(pool, uploads, web):
                     raise ApiError(400, "productIds는 숫자 목록입니다.")
                 if len(ids) > MAX_PLAN_PRODUCTS:
                     raise ApiError(400, f"제품은 {MAX_PLAN_PRODUCTS}개까지 고릅니다.")
+                # 내 루틴에서 정한 제품별 때와 횟수. JSON의 키는 글자이므로 제품 번호(숫자)로 바꾼다.
+                raw = body.get("overrides") or {}
+                if not isinstance(raw, dict) or not all(isinstance(k, str) and k.isdigit() for k in raw):
+                    raise ApiError(400, "overrides는 {제품 번호: {slots, perWeek}} 꼴입니다.")
+                overrides = {int(k): v for k, v in raw.items()}
                 with pool.connection() as conn:
-                    return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or "")))
+                    return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or ""), overrides))
             if path == "/api/products":
                 return self.register_product()
             if path == "/api/photos":

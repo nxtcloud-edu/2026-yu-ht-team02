@@ -10,6 +10,7 @@ import Popup from "./Popup.jsx";
 import { ProductNames } from "./ProductNames.jsx";
 import ProductsSection from "./ProductsSection.jsx";
 import RecommendSection from "./RecommendSection.jsx";
+import RoutineBuilder from "./RoutineBuilder.jsx";
 import RulesSection from "./RulesSection.jsx";
 import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
@@ -38,8 +39,15 @@ function cleanChoice(saved, { skinTypes, concerns, sorts, products }) {
     concerns: (saved.concerns || []).filter((c) => concernCodes.has(c)),
     owned: (saved.owned || []).filter((id) => productIds.has(id)),
     sort: sorts.some((s) => s.code === saved.sort) ? saved.sort : sorts[0].code,
+    // 내 루틴에서 정한 제품별 때와 횟수 {제품 번호: {slots, perWeek}}. 지금 넣은 제품 것만 남긴다.
+    overrides: Object.fromEntries(Object.entries(saved.overrides || {})
+      .filter(([id, value]) => productIds.has(Number(id)) && (saved.owned || []).includes(Number(id)) && value
+        && typeof value === "object")),
   };
 }
+
+// 주소의 #routine이면 루틴 만들기 화면, 아니면 한 주 보드다. 브라우저 뒤로가기로 오갈 수 있다.
+const viewOfHash = () => (window.location.hash === "#routine" ? "routine" : "board");
 
 function now() {
   const date = new Date();
@@ -58,7 +66,15 @@ export default function App() {
   const [focus, setFocus] = useState(now);           // 보드 가운데 온 요일과 보고 있는 때
   const [panel, setPanel] = useState(null);          // 열린 메뉴 팝업(PANELS의 key)
   const [detail, setDetail] = useState(null);        // 열린 칸 팝업 {day, slot}
+  const [view, setView] = useState(viewOfHash);      // "board"(한 주 보드) 또는 "routine"(내 루틴 만들기)
   const board = useRef(null);
+
+  useEffect(() => {
+    const onHash = () => setView(viewOfHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const go = (next) => { window.location.hash = next === "routine" ? "routine" : ""; };
 
   useEffect(() => {
     Promise.all([api("GET", "/api/skin-types"), api("GET", "/api/concerns"), api("GET", "/api/products")])
@@ -71,8 +87,8 @@ export default function App() {
       .catch((error) => setLoadError(error.message));
   }, []);
 
-  // 처음에는 오늘 요일을 보드 가운데에 둔다.
-  useEffect(() => { board.current?.scrollToDay(today, false); }, [today]);
+  // 보드를 처음 열거나 루틴 만들기에서 돌아오면 오늘 요일을 보드 가운데에 둔다.
+  useEffect(() => { if (view === "board") board.current?.scrollToDay(today, false); }, [today, view]);
 
   useEffect(() => {
     if (choice) localStorage.setItem(SAVED, JSON.stringify(choice));
@@ -87,11 +103,11 @@ export default function App() {
       return;
     }
     let current = true;
-    api("POST", "/api/plan", { productIds: choice.owned, skinType: choice.skinType })
+    api("POST", "/api/plan", { productIds: choice.owned, skinType: choice.skinType, overrides: choice.overrides })
       .then((result) => { if (current) { setPlan(result); setPlanError(""); } })
       .catch((error) => { if (current) { setPlan(null); setPlanError(error.message); } });
     return () => { current = false; };
-  }, [choice?.owned, choice?.skinType]);
+  }, [choice?.owned, choice?.skinType, choice?.overrides]);
 
   useEffect(() => {
     if (!choice) return;
@@ -109,8 +125,12 @@ export default function App() {
   }, [choice?.concerns, choice?.sort]);
 
   const update = (fields) => setChoice((c) => ({ ...c, ...fields }));
-  const setOwned = (id, on) => setChoice((c) => ({
-    ...c, owned: on ? [...new Set([...c.owned, id])] : c.owned.filter((x) => x !== id) }));
+  // 제품을 빼면 그 제품의 사용법(overrides)도 지운다.
+  const setOwned = (id, on) => setChoice((c) => {
+    const overrides = { ...c.overrides };
+    if (!on) delete overrides[id];
+    return { ...c, overrides, owned: on ? [...new Set([...c.owned, id])] : c.owned.filter((x) => x !== id) };
+  });
   const toggleConcern = (code) => setChoice((c) => ({
     ...c, concerns: c.concerns.includes(code) ? c.concerns.filter((x) => x !== code) : [...c.concerns, code] }));
   // 주의 조합 팝업의 "장벽 제품 추천 보기"는 그 고민을 고르고 추천 팝업으로 바꿔 연다.
@@ -154,8 +174,18 @@ export default function App() {
   return (
     <ProductNames products={catalog?.products || NO_PRODUCTS}>
     <div className="app" data-slot={focus.slot}>
-      <Sidebar current={panel} counts={counts} onOpen={setPanel} />
-      <main className="stage">
+      <Sidebar current={panel} counts={counts} onOpen={setPanel} view={view}
+        onRoutine={() => { setPanel(null); go("routine"); }} />
+      {view === "routine" && (
+        <main className="stage routine-stage">
+          {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
+          {catalog && choice
+            ? <RoutineBuilder catalog={catalog} choice={choice} onCancel={() => go("board")}
+                onSave={(saved) => { setChoice((c) => ({ ...c, ...saved })); go("board"); }} />
+            : !loadError && <p className="muted">목록을 불러오는 중입니다.</p>}
+        </main>
+      )}
+      {view === "board" && <main className="stage">
         <StageHead plan={plan} focus={focus} today={today} ownedCount={owned.length} onPick={pickDay} onStep={stepDay} />
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
         {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
@@ -164,7 +194,7 @@ export default function App() {
           <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} onFocus={onFocus} onOpen={setDetail} />
         </div>
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
-      </main>
+      </main>}
 
       <Popup title={current?.title || ""} open={Boolean(current)} wide={current?.wide} side
         onClose={() => setPanel(null)}>

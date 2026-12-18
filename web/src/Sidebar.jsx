@@ -15,10 +15,21 @@ export const PANELS = [
   { key: "recommend", label: "추천", title: "고민별 추천" },
 ];
 
-export default function Sidebar({ current, counts, onOpen }) {
+// "내 루틴"은 팝업이 아니라 화면을 바꾼다(루틴 만들기 화면 ↔ 한 주 보드).
+const ROUTINE_ICON = "M4 6h16M4 12h10M4 18h7M16.5 15.5l2 2 3.5-4";
+
+export default function Sidebar({ current, counts, onOpen, view, onRoutine }) {
   return (
     <nav className="side" aria-label="메뉴">
       <div className="logo" aria-hidden="true">s.</div>
+      <button type="button" className={`side-btn${view === "routine" && !current ? " on" : ""}`}
+        aria-current={view === "routine" ? "page" : undefined} onClick={onRoutine}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={ROUTINE_ICON} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"
+            strokeLinejoin="round" />
+        </svg>
+        <span>내 루틴</span>
+      </button>
       {PANELS.map((p) => (
         <button key={p.key} type="button" className={`side-btn${current === p.key ? " on" : ""}`}
           aria-haspopup="dialog" onClick={() => onOpen(p.key)}>

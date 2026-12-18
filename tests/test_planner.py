@@ -138,6 +138,34 @@ class PlannerTest(unittest.TestCase):
         plan = planner.make_plan(self.conn, [mystery, self.ids["약산성 폼 클렌저"]], "oily")
         self.assertTrue(any("성분을 알 수 없는 제품 1개(지우개패드)" in w for w in plan["warnings"]))
 
+    def test_my_choice_of_time_and_frequency_is_followed(self):
+        retinol, cream = self.ids["레티놀 0.3% 세럼"], self.ids["세라마이드 장벽 크림"]
+        plan = planner.make_plan(self.conn, [retinol, cream], "oily", {retinol: {"perWeek": 3}, cream: {"slots": ["PM"]}})
+        usage = {u["id"]: u for u in plan["usage"]}
+        self.assertEqual((usage[retinol]["startPerWeek"], len(usage[retinol]["days"]), usage[retinol]["ramp"]), (3, 3, ""))
+        self.assertEqual(usage[retinol]["suggested"], {"slots": ["PM"], "perWeek": 2})
+        self.assertTrue(usage[retinol]["custom"])
+        self.assertEqual(usage[cream]["slots"], ["PM"])
+        self.assertEqual([s["name"] for s in plan["schedule"][0]["AM"]["steps"]], [])
+        self.assertEqual(plan["warnings"], [])
+
+    def test_choices_against_advice_are_warned_not_refused(self):
+        retinol, sun = self.ids["레티놀 0.3% 세럼"], self.ids["무기자차 선크림 SPF50"]
+        plan = planner.make_plan(self.conn, [retinol, sun], "sensitive",
+                                 {retinol: {"slots": ["AM", "PM"], "perWeek": 7}, sun: {"slots": ["PM"]}})
+        text = " ".join(plan["warnings"])
+        self.assertIn("저녁에 쓰는 것을 권합니다", text)
+        self.assertIn("권장 상한 주 2회를 넘습니다", text)
+        self.assertIn("선크림은 아침에 씁니다", text)
+
+    def test_bad_choices_are_refused(self):
+        retinol = self.ids["레티놀 0.3% 세럼"]
+        for bad in ({retinol: {"slots": []}}, {retinol: {"slots": ["NOON"]}}, {retinol: {"perWeek": 8}},
+                    {retinol: {"perWeek": True}}, {retinol: {"color": "red"}}, {999: {"perWeek": 2}}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(planner.PlanError):
+                    planner.make_plan(self.conn, [retinol], "oily", bad)
+
     def test_bad_input_is_refused(self):
         for ids, skin in (([1], "외계인"), ([999], "oily"), ([], "oily")):
             with self.subTest(ids=ids, skin=skin):

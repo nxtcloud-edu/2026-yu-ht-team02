@@ -29,14 +29,39 @@ class PlanError(Exception):
     """입력이 틀렸을 때 낸다."""
 
 
-def make_plan(conn, product_ids, skin_type):
-    """제품 번호들과 피부 타입 코드로 겹침, 회복 밤, 한 주 아침·저녁 루틴을 돌려준다."""
+def check_overrides(overrides, ids):
+    """사용자가 정한 때와 횟수를 확인한다. {제품 번호: {"slots": ["AM", "PM"] 중 일부, "perWeek": 1~7}}.
+
+    두 칸 모두 생략할 수 있다. 생략한 칸은 앱의 권장값을 쓴다.
+    """
+    checked = {}
+    for product_id, choice in (overrides or {}).items():
+        if product_id not in ids:
+            raise PlanError(f"고르지 않은 제품의 사용법이 있습니다: {product_id}")
+        if not isinstance(choice, dict) or set(choice) - {"slots", "perWeek"}:
+            raise PlanError("사용법은 slots와 perWeek만 적습니다.")
+        slots, per_week = choice.get("slots"), choice.get("perWeek")
+        if slots is not None and (not isinstance(slots, list) or not slots or len(set(slots)) != len(slots)
+                                  or set(slots) - set(SLOTS)):
+            raise PlanError("slots는 AM, PM 가운데 하나 이상입니다.")
+        if per_week is not None and (not isinstance(per_week, int) or isinstance(per_week, bool) or not 1 <= per_week <= 7):
+            raise PlanError("perWeek는 1~7입니다.")
+        checked[product_id] = {"slots": [s for s in SLOTS if s in slots] if slots else None, "perWeek": per_week}
+    return checked
+
+
+def make_plan(conn, product_ids, skin_type, overrides=None):
+    """제품 번호들과 피부 타입 코드로 겹침, 회복 밤, 한 주 아침·저녁 루틴을 돌려준다.
+
+    overrides: 사용자가 내 루틴에서 정한 제품별 때와 횟수(check_overrides 참고). 정한 값이 권장과 다르면 경고만 하고 따른다.
+    """
     skin = next((s for s in db.skin_types(conn) if s["code"] == skin_type), None)
     if skin is None:
         raise PlanError(f"피부 타입 '{skin_type}'이 없습니다.")
     ids = sorted(set(product_ids))
     if not ids:
         raise PlanError("제품을 하나 이상 고릅니다.")
+    overrides = check_overrides(overrides, set(ids))
     products = db.products(conn, ids)
     missing = sorted(set(ids) - {p["id"] for p in products})
     if missing:
@@ -51,10 +76,10 @@ def make_plan(conn, product_ids, skin_type):
     duplicates = find_duplicates(products)
     conflicts = find_conflicts(products, db.conflict_rules(conn))
     rules = pair_rules(conflicts, duplicates, families)
-    usage = [decide_usage(p, families, limits) for p in products]
+    usage = [apply_override(decide_usage(p, families, limits), overrides.get(p["id"])) for p in products]
     needed = skin["recoveryNights"] if any(u["strong"] for u in usage) else 0
     grid, warnings = arrange_week(usage, rules, needed)
-    warnings = data_warnings(products) + warnings
+    warnings = data_warnings(products) + [w for u in usage for w in u["choiceWarnings"]] + warnings
     recovery_days = pick_recovery_nights(grid, needed)
     if len(recovery_days) < needed:
         warnings.append(f"회복 밤을 주 {needed}회 남기지 못했습니다(지금 {len(recovery_days)}회). "
@@ -150,6 +175,30 @@ def decide_usage(product, families, limits):
         # 어느 때든 되는 자극 성분은 저녁에 쓴다. 자고 나면 진정할 시간이 있다.
         slots = ["PM"] if item["strong"] else ["AM"]
     return {**item, "slots": slots, "start": start, "target": target}
+
+
+def apply_override(item, choice):
+    """권장 사용법(item)에 사용자가 정한 때와 횟수를 덮어쓴다. 권장과 다르면 그 까닭을 경고로 남긴다.
+
+    사용자가 횟수를 정하면 그 횟수로 고정한다(늘려 가는 안내를 하지 않는다).
+    """
+    item["suggested"] = {"slots": item["slots"], "perWeek": item["start"]}
+    item["custom"] = bool(choice and (choice["slots"] or choice["perWeek"]))
+    item["choiceWarnings"] = []
+    if not item["custom"]:
+        return item
+    name = item["product"]["name"]
+    if choice["slots"]:
+        item["slots"] = choice["slots"]
+        if item["strong"] and "AM" in item["slots"]:
+            item["choiceWarnings"].append(f"{name}: 자극이 센 성분이라 저녁에 쓰는 것을 권합니다.")
+        if item["product"]["category"] == "sunscreen" and "PM" in item["slots"]:
+            item["choiceWarnings"].append(f"{name}: 선크림은 아침에 씁니다.")
+    if choice["perWeek"]:
+        if choice["perWeek"] > item["target"]:
+            item["choiceWarnings"].append(f"{name}: 주 {choice['perWeek']}회는 권장 상한 주 {item['target']}회를 넘습니다.")
+        item["start"] = item["target"] = choice["perWeek"]
+    return item
 
 
 def spread(count, offset):
@@ -266,4 +315,5 @@ def public_usage(item):
             "families": product["families"], "irritation": item["irritation"],
             "keyActives": active_list(product),
             "effects": effects_of(product), "slots": item["slots"], "days": [DAYS[d] for d in item["days"]],
-            "startPerWeek": item["start"], "targetPerWeek": item["target"], "ramp": ramp, "notes": item["notes"]}
+            "startPerWeek": item["start"], "targetPerWeek": item["target"], "ramp": ramp, "notes": item["notes"],
+            "suggested": item["suggested"], "custom": item["custom"]}

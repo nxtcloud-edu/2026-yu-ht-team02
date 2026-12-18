@@ -76,6 +76,16 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(body["recovery"]["needed"], 2)
         self.assertTrue(body["disclaimer"])
 
+    def test_plan_follows_my_routine_choices(self):
+        retinol = self.product_ids("레티놀 0.3% 세럼")[0]
+        status, body = self.call("POST", "/api/plan", {"productIds": [retinol], "skinType": "oily",
+                                                        "overrides": {str(retinol): {"perWeek": 3}}})
+        self.assertEqual((status, body["usage"][0]["startPerWeek"], body["usage"][0]["custom"]), (200, 3, True))
+        for bad in ({"x": {"perWeek": 3}}, [1], {str(retinol): {"perWeek": 9}}):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.call("POST", "/api/plan", {"productIds": [retinol], "skinType": "oily",
+                                                                  "overrides": bad})[0], 400)
+
     def test_recommendations(self):
         status, body = self.call("GET", "/api/recommendations?concerns=acne,dryness&sort=value")
         self.assertEqual((status, body["sort"]), (200, "value"))
