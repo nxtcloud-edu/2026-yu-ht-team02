@@ -127,6 +127,13 @@ def _effects(conn):
     return effects
 
 
+def photo_url(photo):
+    """photo 값 → 화면에서 쓰는 주소. 올린 파일 이름은 /uploads/ 아래이고, http(s)로 시작하는 외부 주소는 그대로 쓴다."""
+    if not photo:
+        return None
+    if photo.startswith(("http://", "https://")):
+        return photo
+    return f"/uploads/{photo}"
 def products(conn, ids=None):
     """제품 목록과 각 제품의 성분(성분표 순서, 함량, 효과). ids가 있으면 그 제품만."""
     if ids is not None and not ids:
@@ -141,7 +148,7 @@ def products(conn, ids=None):
             "category": row["category"],
             "price": row["price"], "volumeMl": row["volume_ml"], "rating": row["rating"],
             "reviewCount": row["review_count"], "custom": row["custom"],
-            "photo": f"/uploads/{row['photo']}" if row["photo"] else None, "ingredients": []}
+            "photo": photo_url(row["photo"]), "ingredients": []}
     if not found:
         return []
     effects = _effects(conn)
