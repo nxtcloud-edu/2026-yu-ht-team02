@@ -205,6 +205,18 @@ def concerns(conn):
     return list(found.values())
 
 
+def ingredients(conn):
+    """DB의 성분 목록. 성분마다 효과와, 그 성분이 필요한 피부 고민(까닭 포함)을 붙인다."""
+    effects = _effects(conn)
+    found = {row["id"]: {"name": row["name"], "inci": row["inci"], "family": row["family"], "active": row["active"],
+                         "effects": effects.get(row["id"], []), "concerns": []}
+             for row in conn.execute("SELECT i.id, i.name, i.inci, i.family, f.active FROM ingredients i "
+                                     "JOIN families f ON f.name = i.family ORDER BY i.id")}
+    rows = conn.execute("SELECT ci.ingredient_id, ci.why, c.code, c.name FROM concern_ingredients ci "
+                        "JOIN concerns c ON c.code = ci.concern ORDER BY c.sort_order, ci.position")
+    for row in rows:
+        found[row["ingredient_id"]]["concerns"].append({"code": row["code"], "name": row["name"], "why": row["why"]})
+    return list(found.values())
 # ---- 제품 직접 등록 ----
 
 # 쉼표, 줄바꿈, 세미콜론으로 나눈다. "1,2-헥산다이올"처럼 숫자 사이의 쉼표는 나누지 않는다.

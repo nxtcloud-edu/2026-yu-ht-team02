@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, SLIDE_COUNT, slideAt, slideIndex, stepSlide } from "./labels.js";
+import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, ROUTINE_STEPS, SLIDE_COUNT, cleanSteps, groupIngredients, ingredientBlurb, slideAt, slideIndex, stepSlide } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -84,4 +84,28 @@ test("열 번호는 월 아침 0부터 일 저녁 13까지이고 요일·때와 
   assert.deepEqual(slideAt(9), { day: 4, slot: "PM" });
   assert.deepEqual(slideAt(13), { day: 6, slot: "PM" });
   for (let i = 0; i < SLIDE_COUNT; i++) assert.equal(slideIndex(slideAt(i)), i);
+});
+const salicylic = { name: "살리실산", effects: ["각질정리", "피지조절"],
+  concerns: [{ code: "acne", name: "여드름", why: "모공 속 피지를 녹여 막힘을 줄인다" }, { code: "pores", name: "피지·모공", why: "모공 속 피지를 녹인다" }] };
+const panthenol = { name: "판테놀", effects: ["진정"], concerns: [] };
+const water = { name: "정제수", effects: [], concerns: [] };
+test("성분 설명은 고른 고민을 먼저, 없으면 전체 고민, 그것도 없으면 효과로 \"...에 좋아요\"를 만든다", () => {
+  assert.deepEqual(ingredientBlurb(salicylic, ["pores"]), { title: "피지·모공에 좋아요", detail: "모공 속 피지를 녹인다" });
+  assert.deepEqual(ingredientBlurb(salicylic, ["acne", "pores"]), { title: "여드름, 피지·모공에 좋아요", detail: "모공 속 피지를 녹여 막힘을 줄인다" });
+  assert.equal(ingredientBlurb(salicylic, ["tone"]).title, "여드름, 피지·모공에 좋아요");   // 고른 고민과 안 겹치면 원래 고민
+  assert.deepEqual(ingredientBlurb(panthenol, []), { title: "진정에 좋아요", detail: "" });
+  assert.equal(ingredientBlurb(water, []).title, "기본 성분이에요");
+});
+test("성분은 고른 고민에 필요한 것이 위, 나머지는 효과 있는 것만 아래에 둔다", () => {
+  const { related, others } = groupIngredients([salicylic, panthenol, water], ["acne"]);
+  assert.deepEqual(related.map((i) => i.name), ["살리실산"]);
+  assert.deepEqual(others.map((i) => i.name), ["판테놀"]);   // 정제수는 뺀다
+  assert.deepEqual(groupIngredients([salicylic], []).related, []);
+});
+test("루틴 단계는 세안부터 바르는 순서로 여섯 가지이고, 고른 제품은 단계가 맞는 것만 남긴다", () => {
+  assert.deepEqual(ROUTINE_STEPS.map((s) => s.code), ["cleanser", "toner", "serum", "treatment", "moisturizer", "sunscreen"]);
+  assert.equal(ROUTINE_STEPS[0].name, "세안");
+  const products = [{ id: 1, category: "cleanser" }, { id: 2, category: "toner" }];
+  assert.deepEqual(cleanSteps({ cleanser: 1, toner: 1, serum: 2, sunscreen: 99 }, products), { cleanser: 1 });
+  assert.deepEqual(cleanSteps(undefined, products), {});
 });

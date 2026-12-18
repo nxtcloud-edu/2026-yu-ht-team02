@@ -47,6 +47,7 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 | 메뉴 · 내 화장품 | 제품명으로 찾아 넣기(종류로 좁히기, 사진·가격·용량·평점 표시), 그 아래에 목록에 없는 제품 직접 등록(전성분 붙여 넣기, 사진 첨부 버튼이 폼 안에 있음). 제품 이름은 어디서나 "브랜드 제품명" 한 가지 꼴로 보입니다. 찾을 때는 이름이 그대로 맞는 제품이 가장 먼저 나오고, 이름 일부, 브랜드, 성분 순으로 이어지며, 결과마다 왜 걸렸는지 표시합니다. 이름이 정확히 같은 제품이 없으면 그렇게 알려 줍니다 |
 | 메뉴 · 성분 | 내 루틴이 하는 일(효과별 제품 수), 제품마다 활성 성분 함량과 효과 |
 | 메뉴 · 주의 조합 | 같은 날 금지·같은 때 주의 조합, 성분 중복, 회복 밤, 제품별 사용법 |
+| 메뉴 · 루틴 만들기 | ① 피부 고민 고르기 → ② 필요한 성분을 DB의 성분에서 고르기(성분마다 "…에 좋아요" 설명) → ③ 세안 → 토너 → 에센스·세럼 → 트리트먼트 → 보습 → 자외선 차단 단계마다 제품 고르기. 제품을 하나 고르면 비어 있는 단계에 어울리는 제품이 추천되고(AI), ④ 고른 제품끼리 같이 쓰면 위험하거나 주의할 성분 조합이 경고로 뜹니다(AI + DB 겹침 규칙). 고른 제품은 한 번에 내 화장품에 넣어 한 주 보드에 반영합니다 |
 | 메뉴 · 추천 | 고민 → 필요한 성분 → 추천 제품. 평균적으로 좋은순, 고함량순, 가성비순, 리뷰 평점순, 후기 많은순으로 정렬하고 바로 루틴에 넣습니다 |
 
 메뉴는 왼쪽(좁은 화면에서는 아래) 버튼 줄에 있고, 팝업 안의 탭으로 다른 메뉴로 바로 바꿉니다. 움직임을 줄이는 설정(prefers-reduced-motion)을 켜면 애니메이션을 끕니다.
@@ -105,6 +106,8 @@ cd web && npm test                  # 화면의 제품 이름 표시와 찾기 �
 | `POST /api/products` `{"brand", "name", "manufacturer", "category", "ingredients", "photo"}` | 제품 직접 등록. `ingredients`는 전성분 글입니다. `manufacturer`(제조사)는 적지 않아도 됩니다. 같은 브랜드와 제품명(띄어쓰기·대소문자 무시)이 이미 있으면 새로 만들지 않습니다 | `201 {"product", "unknown"}`. `unknown`은 DB가 효과를 모르는 성분입니다. 이미 있으면 `409 {"error", "productId"}`로 그 제품 번호를 알려 줍니다 |
 | `POST /api/photos` | 사진 올리기. 본문이 PNG, JPEG, WEBP 파일입니다(5MB까지) | `201 {"photo", "url", "message"}` |
 | `POST /api/plan` `{"productIds", "skinType"}` | 겹침, 회복 밤, 한 주 루틴 | `{"duplicates", "conflicts", "usage", "schedule", "recovery", "warnings", "disclaimer"}`. `schedule`은 요일마다 `AM`, `PM`의 `{"kind", "steps"}`입니다 |
+| `GET /api/ingredients` | DB의 성분과 효과, 그 성분이 필요한 피부 고민(까닭) | `{"ingredients": [{"name", "inci", "family", "active", "effects", "concerns": [{"code", "name", "why"}]}]}` |
+| `POST /api/routine/suggest` `{"skinType", "concerns", "ingredients", "steps"}` | 단계별로 고른 제품(`steps`: `{"toner": 제품 번호}`)을 보고 비어 있는 단계의 추천 제품과 위험한 성분 조합을 알림. AI와 DB 겹침 규칙을 합치고, AI를 쓸 수 없으면 규칙만으로 답합니다 | `{"source": "ai"\|"rules", "note", "steps": [{"step", "label", "chosen", "picks": [{"product", "reason", "caution"}]}], "warnings": [{"productIds", "severity", "ingredients", "message", "source"}], "disclaimer"}` |
 | `GET /api/recommendations?concerns=acne,pores&sort=score` | 고민별 추천 | `{"sort", "sortName", "concerns": [{"code", "name", "ingredients", "products", "total"}]}` |
 
 틀린 입력은 `400`, 너무 큰 사진(5MB 초과)이나 JSON 본문(1MB 초과)은 `413`입니다. `productIds`는 60개까지입니다.

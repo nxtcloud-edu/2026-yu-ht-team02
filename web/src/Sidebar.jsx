@@ -5,6 +5,7 @@ const ICONS = {
   ingredients: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9",
   rules: "M12 3l9.5 17h-19zM12 10v4.5M12 17.2v.3",
   recommend: "M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z",
+  routine: "M5 6h14M5 12h14M5 18h9M16.5 16.5l1.8 1.8 3-3.4",
 };
 
 export const PANELS = [
@@ -13,6 +14,7 @@ export const PANELS = [
   { key: "ingredients", label: "성분", title: "성분과 효과", wide: true },
   { key: "rules", label: "주의 조합", title: "주의 조합과 회복 루틴" },
   { key: "recommend", label: "추천", title: "고민별 추천" },
+  { key: "routine", label: "루틴 만들기", title: "루틴 만들기", wide: true },
 ];
 
 export default function Sidebar({ current, counts, onOpen }) {

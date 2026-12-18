@@ -10,12 +10,13 @@ import Popup from "./Popup.jsx";
 import { ProductNames } from "./ProductNames.jsx";
 import ProductsSection from "./ProductsSection.jsx";
 import RecommendSection from "./RecommendSection.jsx";
+import RoutineSection from "./RoutineSection.jsx";
 import RulesSection from "./RulesSection.jsx";
 import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
 import WeekBoard from "./WeekBoard.jsx";
-import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, slideIndex, stepSlide } from "./labels.js";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanSteps, slideIndex, stepSlide } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
@@ -38,6 +39,9 @@ function cleanChoice(saved, { skinTypes, concerns, sorts, products }) {
     concerns: (saved.concerns || []).filter((c) => concernCodes.has(c)),
     owned: (saved.owned || []).filter((id) => productIds.has(id)),
     sort: sorts.some((s) => s.code === saved.sort) ? saved.sort : sorts[0].code,
+    // 루틴 만들기: 고른 성분 이름과 단계별 제품(지금 DB의 제품이고 단계가 맞는 것만)
+    routine: { ingredients: (saved.routine?.ingredients || []).filter((n) => typeof n === "string").slice(0, 20),
+               steps: cleanSteps(saved.routine?.steps, products) },
   };
 }
 
@@ -113,6 +117,7 @@ export default function App() {
   const update = (fields) => setChoice((c) => ({ ...c, ...fields }));
   const setOwned = (id, on) => setChoice((c) => ({
     ...c, owned: on ? [...new Set([...c.owned, id])] : c.owned.filter((x) => x !== id) }));
+  const addOwned = (ids) => setChoice((c) => ({ ...c, owned: [...new Set([...c.owned, ...ids])] }));
   const toggleConcern = (code) => setChoice((c) => ({
     ...c, concerns: c.concerns.includes(code) ? c.concerns.filter((x) => x !== code) : [...c.concerns, code] }));
   // 주의 조합 팝업의 "장벽 제품 추천 보기"는 그 고민을 고르고 추천 팝업으로 바꿔 연다.
@@ -145,6 +150,7 @@ export default function App() {
     products: owned.length,
     rules: plan ? plan.conflicts.length + plan.warnings.length : 0,
     recommend: choice?.concerns.length || 0,
+    routine: Object.keys(choice?.routine?.steps || {}).length,
   };
   const current = PANELS.find((p) => p.key === panel);
 
@@ -160,6 +166,10 @@ export default function App() {
     }
     if (key === "ingredients") return <IngredientsSection products={owned} />;
     if (key === "rules") return <RulesSection plan={plan} error={planError} onShowConcern={showConcern} />;
+    if (key === "routine") {
+      return <RoutineSection catalog={catalog} skinType={choice.skinType} concerns={choice.concerns} routine={choice.routine}
+        onToggleConcern={toggleConcern} onRoutine={(routine) => update({ routine })} onAddOwned={addOwned} />;
+    }
     return <RecommendSection recs={recs} error={recsError} sorts={catalog.sorts} sort={choice.sort}
       onSort={(sort) => update({ sort })} hasConcerns={choice.concerns.length > 0} owned={choice.owned}
       skinType={choice.skinType} onOwned={setOwned} />;
