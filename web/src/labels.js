@@ -49,6 +49,13 @@ export function matchKind(product, query) {
   return null;
 }
 
+// 한 주 슬라이드의 한 단계는 (요일, 아침·저녁) 하나다. 월 아침 → 월 저녁 → 화 아침 … → 일 저녁 → (처음으로) 14단계.
+// delta만큼 앞뒤로 옮긴 {day, slot}을 돌려준다. 끝에서는 반대쪽 끝으로 이어진다.
+export function stepSlide({ day, slot }, delta) {
+  const total = DAY_NAMES.length * SLOTS.length;
+  const index = (((day * SLOTS.length + SLOTS.indexOf(slot) + delta) % total) + total) % total;
+  return { day: Math.floor(index / SLOTS.length), slot: SLOTS[index % SLOTS.length] };
+}
 // 제품 한 줄에 보일 사실(가격, 용량, 평점). 모르는 값(비어 있거나 0 이하)은 뺀다.
 export function productFacts(product) {
   const facts = [];

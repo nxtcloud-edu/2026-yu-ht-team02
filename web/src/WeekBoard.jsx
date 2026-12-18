@@ -1,6 +1,8 @@
 // 가운데 한 주 루틴 보드. 요일마다 세로 열 하나에 아침·저녁 칸이 있고, 칸마다 바르는 순서와 활성 성분 함량을 바로 보인다.
 // 보드는 좌우·상하로 스크롤한다. 스크롤하는 동안 가운데에 가까운 열은 또렷하게, 먼 열은 흐리게 바뀐다.
 // 가운데 열(요일)과 보고 있는 때(아침·저녁)는 onFocus로 알려서 위 머리글과 배경이 따라 바뀌게 한다.
+// 보고 있는 때는 위 달력이나 화살표로 고르며, 고른 칸은 강조하고 같은 요일의 다른 칸은 흐리게 한다(칸 수와 크기는 그대로).
+// 세로로 실제 스크롤될 만큼 칸이 길 때만, 스크롤 위치로도 아침·저녁을 알아낸다.
 // 칸을 누르면 그때의 자세한 루틴을 연다.
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { CATEGORIES, DAY_NAMES, KIND_NAMES, SLOT_NAMES, SLOTS, percentText } from "./labels.js";
@@ -46,7 +48,7 @@ export function MoonIcon() {
   );
 }
 
-function Cell({ plan, day, slot, onOpen }) {
+function Cell({ plan, day, slot, picked, onOpen }) {
   const label = useLabel();
   const info = slotOf(plan, day, slot);
   // 칸에는 이때 실제로 함께 쓰게 된 겹침만 표시한다. 다른 날로 나눠 둔 규칙은 자세히 팝업에서 알려 준다.
@@ -54,7 +56,8 @@ function Cell({ plan, day, slot, onOpen }) {
   const clashes = conflictsAt(plan, info).filter((c) => c.products.every((id) => here.has(id)));
   const avoid = clashes.some((c) => c.severity === "avoid");
   return (
-    <button type="button" data-slot={slot} className={`cell ${slot === "AM" ? "sun" : "moon"} ${info.kind}`}
+    <button type="button" data-slot={slot} className={`cell ${slot === "AM" ? "sun" : "moon"} ${info.kind}${picked ? " picked" : ""}`}
+      aria-current={picked ? "true" : undefined}
       aria-label={`${DAY_NAMES[day]} ${SLOT_NAMES[slot]} · ${KIND_NAMES[info.kind]} · 자세히 보기`}
       onClick={() => onOpen({ day, slot })}>
       <span className="cell-head">
@@ -85,19 +88,27 @@ function Cell({ plan, day, slot, onOpen }) {
   );
 }
 
-const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus, onOpen }, ref) {
+const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, focusSlot, onFocus, onOpen }, ref) {
   const scroller = useRef(null);
   const columns = useRef([]);
   const last = useRef({ day: -1, slot: "" });
+  const slotNow = useRef(focusSlot);   // 지금 보고 있는 때. 스크롤로 알아낼 수 없을 때는 이 값을 그대로 쓴다.
+  const lockUntil = useRef(0);          // 버튼으로 옮기는 동안(이 시각까지)은 스크롤 위치로 아침·저녁을 다시 정하지 않는다.
+  slotNow.current = focusSlot;
 
-  // 그 요일 열을 가운데로 옮긴다. 위 미니 달력과 화살표 버튼이 부른다.
+  // 그 요일 열을 가운데로 옮긴다(slot이 있으면 세로로도 그 칸 쪽으로). 위 미니 달력과 화살표 버튼이 부른다.
   useImperativeHandle(ref, () => ({
-    scrollToDay(day, smooth = true) {
+    scrollToDay(day, smooth = true, slot) {
       const box = scroller.current;
       const col = columns.current[day];
       if (!box || !col) return;
       const left = col.offsetLeft - (box.clientWidth - col.offsetWidth) / 2;
-      box.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+      const behavior = smooth ? "smooth" : "auto";
+      if (!slot) return box.scrollTo({ left, behavior });
+      slotNow.current = slot;
+      lockUntil.current = performance.now() + (smooth ? 1000 : 120);
+      // 칸이 길어 세로로 스크롤되면 그 칸 쪽으로 옮기고, 한 화면에 다 들어오면 가로만 움직인다.
+      box.scrollTo({ left, top: slot === "PM" ? box.scrollHeight : 0, behavior });
     },
   }), []);
 
@@ -117,11 +128,16 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
         col.style.setProperty("--near", Math.min(distance / (col.offsetWidth * 1.6), 1).toFixed(3));
         if (distance < bestDistance) { bestDistance = distance; best = day; }
       });
-      // 저녁 칸의 윗변이 보드 높이의 가운데보다 위로 올라오거나, 아래 끝까지 내렸으면 저녁을 보고 있는 것으로 본다.
-      const night = columns.current[best]?.querySelector('[data-slot="PM"]');
-      const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-      const nightUp = night && night.getBoundingClientRect().top < box.getBoundingClientRect().top + box.clientHeight * 0.5;
-      const slot = atBottom || nightUp ? "PM" : "AM";
+      // 세로로 실제 스크롤될 때만: 저녁 칸의 윗변이 보드 높이의 가운데보다 위로 올라오거나 아래 끝까지 내렸으면 저녁이다.
+      // 한 화면에 다 들어오거나 버튼으로 옮기는 중이면 스크롤로 정하지 않고, 고른 때를 그대로 둔다.
+      let slot = slotNow.current;
+      const scrollsVertically = box.scrollHeight - box.clientHeight > 8;
+      if (scrollsVertically && performance.now() >= lockUntil.current) {
+        const night = columns.current[best]?.querySelector('[data-slot="PM"]');
+        const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+        const nightUp = night && night.getBoundingClientRect().top < box.getBoundingClientRect().top + box.clientHeight * 0.5;
+        slot = atBottom || nightUp ? "PM" : "AM";
+      }
       // 뒤 배경 글씨가 스크롤보다 느리게 따라 움직이도록(시차) 보드를 감싼 곳에 가로 스크롤 값을 남긴다.
       box.parentElement.style.setProperty("--sx", String(box.scrollLeft));
       if (best !== last.current.day || slot !== last.current.slot) {
@@ -142,7 +158,7 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
 
   return (
     <div ref={scroller} className="board-scroll" tabIndex={0}
-      aria-label="한 주 루틴 보드. 좌우로 요일을, 위아래로 아침과 저녁을 넘겨 봅니다">
+      aria-label="한 주 루틴 보드. 좌우로 요일을 넘겨 보고, 위 달력이나 화살표로 아침과 저녁을 고릅니다">
       <div className="board" key={plan ? "plan" : "empty"}>
         {DAY_NAMES.map((name, day) => {
           const [caption, tone] = nightCaption(plan, day);
@@ -156,7 +172,9 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
                 {day === today && <span className="today-mark">TODAY</span>}
                 <span className={`day-caption ${tone}`}>{caption}</span>
               </header>
-              {SLOTS.map((slot) => <Cell key={slot} plan={plan} day={day} slot={slot} onOpen={onOpen} />)}
+              {SLOTS.map((slot) => (
+                <Cell key={slot} plan={plan} day={day} slot={slot} picked={day === focusDay && slot === focusSlot} onOpen={onOpen} />
+              ))}
             </section>
           );
         })}

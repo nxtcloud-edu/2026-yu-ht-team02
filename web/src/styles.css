@@ -133,17 +133,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
               background: color-mix(in srgb, var(--paper) 75%, transparent); box-shadow: 0 6px 20px rgb(63 75 57 / 0.10);
               transform: translateX(calc(var(--focus) * 100%)); transition: transform 0.6s var(--ease); }
 .mini-day { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "l l" "s m" "c c";
-            gap: 4px; padding: 6px 8px; border: 0; border-radius: 16px; background: transparent; color: var(--text); cursor: pointer; }
-.mini-letter { grid-area: l; font: 600 13px/1.2 var(--display); color: var(--muted); }
-.mini-day[aria-current] .mini-letter { color: var(--olive); }
+            gap: 4px; padding: 6px 8px; border-radius: 16px; color: var(--text); }
+.mini-letter { grid-area: l; justify-self: start; padding: 0; border: 0; border-radius: 6px; background: transparent;
+               font: 600 13px/1.2 var(--display); color: var(--muted); }
+.mini-letter[aria-current] { color: var(--olive); }
 .mini-day.today .mini-letter::after { content: " ·"; color: var(--avoid); }
-.mini-tile { height: 24px; border-radius: 8px; display: grid; place-items: center; transition: background 0.3s; }
+.mini-tile { height: 24px; padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center;
+             transition: background 0.3s, box-shadow 0.3s, opacity 0.3s; }
 .mini-tile svg { width: 13px; height: 13px; }
 .mini-tile.sun { grid-area: s; background: var(--sun-soft); color: var(--olive); }
 .mini-tile.sun.active { background: var(--sun-strong); }
 .mini-tile.moon { grid-area: m; background: var(--moon-soft); color: var(--moon-ink); }
 .mini-tile.moon.active { background: var(--moon-strong); }
 .mini-tile.empty { opacity: 0.55; }
+/* 고른 때: 테두리로 강조. 같은 요일의 다른 한 칸은 살짝 흐리게 */
+.mini-tile.picked { box-shadow: 0 0 0 2px var(--olive); opacity: 1; }
+.mini-tile.moon.picked { box-shadow: 0 0 0 2px var(--moon-ink); }
+.mini-tile:focus-visible, .mini-letter:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 .mini-caption { grid-area: c; min-height: 15px; font-size: 10.5px; line-height: 1.4; color: var(--muted);
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-caption.recovery { color: var(--recovery); font-weight: 700; }
@@ -192,7 +198,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cell { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 168px; margin-top: 12px;
         padding: 16px 16px 14px; text-align: left; font-size: 14px; cursor: pointer; color: var(--text);
         border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--paper) 82%, transparent);
-        transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s; }
+        transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s, opacity 0.35s, outline-color 0.3s; }
+/* 고른 때의 카드는 테두리로 강조하고, 같은 요일의 다른 카드는 흐리게 한다. 칸 수와 크기는 그대로다. */
+.cell.picked { outline: 2px solid var(--olive); outline-offset: 3px; }
+.cell.moon.picked { outline-color: var(--moon-ink); }
+.day-col.focus .cell:not(.picked) { opacity: 0.5; }
+.day-col.focus .cell:not(.picked):hover, .day-col.focus .cell:not(.picked):focus-visible { opacity: 1; }
 .cell:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgb(52 54 47 / 0.12); border-color: transparent; }
 .cell.sun.active { background: linear-gradient(160deg, var(--sun-soft), var(--paper) 75%); }
 .cell.moon.active { background: linear-gradient(160deg, var(--moon-soft), var(--paper) 75%); }

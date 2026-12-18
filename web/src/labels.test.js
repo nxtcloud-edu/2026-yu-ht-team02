@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts } from "./labels.js";
+import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, stepSlide } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -58,4 +58,19 @@ test("종류별 개수는 모든 종류를 0부터 세고, 종류로 좁힐 수 
   assert.deepEqual(countByCategory(searchProducts(mixed, "레티놀")), { cleanser: 0, toner: 1, serum: 2, treatment: 0, moisturizer: 0, sunscreen: 0 });
   assert.equal(countByCategory(searchProducts(mixed, "병풀")).toner, 1);
   assert.equal(countByCategory(searchProducts(mixed, "병풀")).serum, 0);
+});
+test("슬라이드는 요일 7 x 아침·저녁 14단계를 한 칸씩 넘기고 끝에서 이어진다", () => {
+  assert.deepEqual(stepSlide({ day: 0, slot: "AM" }, 1), { day: 0, slot: "PM" });
+  assert.deepEqual(stepSlide({ day: 0, slot: "PM" }, 1), { day: 1, slot: "AM" });
+  assert.deepEqual(stepSlide({ day: 4, slot: "AM" }, -1), { day: 3, slot: "PM" });
+  assert.deepEqual(stepSlide({ day: 0, slot: "AM" }, -1), { day: 6, slot: "PM" });
+  assert.deepEqual(stepSlide({ day: 6, slot: "PM" }, 1), { day: 0, slot: "AM" });
+  assert.deepEqual(stepSlide({ day: 2, slot: "PM" }, 14), { day: 2, slot: "PM" });
+  assert.deepEqual(stepSlide({ day: 2, slot: "AM" }, -15), { day: 1, slot: "PM" });
+  // 14번 앞으로 가면 모든 단계를 한 번씩 지나 제자리로 온다
+  let at = { day: 0, slot: "AM" };
+  const seen = new Set();
+  for (let i = 0; i < 14; i++) { seen.add(`${at.day}${at.slot}`); at = stepSlide(at, 1); }
+  assert.equal(seen.size, 14);
+  assert.deepEqual(at, { day: 0, slot: "AM" });
 });

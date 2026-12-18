@@ -15,7 +15,7 @@ import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
 import WeekBoard from "./WeekBoard.jsx";
-import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES } from "./labels.js";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, stepSlide } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
@@ -123,8 +123,16 @@ export default function App() {
     setOwned(product.id, true);
   };
   const onFocus = useCallback((next) => setFocus(next), []);
-  const pickDay = (day) => board.current?.scrollToDay(day);
-  const stepDay = (delta) => board.current?.scrollToDay((focus.day + delta + 7) % 7);
+  // 요일과 때(아침·저녁)를 골라 보드를 그쪽으로 옮긴다. 때를 안 주면 보고 있는 때를 그대로 두고 요일만 옮긴다.
+  // 요일 머리글은 보드가 스크롤되며 지나가는 요일을 따라 바뀌므로, 여기서는 때만 바로 바꾼다.
+  const pickSlide = (day, slot = focus.slot) => {
+    setFocus((f) => ({ ...f, slot }));
+    board.current?.scrollToDay(day, true, slot);
+  };
+  const stepSlideBy = (delta) => {
+    const next = stepSlide(focus, delta);
+    pickSlide(next.day, next.slot);
+  };
 
   const owned = catalog && choice ? catalog.products.filter((p) => choice.owned.includes(p.id)) : [];
   const counts = {
@@ -156,12 +164,13 @@ export default function App() {
     <div className="app" data-slot={focus.slot}>
       <Sidebar current={panel} counts={counts} onOpen={setPanel} />
       <main className="stage">
-        <StageHead plan={plan} focus={focus} today={today} ownedCount={owned.length} onPick={pickDay} onStep={stepDay} />
+        <StageHead plan={plan} focus={focus} today={today} ownedCount={owned.length} onPick={pickSlide} onStep={stepSlideBy} />
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
         {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
         <div className="board-wrap">
           <span className="watermark" key={focus.day} aria-hidden="true">{DAY_CODES[focus.day]}</span>
-          <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} onFocus={onFocus} onOpen={setDetail} />
+          <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} focusSlot={focus.slot}
+            onFocus={onFocus} onOpen={setDetail} />
         </div>
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
       </main>
