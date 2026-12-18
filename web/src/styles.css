@@ -42,6 +42,7 @@
   --ok-soft: #E3E9DC;
   --radius: 18px;
   --rail: 88px;           /* 왼쪽 메뉴 너비 */
+  --board-space: 72px;    /* 보드 아래에 비워 두는 높이 */
   --col-w: clamp(260px, 23vw, 320px);   /* 보드 요일 열 너비 */
   --ease: cubic-bezier(.19, 1, .22, 1);
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -94,7 +95,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stage > .notice { margin-bottom: 8px; }
 
 /* 머리글: 큰 요일 제목, 요약 숫자, 작은 한 주 달력 */
-.stage-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title stats" "mini mini";
+.stage-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title mini" "title stats";
               gap: 14px 28px; align-items: end; padding-bottom: 14px; }
 .stage-title { grid-area: title; min-width: 0; }
 .eyebrow { margin: 0; font: 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--muted); }
@@ -116,7 +117,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes slide-up { from { opacity: 0; transform: translateY(10px); } }
 @keyframes fade-in { from { opacity: 0; } }
 
-.stats { grid-area: stats; display: flex; gap: 6px; }
+.stats { grid-area: stats; display: flex; justify-content: flex-end; gap: 6px; }
 .stat { min-width: 86px; padding: 10px 14px 9px; border: 1px solid var(--line); border-radius: 16px;
         background: color-mix(in srgb, var(--paper) 60%, transparent); }
 .stat-value { font: 700 28px/1 var(--display); letter-spacing: -0.03em; color: var(--olive); }
@@ -126,8 +127,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stat.recovery .stat-value { color: var(--recovery); }
 
 /* 작은 한 주 달력. 진한 칸은 활성 성분, 연한 칸은 기본 루틴. 가운데 요일 표시는 미끄러지며 옮겨 간다. */
-.mini-week { grid-area: mini; display: flex; align-items: center; gap: 10px; }
-.mini-grid { position: relative; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 760px; }
+.mini-week { grid-area: mini; align-self: start; display: flex; align-items: center; gap: 10px; width: clamp(460px, 40vw, 600px); }
+.mini-grid { position: relative; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .mini-focus { position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: 16px;
               background: color-mix(in srgb, var(--paper) 75%, transparent); box-shadow: 0 6px 20px rgb(63 75 57 / 0.10);
               transform: translateX(calc(var(--focus) * 100%)); transition: transform 0.6s var(--ease); }
@@ -149,7 +150,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mini-caption.active { color: var(--moon-ink); }
 
 /* ---- 보드 ---- */
-.board-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); }
+.board-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--line);
+              margin-bottom: var(--board-space); }
 /* 뒤의 큰 외곽선 글씨. 가로 스크롤보다 느리게 움직인다. */
 .watermark { position: absolute; left: 0; bottom: -0.18em; z-index: 0; pointer-events: none; white-space: nowrap;
              font: 700 clamp(140px, 22vw, 340px)/1 var(--display); letter-spacing: -0.05em; color: transparent;
@@ -362,8 +364,10 @@ button.small:disabled { opacity: 0.4; cursor: default; background: transparent; 
 
 /* ---- 좁은 화면: 메뉴는 아래 줄, 보드 열은 화면 너비에 맞춘다 ---- */
 @media (max-width: 960px) {
+  :root { --board-space: 0px; }
   .stage-head { grid-template-columns: 1fr; grid-template-areas: "title" "stats" "mini"; }
-  .stats { overflow-x: auto; }
+  .stats { overflow-x: auto; justify-content: flex-start; }
+  .mini-week { width: auto; align-self: auto; }
 }
 @media (max-width: 560px) { .register .form-row { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
