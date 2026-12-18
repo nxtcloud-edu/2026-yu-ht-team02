@@ -2,7 +2,7 @@
 // 메뉴 버튼 세 개(내 피부, 필요 성분, 루틴 만들기)는 각각 따로 모달을 열고, 보드 칸은 그때의 자세한 루틴을 연다.
 // 흐름: 내 피부(타입·고민) → 필요 성분 → 루틴 만들기(세안부터 단계별 제품). 고른 단계별 제품이 곧 한 주 보드의 기준이다.
 // 화면 전체는 스크롤하지 않고 보드만 좌우로(칸이 길면 위아래로도) 스크롤한다. 고른 값은 이 브라우저(localStorage)에 남긴다.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import DayDetail from "./DayDetail.jsx";
 import Popup from "./Popup.jsx";
@@ -13,9 +13,10 @@ import RoutineSection from "./RoutineSection.jsx";
 import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
-import WeekBoard from "./WeekBoard.jsx";
+import WeekBoard, { slotOf } from "./WeekBoard.jsx";
 import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanOverrides, cleanSteps, migrateOwned, overridesForServer, slideIndex, stepSlide } from "./labels.js";
 
+const Vanity3D = lazy(() => import("./Vanity3D.jsx"));   // three.js는 무거워서 화면이 뜬 뒤에 받는다
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
 const DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -168,7 +169,13 @@ export default function App() {
     <div className="app" data-slot={focus.slot}>
       <Sidebar current={panel} counts={counts} onOpen={setPanel} />
       <main className="stage">
-        <StageHead plan={plan} focus={focus} today={today} ownedCount={chosen.length} onPick={pickSlide} onStep={stepSlideBy} />
+        <StageHead plan={plan} focus={focus} today={today} ownedCount={chosen.length} onPick={pickSlide} onStep={stepSlideBy}>
+          {/* 가운데 와 있는 때의 루틴 제품을 큰 요일 글씨 옆 빈 곳에 화장대 위 3D로 올려 둔다 */}
+          <Suspense fallback={<div className="vanity" />}>
+            <Vanity3D steps={slotOf(plan, focus.day, focus.slot).steps} products={catalog?.products || NO_PRODUCTS}
+              night={focus.slot === "PM"} hasPlan={Boolean(plan)} />
+          </Suspense>
+        </StageHead>
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
         {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
         <div className="board-wrap">

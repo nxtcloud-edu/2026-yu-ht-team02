@@ -1,0 +1,5007 @@
+{
+ "baseUrl": "http://13.125.243.138",
+ "modelDir": "/models",
+ "count": 200,
+ "models": [
+  {
+   "id": 30,
+   "brand": "비플레인",
+   "name": "녹두 약산성 클렌징폼",
+   "category": "cleanser",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "30.glb",
+   "url": "http://13.125.243.138/models/30.glb",
+   "image": "http://13.125.243.138/images/products/30.jpg",
+   "colors": {
+    "body": "#9aba4f",
+    "cap": "#b5da54",
+    "panel": "#b1d65b",
+    "label": "#f7f5ef"
+   },
+   "triangles": 500,
+   "bytes": 45104,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "590f699713502e64868ba4f6082aa76887fc9496713e4706081dfb37b1049c08"
+  },
+  {
+   "id": 31,
+   "brand": "션리",
+   "name": "다시마 앰플 클렌징폼",
+   "category": "cleanser",
+   "volumeMl": 120.0,
+   "archetype": "tube",
+   "model": "31.glb",
+   "url": "http://13.125.243.138/models/31.glb",
+   "image": "http://13.125.243.138/images/products/31.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 32,
+   "brand": "토리든",
+   "name": "다이브인 저분자 히알루론산 클렌징 폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "32.glb",
+   "url": "http://13.125.243.138/models/32.glb",
+   "image": "http://13.125.243.138/images/products/32.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 33,
+   "brand": "에스네이처",
+   "name": "아쿠아 라이스 약산성 클렌징 폼",
+   "category": "cleanser",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "33.glb",
+   "url": "http://13.125.243.138/models/33.glb",
+   "image": "http://13.125.243.138/images/products/33.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 34,
+   "brand": "아토팜",
+   "name": "페이셜 폼 워시",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "pump",
+   "model": "34.glb",
+   "url": "http://13.125.243.138/models/34.glb",
+   "image": "http://13.125.243.138/images/products/34.jpg",
+   "colors": {
+    "body": "#dbdbdb",
+    "cap": "#19a3d9",
+    "panel": "#fcfcfc",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35736,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "5cb481767921f74fa7c46b2960c10140f07ca3f92520da5fa4352b6b39b1520d"
+  },
+  {
+   "id": 35,
+   "brand": "수이스킨",
+   "name": "어린 새싹 딥 클렌징 폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "35.glb",
+   "url": "http://13.125.243.138/models/35.glb",
+   "image": "http://13.125.243.138/images/products/35.jpg",
+   "colors": {
+    "body": "#ececec",
+    "cap": "#bbbdbb",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "a5725e631f3c5f4a2a07aefc81370f126d5f9fd2c8c08075832516721dbf7759"
+  },
+  {
+   "id": 36,
+   "brand": "아비브",
+   "name": "아크네 폼 클렌저 어성초 폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "36.glb",
+   "url": "http://13.125.243.138/models/36.glb",
+   "image": "http://13.125.243.138/images/products/36.jpg",
+   "colors": {
+    "body": "#c7dab7",
+    "cap": "#aecb9b",
+    "panel": "#e5fbd2",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39408,
+   "size": [
+    0.49,
+    1.004,
+    0.388
+   ],
+   "sha256": "75406c852f24e0155ab30a1123db3f13579a9bf479af6375786d51cc9a67f101"
+  },
+  {
+   "id": 37,
+   "brand": "토리든",
+   "name": "밸런스풀 시카 포어 클렌징 폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "37.glb",
+   "url": "http://13.125.243.138/models/37.glb",
+   "image": "http://13.125.243.138/images/products/37.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 38,
+   "brand": "블랑네이처",
+   "name": "아크네 클렌징폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "38.glb",
+   "url": "http://13.125.243.138/models/38.glb",
+   "image": "http://13.125.243.138/images/products/38.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 39,
+   "brand": "리브엠",
+   "name": "시카좀 카밍 딥 클렌징폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "39.glb",
+   "url": "http://13.125.243.138/models/39.glb",
+   "image": "http://13.125.243.138/images/products/39.jpg",
+   "colors": {
+    "body": "#e4e4e4",
+    "cap": "#b2b2b2",
+    "panel": "#7bc48d",
+    "label": "#7bc48d"
+   },
+   "triangles": 500,
+   "bytes": 45096,
+   "size": [
+    0.499,
+    1.004,
+    0.395
+   ],
+   "sha256": "234e4148251a565cfe303e2a74523042a0ec7e4f343ae134e3f541554279c8a2"
+  },
+  {
+   "id": 40,
+   "brand": "에이트루",
+   "name": "오리진 퓨어 밸런싱 클렌징 폼",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "40.glb",
+   "url": "http://13.125.243.138/models/40.glb",
+   "image": "http://13.125.243.138/images/products/40.jpg",
+   "colors": {
+    "body": "#e3e4e6",
+    "cap": "#ccd0d5",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39404,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "74e4c329529d11c9a9b97253023f3814097a65d74feab9c1f4c90438658dd0e9"
+  },
+  {
+   "id": 41,
+   "brand": "나인위시스",
+   "name": "더마틱 시카 폼클렌저",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "41.glb",
+   "url": "http://13.125.243.138/models/41.glb",
+   "image": "http://13.125.243.138/images/products/41.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 42,
+   "brand": "일리윤",
+   "name": "세라마이드 아토 6.0 탑투토 워시",
+   "category": "cleanser",
+   "volumeMl": 500.0,
+   "archetype": "pump",
+   "model": "42.glb",
+   "url": "http://13.125.243.138/models/42.glb",
+   "image": "http://13.125.243.138/images/products/42.jpg",
+   "colors": {
+    "body": "#e1e2e3",
+    "cap": "#b1d3e4",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.487,
+    0.997,
+    0.475
+   ],
+   "sha256": "37e7eef6cc67c566b76f9912795f3410627961fbd7408152ac67d1bdf301c1ea"
+  },
+  {
+   "id": 43,
+   "brand": "라곰",
+   "name": "젤 투 워터 클렌저",
+   "category": "cleanser",
+   "volumeMl": 220.0,
+   "archetype": "tube",
+   "model": "43.glb",
+   "url": "http://13.125.243.138/models/43.glb",
+   "image": "http://13.125.243.138/images/products/43.jpg",
+   "colors": {
+    "body": "#e7e6e4",
+    "cap": "#b7b6b5",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "d012eea4ca191ca819d50a13f781e0633c41a09e2f1f5817554d00bef7416f3c"
+  },
+  {
+   "id": 44,
+   "brand": "마이아비스",
+   "name": "소프트 젤 클렌저",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "pump",
+   "model": "44.glb",
+   "url": "http://13.125.243.138/models/44.glb",
+   "image": "http://13.125.243.138/images/products/44.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "7374cf44ebb1355c74b224d85cbfdd497718bab57a2b42c59f616f08cfe94120"
+  },
+  {
+   "id": 45,
+   "brand": "토리든",
+   "name": "밸런스풀 시카 클렌징 젤",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "45.glb",
+   "url": "http://13.125.243.138/models/45.glb",
+   "image": "http://13.125.243.138/images/products/45.jpg",
+   "colors": {
+    "body": "#c3dbaf",
+    "cap": "#91ad89",
+    "panel": "#e0fcc9",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.403,
+    0.997,
+    0.393
+   ],
+   "sha256": "ba4adab770907e66ed1b9f3e692a37500a1a49f79608ef10bb455782bd2eb267"
+  },
+  {
+   "id": 46,
+   "brand": "비플레인",
+   "name": "녹두 클렌징 오일",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "46.glb",
+   "url": "http://13.125.243.138/models/46.glb",
+   "image": "http://13.125.243.138/images/products/46.jpg",
+   "colors": {
+    "body": "#dde7d5",
+    "cap": "#9bb84f",
+    "panel": "#fefff5",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.519,
+    0.997,
+    0.506
+   ],
+   "sha256": "289e55086758fb34a8b277e0253b94d9bad5e1699d44804d2b6909eb582ede3a"
+  },
+  {
+   "id": 47,
+   "brand": "유리피부",
+   "name": "그란떼 데일리 클렌징 오일",
+   "category": "cleanser",
+   "volumeMl": 300.0,
+   "archetype": "pump",
+   "model": "47.glb",
+   "url": "http://13.125.243.138/models/47.glb",
+   "image": "http://13.125.243.138/images/products/47.jpg",
+   "colors": {
+    "body": "#2a4e00",
+    "cap": "#d6d6d0",
+    "panel": "#346200",
+    "label": "#f7f5ef"
+   },
+   "triangles": 440,
+   "bytes": 40548,
+   "size": [
+    0.405,
+    0.997,
+    0.395
+   ],
+   "sha256": "cfb1990faea88555818e4f57d12aad630e092896dc3935f186bdcbd4ba063247"
+  },
+  {
+   "id": 48,
+   "brand": "마녀공장",
+   "name": "퓨어 소이빈 클렌징 오일",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "48.glb",
+   "url": "http://13.125.243.138/models/48.glb",
+   "image": "http://13.125.243.138/images/products/48.jpg",
+   "colors": {
+    "body": "#e4e4e3",
+    "cap": "#f5a504",
+    "panel": "#f0d672",
+    "label": "#f0d672"
+   },
+   "triangles": 440,
+   "bytes": 40580,
+   "size": [
+    0.405,
+    0.997,
+    0.395
+   ],
+   "sha256": "330b5fb71041f208fa7b25f0208e503364150655725321ed2f29bfbe28fb05e3"
+  },
+  {
+   "id": 49,
+   "brand": "프리메이",
+   "name": "리얼 딥 클렌징오일",
+   "category": "cleanser",
+   "volumeMl": 330.0,
+   "archetype": "pump",
+   "model": "49.glb",
+   "url": "http://13.125.243.138/models/49.glb",
+   "image": "http://13.125.243.138/images/products/49.jpg",
+   "colors": {
+    "body": "#e8e7e7",
+    "cap": "#1c1c1c",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35736,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "8f5f2880294e95de43b80733fad07cbce9368abf73bdaf9fd971a5c3d1a2304a"
+  },
+  {
+   "id": 50,
+   "brand": "아이레시피",
+   "name": "세라마이드 유자 바이오 클렌징 오일",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "50.glb",
+   "url": "http://13.125.243.138/models/50.glb",
+   "image": "http://13.125.243.138/images/products/50.jpg",
+   "colors": {
+    "body": "#e8ce33",
+    "cap": "#e9d454",
+    "panel": "#ffed3b",
+    "label": "#f7f5ef"
+   },
+   "triangles": 440,
+   "bytes": 40564,
+   "size": [
+    0.405,
+    0.997,
+    0.395
+   ],
+   "sha256": "0c77521f9b4b2cef7858b910999b19accf7a372dff3e72741a4bac188644458f"
+  },
+  {
+   "id": 51,
+   "brand": "에스네이처",
+   "name": "아쿠아 라이스클렌징오일",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "51.glb",
+   "url": "http://13.125.243.138/models/51.glb",
+   "image": "http://13.125.243.138/images/products/51.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "7374cf44ebb1355c74b224d85cbfdd497718bab57a2b42c59f616f08cfe94120"
+  },
+  {
+   "id": 52,
+   "brand": "바이오더마",
+   "name": "센시비오 H2O",
+   "category": "cleanser",
+   "volumeMl": 250.0,
+   "archetype": "bottle",
+   "model": "52.glb",
+   "url": "http://13.125.243.138/models/52.glb",
+   "image": "http://13.125.243.138/images/products/52.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 53,
+   "brand": "코스알엑스",
+   "name": "약산성 나이아신아마이드 미셀라 클렌징 워터",
+   "category": "cleanser",
+   "volumeMl": 400.0,
+   "archetype": "bottle",
+   "model": "53.glb",
+   "url": "http://13.125.243.138/models/53.glb",
+   "image": "http://13.125.243.138/images/products/53.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#b6e1e7",
+    "label": "#b6e1e7"
+   },
+   "triangles": 624,
+   "bytes": 55608,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "aa3ba334dbddd22f123ff2f4381cc97b723965d53eb610f75e91fc9bd674450f"
+  },
+  {
+   "id": 54,
+   "brand": "비플레인",
+   "name": "녹두 클렌징 워터",
+   "category": "cleanser",
+   "volumeMl": 400.0,
+   "archetype": "bottle",
+   "model": "54.glb",
+   "url": "http://13.125.243.138/models/54.glb",
+   "image": "http://13.125.243.138/images/products/54.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 55,
+   "brand": "뷰티레시피",
+   "name": "리틀머메이드 디스 이즈 프린세스 클렌징워터",
+   "category": "cleanser",
+   "volumeMl": 500.0,
+   "archetype": "bottle",
+   "model": "55.glb",
+   "url": "http://13.125.243.138/models/55.glb",
+   "image": "http://13.125.243.138/images/products/55.jpg",
+   "colors": {
+    "body": "#a4c9cb",
+    "cap": "#d9d9d8",
+    "panel": "#bde7e9",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "9359da2dc16d0d268083f65cef236a87d8dd4a63b189ac52d2305f97d1334b7c"
+  },
+  {
+   "id": 56,
+   "brand": "라곰",
+   "name": "오트 미셀라 클렌징밀크",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "56.glb",
+   "url": "http://13.125.243.138/models/56.glb",
+   "image": "http://13.125.243.138/images/products/56.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "7374cf44ebb1355c74b224d85cbfdd497718bab57a2b42c59f616f08cfe94120"
+  },
+  {
+   "id": 57,
+   "brand": "메이크프렘",
+   "name": "세이프 미 릴리프 모이스처 클렌징 밀크",
+   "category": "cleanser",
+   "volumeMl": 200.0,
+   "archetype": "pump",
+   "model": "57.glb",
+   "url": "http://13.125.243.138/models/57.glb",
+   "image": "http://13.125.243.138/images/products/57.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "7374cf44ebb1355c74b224d85cbfdd497718bab57a2b42c59f616f08cfe94120"
+  },
+  {
+   "id": 58,
+   "brand": "에스네이처",
+   "name": "아쿠아 라이스 클렌징 밀크",
+   "category": "cleanser",
+   "volumeMl": 150.0,
+   "archetype": "tube",
+   "model": "58.glb",
+   "url": "http://13.125.243.138/models/58.glb",
+   "image": "http://13.125.243.138/images/products/58.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 59,
+   "brand": "바닐라코",
+   "name": "클린 잇 제로 클렌징밤 [오리지널]",
+   "category": "cleanser",
+   "volumeMl": 50.0,
+   "archetype": "jar",
+   "model": "59.glb",
+   "url": "http://13.125.243.138/models/59.glb",
+   "image": "http://13.125.243.138/images/products/59.jpg",
+   "colors": {
+    "body": "#fbc5dd",
+    "cap": "#cea2b6",
+    "panel": "#ffe3fe",
+    "label": "#f7f5ef"
+   },
+   "triangles": 544,
+   "bytes": 43636,
+   "size": [
+    1.603,
+    0.965,
+    1.582
+   ],
+   "sha256": "b29c1107891fb50bf54ef7fa6d5930a70ac03d834f814d74c3b973a0f22dfcc0"
+  },
+  {
+   "id": 60,
+   "brand": "닥터지",
+   "name": "그린 딥 포어 클렌징 밤",
+   "category": "cleanser",
+   "volumeMl": 100.0,
+   "archetype": "jar",
+   "model": "60.glb",
+   "url": "http://13.125.243.138/models/60.glb",
+   "image": "http://13.125.243.138/images/products/60.jpg",
+   "colors": {
+    "body": "#395524",
+    "cap": "#49703c",
+    "panel": "#476a2d",
+    "label": "#f7f5ef"
+   },
+   "triangles": 544,
+   "bytes": 43636,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "2613567d5a3ac569c671719cb310f590e79c86ea2ded8e4f4253f34237ebabee"
+  },
+  {
+   "id": 61,
+   "brand": "파파레서피",
+   "name": "블레미쉬 효소 파우더 클렌저",
+   "category": "cleanser",
+   "volumeMl": null,
+   "archetype": "bottle",
+   "model": "61.glb",
+   "url": "http://13.125.243.138/models/61.glb",
+   "image": "http://13.125.243.138/images/products/61.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 62,
+   "brand": "리브엠",
+   "name": "엔자임 클렌징 파우더",
+   "category": "cleanser",
+   "volumeMl": null,
+   "archetype": "bottle",
+   "model": "62.glb",
+   "url": "http://13.125.243.138/models/62.glb",
+   "image": "http://13.125.243.138/images/products/62.jpg",
+   "colors": {
+    "body": "#d5dae6",
+    "cap": "#b1b4b9",
+    "panel": "#f5fbff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "e8515eeae88b221809c4882e2493b8f9082e22240e52d91a8076644c1b52030d"
+  },
+  {
+   "id": 63,
+   "brand": "에스네이처",
+   "name": "아쿠아 오아시스 토너",
+   "category": "toner",
+   "volumeMl": 210.0,
+   "archetype": "bottle",
+   "model": "63.glb",
+   "url": "http://13.125.243.138/models/63.glb",
+   "image": "http://13.125.243.138/images/products/63.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 64,
+   "brand": "토리든",
+   "name": "다이브인 저분자 히알루론산 토너",
+   "category": "toner",
+   "volumeMl": 300.0,
+   "archetype": "bottle",
+   "model": "64.glb",
+   "url": "http://13.125.243.138/models/64.glb",
+   "image": "http://13.125.243.138/images/products/64.jpg",
+   "colors": {
+    "body": "#e0f5fc",
+    "cap": "#afc2cb",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50772,
+   "size": [
+    0.439,
+    1.0,
+    0.428
+   ],
+   "sha256": "a85616c7d5688904ae16f75392f36e1fe214709f2c6c8ec8aafd30c856ca5ac4"
+  },
+  {
+   "id": 65,
+   "brand": "더랩바이블랑두",
+   "name": "올리고 히알루론산 딥 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "65.glb",
+   "url": "http://13.125.243.138/models/65.glb",
+   "image": "http://13.125.243.138/images/products/65.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 66,
+   "brand": "이플미",
+   "name": "하이드라 셀 부스팅 토너",
+   "category": "toner",
+   "volumeMl": 400.0,
+   "archetype": "bottle",
+   "model": "66.glb",
+   "url": "http://13.125.243.138/models/66.glb",
+   "image": "http://13.125.243.138/images/products/66.jpg",
+   "colors": {
+    "body": "#4aacde",
+    "cap": "#d6d6d0",
+    "panel": "#80c1e2",
+    "label": "#80c1e2"
+   },
+   "triangles": 624,
+   "bytes": 55616,
+   "size": [
+    0.391,
+    1.0,
+    0.381
+   ],
+   "sha256": "be0324dc6e129ce26ed6fd3907ba5c1780b987c64947ba6a17ff4265055b5745"
+  },
+  {
+   "id": 67,
+   "brand": "바이렌토",
+   "name": "데이 발란스 플러스 토너",
+   "category": "toner",
+   "volumeMl": 300.0,
+   "archetype": "bottle",
+   "model": "67.glb",
+   "url": "http://13.125.243.138/models/67.glb",
+   "image": "http://13.125.243.138/images/products/67.jpg",
+   "colors": {
+    "body": "#e8dbca",
+    "cap": "#141414",
+    "panel": "#fffce8",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "e31650d11e2fc095adceaf8b73260d8f415a3b24ff7f707d80bef7d7488ff655"
+  },
+  {
+   "id": 68,
+   "brand": "라보레브",
+   "name": "피치마이크로바이옴 78 피디알엔 토너",
+   "category": "toner",
+   "volumeMl": 125.0,
+   "archetype": "bottle",
+   "model": "68.glb",
+   "url": "http://13.125.243.138/models/68.glb",
+   "image": "http://13.125.243.138/images/products/68.jpg",
+   "colors": {
+    "body": "#e0d4cf",
+    "cap": "#b6b3b5",
+    "panel": "#fff4ee",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50772,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "2e0c8324cd8d11c55008aa5f974adcb4c43836452444293de5fbe113a8ef5cee"
+  },
+  {
+   "id": 69,
+   "brand": "비플레인",
+   "name": "시카테롤 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "69.glb",
+   "url": "http://13.125.243.138/models/69.glb",
+   "image": "http://13.125.243.138/images/products/69.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#00bd9c",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50748,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "69f2ac0653ecb4311df1174a9dd45c685a44d2b8a83a3156b5f90713a133529f"
+  },
+  {
+   "id": 70,
+   "brand": "아비브",
+   "name": "어성초 카밍 토너 스킨 부스터",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "70.glb",
+   "url": "http://13.125.243.138/models/70.glb",
+   "image": "http://13.125.243.138/images/products/70.jpg",
+   "colors": {
+    "body": "#adb99c",
+    "cap": "#c5d9bc",
+    "panel": "#c7d5b3",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55608,
+   "size": [
+    0.445,
+    1.0,
+    0.434
+   ],
+   "sha256": "255e456a0794ed12575d5ec03ee30d3dc213a153c3c1e5e0a7ce5c58d71c70fd"
+  },
+  {
+   "id": 71,
+   "brand": "브링그린",
+   "name": "티트리 시카 수딩 토너",
+   "category": "toner",
+   "volumeMl": 250.0,
+   "archetype": "bottle",
+   "model": "71.glb",
+   "url": "http://13.125.243.138/models/71.glb",
+   "image": "http://13.125.243.138/images/products/71.jpg",
+   "colors": {
+    "body": "#caede8",
+    "cap": "#7ee3d3",
+    "panel": "#e8ffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50752,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "675c7b3f4003e9a48db6b797b6bac61fa605fb0f3c6c5f460c0d62da7a20b1af"
+  },
+  {
+   "id": 72,
+   "brand": "넘버즈인",
+   "name": "1번 진정 맑게담은 청초토너",
+   "category": "toner",
+   "volumeMl": 300.0,
+   "archetype": "bottle",
+   "model": "72.glb",
+   "url": "http://13.125.243.138/models/72.glb",
+   "image": "http://13.125.243.138/images/products/72.jpg",
+   "colors": {
+    "body": "#d4e8e1",
+    "cap": "#a1d7d4",
+    "panel": "#f4ffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "ab6f3b4e16c573ae8f23b16ffbb6ae14efade507780d924802aea6a90a41e2bf"
+  },
+  {
+   "id": 73,
+   "brand": "토니모리",
+   "name": "세라마이드 모찌 토너",
+   "category": "toner",
+   "volumeMl": 500.0,
+   "archetype": "bottle",
+   "model": "73.glb",
+   "url": "http://13.125.243.138/models/73.glb",
+   "image": "http://13.125.243.138/images/products/73.jpg",
+   "colors": {
+    "body": "#d5d9dc",
+    "cap": "#b4b8bc",
+    "panel": "#f5fafd",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "a1dc8bc08152306bf94570e7e32aee2415eea392aac7e234f249db754c460072"
+  },
+  {
+   "id": 74,
+   "brand": "이즈앤트리",
+   "name": "초저분자 히아루론산 토너",
+   "category": "toner",
+   "volumeMl": 300.0,
+   "archetype": "bottle",
+   "model": "74.glb",
+   "url": "http://13.125.243.138/models/74.glb",
+   "image": "http://13.125.243.138/images/products/74.jpg",
+   "colors": {
+    "body": "#ddf2f7",
+    "cap": "#d6d6d0",
+    "panel": "#feffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.447,
+    1.0,
+    0.327
+   ],
+   "sha256": "23af5a1cbb90498fbc9d572fea1f6b03e9b783d69f2164b568f7266e1886dc84"
+  },
+  {
+   "id": 75,
+   "brand": "비그린",
+   "name": "무알콜 뮤신 에센스 토너",
+   "category": "toner",
+   "volumeMl": 150.0,
+   "archetype": "bottle",
+   "model": "75.glb",
+   "url": "http://13.125.243.138/models/75.glb",
+   "image": "http://13.125.243.138/images/products/75.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 76,
+   "brand": "코스노리",
+   "name": "판테놀 베리어 토너",
+   "category": "toner",
+   "volumeMl": 205.0,
+   "archetype": "bottle",
+   "model": "76.glb",
+   "url": "http://13.125.243.138/models/76.glb",
+   "image": "http://13.125.243.138/images/products/76.jpg",
+   "colors": {
+    "body": "#e0e1e6",
+    "cap": "#bababc",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "92f839938b3231885618e4fd98df52d8e976f889de160ba0cf156afeb2d30d21"
+  },
+  {
+   "id": 77,
+   "brand": "비플레인",
+   "name": "녹두 모공 클리어링 라하 토너",
+   "category": "toner",
+   "volumeMl": 265.0,
+   "archetype": "bottle",
+   "model": "77.glb",
+   "url": "http://13.125.243.138/models/77.glb",
+   "image": "http://13.125.243.138/images/products/77.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 78,
+   "brand": "원씽",
+   "name": "나이아신아마이드 10% 토너",
+   "category": "toner",
+   "volumeMl": 150.0,
+   "archetype": "bottle",
+   "model": "78.glb",
+   "url": "http://13.125.243.138/models/78.glb",
+   "image": "http://13.125.243.138/images/products/78.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.238
+   ],
+   "sha256": "a21ec770ce4f45a74d2c95bd0ccdb8ad828d102a6bdaf005ac4adf6ec8aef738"
+  },
+  {
+   "id": 79,
+   "brand": "스킨웨이비",
+   "name": "당제로 모공결 고운 토너",
+   "category": "toner",
+   "volumeMl": 150.0,
+   "archetype": "bottle",
+   "model": "79.glb",
+   "url": "http://13.125.243.138/models/79.glb",
+   "image": "http://13.125.243.138/images/products/79.jpg",
+   "colors": {
+    "body": "#d5d5d7",
+    "cap": "#abd7e0",
+    "panel": "#f5f5f7",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "d544f56e14c9ce6f5acbe7df4869901d9ee7fc11690cc8c6953b4d720a497dc8"
+  },
+  {
+   "id": 80,
+   "brand": "채비공간",
+   "name": "비건토너 [어성초추출물]",
+   "category": "toner",
+   "volumeMl": 150.0,
+   "archetype": "bottle",
+   "model": "80.glb",
+   "url": "http://13.125.243.138/models/80.glb",
+   "image": "http://13.125.243.138/images/products/80.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 81,
+   "brand": "달바",
+   "name": "비타 토닝 세럼 토너 나이아신아마이드 5%",
+   "category": "toner",
+   "volumeMl": 180.0,
+   "archetype": "bottle",
+   "model": "81.glb",
+   "url": "http://13.125.243.138/models/81.glb",
+   "image": "http://13.125.243.138/images/products/81.jpg",
+   "colors": {
+    "body": "#ffdb71",
+    "cap": "#e6cead",
+    "panel": "#fffc82",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55596,
+   "size": [
+    0.445,
+    1.0,
+    0.434
+   ],
+   "sha256": "181dc72eb341683ace341258183074384b8b2018c7f9552461eb1b23e520eac7"
+  },
+  {
+   "id": 82,
+   "brand": "땡큐파머",
+   "name": "강화 교동쌀 맑음 에센셜 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "82.glb",
+   "url": "http://13.125.243.138/models/82.glb",
+   "image": "http://13.125.243.138/images/products/82.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 83,
+   "brand": "미구하라",
+   "name": "울트라 화이트닝 퍼펙션 스킨 오리진",
+   "category": "toner",
+   "volumeMl": 400.0,
+   "archetype": "bottle",
+   "model": "83.glb",
+   "url": "http://13.125.243.138/models/83.glb",
+   "image": "http://13.125.243.138/images/products/83.jpg",
+   "colors": {
+    "body": "#e69f03",
+    "cap": "#e3e3e5",
+    "panel": "#ffb703",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55612,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "d44d1fdd96d1232e1ac6edd91fc7889285132fc9557adcd3fb3a8a0f16b71e26"
+  },
+  {
+   "id": 84,
+   "brand": "바이옴액티베이트",
+   "name": "마이크로 에센스",
+   "category": "toner",
+   "volumeMl": 210.0,
+   "archetype": "bottle",
+   "model": "84.glb",
+   "url": "http://13.125.243.138/models/84.glb",
+   "image": "http://13.125.243.138/images/products/84.jpg",
+   "colors": {
+    "body": "#e3e0e6",
+    "cap": "#b4b1b6",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50772,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "8925147c5cf0f151c17c82f45fec4418924ea54e214a23ef7411412315f69477"
+  },
+  {
+   "id": 85,
+   "brand": "히즈라팜",
+   "name": "글로우라팜 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "85.glb",
+   "url": "http://13.125.243.138/models/85.glb",
+   "image": "http://13.125.243.138/images/products/85.jpg",
+   "colors": {
+    "body": "#d5c795",
+    "cap": "#d8d5cc",
+    "panel": "#f5e5ab",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55592,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "8f32bcbd7936515af0bfcd332ba7119529d58ce8125d6306cb467097f82e8147"
+  },
+  {
+   "id": 86,
+   "brand": "라곰",
+   "name": "셀러스 리바이브 에센 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "86.glb",
+   "url": "http://13.125.243.138/models/86.glb",
+   "image": "http://13.125.243.138/images/products/86.jpg",
+   "colors": {
+    "body": "#e7e6e1",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "fea66a285c05634fc0af8b848f40e87adde38dca5917960d44b15485a4c3a481"
+  },
+  {
+   "id": 87,
+   "brand": "코스톡",
+   "name": "타임리스 에센스 스킨",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "87.glb",
+   "url": "http://13.125.243.138/models/87.glb",
+   "image": "http://13.125.243.138/images/products/87.jpg",
+   "colors": {
+    "body": "#c5af86",
+    "cap": "#a5987d",
+    "panel": "#e3c99a",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55612,
+   "size": [
+    0.445,
+    1.0,
+    0.434
+   ],
+   "sha256": "7f570d4808fd60d6ad0829ad49af93bc8047a87bdfc74c2b4a1fe2381ff12d6f"
+  },
+  {
+   "id": 88,
+   "brand": "프리메이",
+   "name": "어성초 진정해 수분 토너",
+   "category": "toner",
+   "volumeMl": 350.0,
+   "archetype": "bottle",
+   "model": "88.glb",
+   "url": "http://13.125.243.138/models/88.glb",
+   "image": "http://13.125.243.138/images/products/88.jpg",
+   "colors": {
+    "body": "#e5e5e5",
+    "cap": "#bbbbbb",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "6aa5501d908a3b433ca58464446cb2fc64ae7168af51ca7e896066d719349223"
+  },
+  {
+   "id": 89,
+   "brand": "닥터트웬티프로젝트",
+   "name": "나인 토너",
+   "category": "toner",
+   "volumeMl": 300.0,
+   "archetype": "bottle",
+   "model": "89.glb",
+   "url": "http://13.125.243.138/models/89.glb",
+   "image": "http://13.125.243.138/images/products/89.jpg",
+   "colors": {
+    "body": "#24504c",
+    "cap": "#dbdcde",
+    "panel": "#4a6f6d",
+    "label": "#4a6f6d"
+   },
+   "triangles": 624,
+   "bytes": 55612,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "4565d3233449744ad7d1c7c650609081e5537a9f8b318435b6855dc36eebc3fb"
+  },
+  {
+   "id": 90,
+   "brand": "에스트라",
+   "name": "테라크네365 하이드로 액티브 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "90.glb",
+   "url": "http://13.125.243.138/models/90.glb",
+   "image": "http://13.125.243.138/images/products/90.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 91,
+   "brand": "파티온",
+   "name": "노스카나인 트러블 클리어 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "91.glb",
+   "url": "http://13.125.243.138/models/91.glb",
+   "image": "http://13.125.243.138/images/products/91.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 92,
+   "brand": "라운드랩",
+   "name": "1025 독도 토너",
+   "category": "toner",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "92.glb",
+   "url": "http://13.125.243.138/models/92.glb",
+   "image": "http://13.125.243.138/images/products/92.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 93,
+   "brand": "마몽드",
+   "name": "플로라글로우 로즈 리퀴드 마스크",
+   "category": "toner",
+   "volumeMl": 80.0,
+   "archetype": "bottle",
+   "model": "93.glb",
+   "url": "http://13.125.243.138/models/93.glb",
+   "image": "http://13.125.243.138/images/products/93.jpg",
+   "colors": {
+    "body": "#c5e6fd",
+    "cap": "#fde7f4",
+    "panel": "#e3ffff",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55608,
+   "size": [
+    0.364,
+    1.0,
+    0.355
+   ],
+   "sha256": "e92898910ee7df0ff8a562b2d10848f4c3b01c011bdde7252aa3291b2c867c1f"
+  },
+  {
+   "id": 94,
+   "brand": "토리든",
+   "name": "밸런스풀 시카 각질 토너",
+   "category": "toner",
+   "volumeMl": 250.0,
+   "archetype": "bottle",
+   "model": "94.glb",
+   "url": "http://13.125.243.138/models/94.glb",
+   "image": "http://13.125.243.138/images/products/94.jpg",
+   "colors": {
+    "body": "#e6ecd1",
+    "cap": "#a6d5b2",
+    "panel": "#fffff0",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.4,
+    1.0,
+    0.39
+   ],
+   "sha256": "a779fd706f9122ae09224205f3be1d479ae637ab5437c0fe8d0521521df79960"
+  },
+  {
+   "id": 95,
+   "brand": "코스알엑스",
+   "name": "아하/바하 클래리파잉 토너",
+   "category": "toner",
+   "volumeMl": 150.0,
+   "archetype": "spray",
+   "model": "95.glb",
+   "url": "http://13.125.243.138/models/95.glb",
+   "image": "http://13.125.243.138/images/products/95.jpg",
+   "colors": {
+    "body": "#e7e7e7",
+    "cap": "#d4d4d4",
+    "panel": "#7b7a7b",
+    "label": "#7b7a7b"
+   },
+   "triangles": 396,
+   "bytes": 36876,
+   "size": [
+    0.445,
+    0.985,
+    0.434
+   ],
+   "sha256": "716fdd44f75dd5d8ba903704133136cf155c3b8976a94e0d8ee711de8dfd6e05"
+  },
+  {
+   "id": 96,
+   "brand": "아비브",
+   "name": "히알루로닉 붐 세럼 워터 드롭",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "96.glb",
+   "url": "http://13.125.243.138/models/96.glb",
+   "image": "http://13.125.243.138/images/products/96.jpg",
+   "colors": {
+    "body": "#dfebf4",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56088,
+   "size": [
+    0.383,
+    0.998,
+    0.373
+   ],
+   "sha256": "bfa9bf449477641c1c4c89dc1b1815dac7de16104a516a6132a2807f14fe2b21"
+  },
+  {
+   "id": 97,
+   "brand": "웰라쥬",
+   "name": "리얼 히알루로닉 블루 100 앰플",
+   "category": "serum",
+   "volumeMl": 100.0,
+   "archetype": "dropper",
+   "model": "97.glb",
+   "url": "http://13.125.243.138/models/97.glb",
+   "image": "http://13.125.243.138/images/products/97.jpg",
+   "colors": {
+    "body": "#e0e1e3",
+    "cap": "#afafab",
+    "panel": "#bdc2c8",
+    "label": "#bdc2c8"
+   },
+   "triangles": 668,
+   "bytes": 60936,
+   "size": [
+    0.403,
+    0.998,
+    0.393
+   ],
+   "sha256": "5fa6c3da56b653b6bc8efffa4f010df99edd856d090f9b80cb01983311ec9104"
+  },
+  {
+   "id": 98,
+   "brand": "아누아",
+   "name": "PDRN 히알루론산 캡슐 100 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "98.glb",
+   "url": "http://13.125.243.138/models/98.glb",
+   "image": "http://13.125.243.138/images/products/98.jpg",
+   "colors": {
+    "body": "#81d0c6",
+    "cap": "#d6d6d0",
+    "panel": "#c5e9e4",
+    "label": "#c5e9e4"
+   },
+   "triangles": 668,
+   "bytes": 60928,
+   "size": [
+    0.418,
+    0.999,
+    0.407
+   ],
+   "sha256": "96eca8eef512e093bcf62a09f304c82c60bd893615300c46b856a681df3843aa"
+  },
+  {
+   "id": 99,
+   "brand": "에스네이처",
+   "name": "아쿠아 스쿠알란 세럼",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "99.glb",
+   "url": "http://13.125.243.138/models/99.glb",
+   "image": "http://13.125.243.138/images/products/99.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d5d7db",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56084,
+   "size": [
+    0.586,
+    1.002,
+    0.571
+   ],
+   "sha256": "3fbb6ed97882c835b4f8d560907180f5ec240bc1961b3b8ea0e0e1ccd2682311"
+  },
+  {
+   "id": 100,
+   "brand": "에스트라",
+   "name": "아토베리어365 하이드로 에센스",
+   "category": "serum",
+   "volumeMl": 200.0,
+   "archetype": "tube",
+   "model": "100.glb",
+   "url": "http://13.125.243.138/models/100.glb",
+   "image": "http://13.125.243.138/images/products/100.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 101,
+   "brand": "시아베리어",
+   "name": "바이오 리페어 앰플",
+   "category": "serum",
+   "volumeMl": 45.0,
+   "archetype": "airless",
+   "model": "101.glb",
+   "url": "http://13.125.243.138/models/101.glb",
+   "image": "http://13.125.243.138/images/products/101.jpg",
+   "colors": {
+    "body": "#d4d7fd",
+    "cap": "#d6d6d0",
+    "panel": "#f4f7ff",
+    "label": null
+   },
+   "triangles": 324,
+   "bytes": 30224,
+   "size": [
+    0.403,
+    1.0,
+    0.393
+   ],
+   "sha256": "b9868bd370f79d458e5fe364b48e946bbe618d38723e4e6618260b55b303186c"
+  },
+  {
+   "id": 102,
+   "brand": "라운드랩",
+   "name": "소나무 진정 시카 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "102.glb",
+   "url": "http://13.125.243.138/models/102.glb",
+   "image": "http://13.125.243.138/images/products/102.jpg",
+   "colors": {
+    "body": "#e3eae9",
+    "cap": "#086b65",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56080,
+   "size": [
+    0.48,
+    1.0,
+    0.468
+   ],
+   "sha256": "2d49a311b13e67becc0f1f97447786938986592aac76c2e3f6be5fcb212ff15e"
+  },
+  {
+   "id": 103,
+   "brand": "아누아",
+   "name": "어성초 80 수분 진정 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "103.glb",
+   "url": "http://13.125.243.138/models/103.glb",
+   "image": "http://13.125.243.138/images/products/103.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56092,
+   "size": [
+    0.464,
+    1.0,
+    0.452
+   ],
+   "sha256": "ca6e1b325d16e4a56f13804f093c4730f945a05f1a323b2741eaefcab2d2c302"
+  },
+  {
+   "id": 104,
+   "brand": "메디힐",
+   "name": "티트리 진정 수분 앰플",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "104.glb",
+   "url": "http://13.125.243.138/models/104.glb",
+   "image": "http://13.125.243.138/images/products/104.jpg",
+   "colors": {
+    "body": "#77af55",
+    "cap": "#d6d6d0",
+    "panel": "#89c962",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60920,
+   "size": [
+    0.385,
+    0.998,
+    0.375
+   ],
+   "sha256": "1244ef4264de63b63e409ee69c7806fca465cd69075563fbcc47560372a7c5c3"
+  },
+  {
+   "id": 105,
+   "brand": "에포셀",
+   "name": "코어3 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "airless",
+   "model": "105.glb",
+   "url": "http://13.125.243.138/models/105.glb",
+   "image": "http://13.125.243.138/images/products/105.jpg",
+   "colors": {
+    "body": "#e9e9e9",
+    "cap": "#b7b7b7",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 324,
+   "bytes": 30224,
+   "size": [
+    0.413,
+    1.0,
+    0.403
+   ],
+   "sha256": "15fcd575d0bd25449d450de6be014a1eac44aa33b31cecc7802ed7e9a81b07fd"
+  },
+  {
+   "id": 106,
+   "brand": "앰플엔",
+   "name": "세라마이드샷 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "106.glb",
+   "url": "http://13.125.243.138/models/106.glb",
+   "image": "http://13.125.243.138/images/products/106.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56092,
+   "size": [
+    0.464,
+    1.0,
+    0.452
+   ],
+   "sha256": "ca6e1b325d16e4a56f13804f093c4730f945a05f1a323b2741eaefcab2d2c302"
+  },
+  {
+   "id": 107,
+   "brand": "레이어랩",
+   "name": "니오좀 판테놀 5% 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "airless",
+   "model": "107.glb",
+   "url": "http://13.125.243.138/models/107.glb",
+   "image": "http://13.125.243.138/images/products/107.jpg",
+   "colors": {
+    "body": "#e4e3e4",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 324,
+   "bytes": 30220,
+   "size": [
+    0.484,
+    1.0,
+    0.472
+   ],
+   "sha256": "2252bb18bb62e335f9f6a765146e82099b04b6db4d5e517817bec8f32fcffab0"
+  },
+  {
+   "id": 108,
+   "brand": "쓰리노프",
+   "name": "데일리 컨셔스 세럼",
+   "category": "serum",
+   "volumeMl": 55.0,
+   "archetype": "bottle",
+   "model": "108.glb",
+   "url": "http://13.125.243.138/models/108.glb",
+   "image": "http://13.125.243.138/images/products/108.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d2d1db",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50764,
+   "size": [
+    0.575,
+    1.0,
+    0.561
+   ],
+   "sha256": "2516867a98f3b0dec18d278f70230fc938066e2cedce092eca0dc36eb7b797f1"
+  },
+  {
+   "id": 109,
+   "brand": "기픈",
+   "name": "네오샷 스킨 부스트 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "109.glb",
+   "url": "http://13.125.243.138/models/109.glb",
+   "image": "http://13.125.243.138/images/products/109.jpg",
+   "colors": {
+    "body": "#e8d6ae",
+    "cap": "#19191a",
+    "panel": "#fff6c8",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60936,
+   "size": [
+    0.413,
+    0.999,
+    0.402
+   ],
+   "sha256": "9b55847ae69289be78556110d3e4f2997b25c437aaf40779396ac8209b7c20a3"
+  },
+  {
+   "id": 110,
+   "brand": "닥터이쿠아",
+   "name": "NMN 1% 나이아신아마이드 2% 에너자이징 글로우 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "110.glb",
+   "url": "http://13.125.243.138/models/110.glb",
+   "image": "http://13.125.243.138/images/products/110.jpg",
+   "colors": {
+    "body": "#3e1008",
+    "cap": "#e3493e",
+    "panel": "#4e140a",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60944,
+   "size": [
+    0.385,
+    0.998,
+    0.375
+   ],
+   "sha256": "c5c0a4446a709834162e9759c22d3a55894ecc805cbd04c851d594751de82dcc"
+  },
+  {
+   "id": 111,
+   "brand": "메디힐",
+   "name": "피디알엔 모공 탄력 세럼",
+   "category": "serum",
+   "volumeMl": 40.0,
+   "archetype": "dropper",
+   "model": "111.glb",
+   "url": "http://13.125.243.138/models/111.glb",
+   "image": "http://13.125.243.138/images/products/111.jpg",
+   "colors": {
+    "body": "#7f6fb5",
+    "cap": "#16191a",
+    "panel": "#413b5b",
+    "label": "#413b5b"
+   },
+   "triangles": 668,
+   "bytes": 60944,
+   "size": [
+    0.414,
+    0.999,
+    0.404
+   ],
+   "sha256": "6acd72ae95e9854db8c16186316e6970b8cdb4f4661113f482b56f8bf89e8733"
+  },
+  {
+   "id": 112,
+   "brand": "더마팩토리",
+   "name": "나이아신아마이드 20% 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "spray",
+   "model": "112.glb",
+   "url": "http://13.125.243.138/models/112.glb",
+   "image": "http://13.125.243.138/images/products/112.jpg",
+   "colors": {
+    "body": "#d6d2d4",
+    "cap": "#a9a6ad",
+    "panel": "#8a8a85",
+    "label": "#8a8a85"
+   },
+   "triangles": 396,
+   "bytes": 36884,
+   "size": [
+    0.389,
+    0.985,
+    0.379
+   ],
+   "sha256": "35ad94724f6744dc122f4ca7f7666a75bfa738698caa9f908de13be841775aed"
+  },
+  {
+   "id": 113,
+   "brand": "메디힐",
+   "name": "마데카소사이드 흔적 리페어 세럼",
+   "category": "serum",
+   "volumeMl": 40.0,
+   "archetype": "dropper",
+   "model": "113.glb",
+   "url": "http://13.125.243.138/models/113.glb",
+   "image": "http://13.125.243.138/images/products/113.jpg",
+   "colors": {
+    "body": "#0197af",
+    "cap": "#d6d6d0",
+    "panel": "#084d5a",
+    "label": "#084d5a"
+   },
+   "triangles": 668,
+   "bytes": 60936,
+   "size": [
+    0.407,
+    0.998,
+    0.397
+   ],
+   "sha256": "0a5b5a07ee8eb80a0c9a549faf8be546037408424337990c5aa843449a909bcc"
+  },
+  {
+   "id": 114,
+   "brand": "달바",
+   "name": "비타 토닝 캡슐 세럼 나이아신아마이드 5%",
+   "category": "serum",
+   "volumeMl": 100.0,
+   "archetype": "dropper",
+   "model": "114.glb",
+   "url": "http://13.125.243.138/models/114.glb",
+   "image": "http://13.125.243.138/images/products/114.jpg",
+   "colors": {
+    "body": "#ffdc7b",
+    "cap": "#e6caa9",
+    "panel": "#fffd8d",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60920,
+   "size": [
+    0.385,
+    0.998,
+    0.375
+   ],
+   "sha256": "4ecb8eb5335a14f7caaca1d29e3513b809977ccf42894480a2a0957784ed2055"
+  },
+  {
+   "id": 115,
+   "brand": "마몽드",
+   "name": "카밍 샷 아줄렌 흔적 수분 앰플",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "115.glb",
+   "url": "http://13.125.243.138/models/115.glb",
+   "image": "http://13.125.243.138/images/products/115.jpg",
+   "colors": {
+    "body": "#dcd3b5",
+    "cap": "#d6d6d0",
+    "panel": "#a6b5c6",
+    "label": "#a6b5c6"
+   },
+   "triangles": 668,
+   "bytes": 60932,
+   "size": [
+    0.385,
+    0.998,
+    0.375
+   ],
+   "sha256": "2d8c97acd8944dee28d9ceb7e90ef10545609062dde7c76c6d5061b5da29e5fb"
+  },
+  {
+   "id": 116,
+   "brand": "코스알엑스",
+   "name": "더 나이아신아마이드 15 세럼",
+   "category": "serum",
+   "volumeMl": 20.0,
+   "archetype": "dropper",
+   "model": "116.glb",
+   "url": "http://13.125.243.138/models/116.glb",
+   "image": "http://13.125.243.138/images/products/116.jpg",
+   "colors": {
+    "body": "#e6e8e8",
+    "cap": "#d6d6d0",
+    "panel": "#6f7070",
+    "label": "#6f7070"
+   },
+   "triangles": 668,
+   "bytes": 60928,
+   "size": [
+    0.579,
+    1.002,
+    0.565
+   ],
+   "sha256": "42902af5c92a78adcb488badb504fe42c65a13816acabafdf309a2fdd7db3ceb"
+  },
+  {
+   "id": 117,
+   "brand": "넘버즈인",
+   "name": "5번 글루타치온C 흔적 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "117.glb",
+   "url": "http://13.125.243.138/models/117.glb",
+   "image": "http://13.125.243.138/images/products/117.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#6d6e6b",
+    "label": "#6d6e6b"
+   },
+   "triangles": 668,
+   "bytes": 60936,
+   "size": [
+    0.466,
+    1.0,
+    0.454
+   ],
+   "sha256": "846f179c65e3a269e3669373444c9b7ca7a347a1c34a778640282dcba29ff7c6"
+  },
+  {
+   "id": 118,
+   "brand": "코스알엑스",
+   "name": "더 6 펩타이드 스킨 부스터 세럼",
+   "category": "serum",
+   "volumeMl": 150.0,
+   "archetype": "spray",
+   "model": "118.glb",
+   "url": "http://13.125.243.138/models/118.glb",
+   "image": "http://13.125.243.138/images/products/118.jpg",
+   "colors": {
+    "body": "#e8e8e8",
+    "cap": "#141318",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 340,
+   "bytes": 32036,
+   "size": [
+    0.444,
+    0.985,
+    0.432
+   ],
+   "sha256": "0736540364b20d5658a6e463ecfbfb0683494f6b721e014674930f33fe022623"
+  },
+  {
+   "id": 119,
+   "brand": "라보레브",
+   "name": "피치마이크로바이옴 84 이지에프 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "airless",
+   "model": "119.glb",
+   "url": "http://13.125.243.138/models/119.glb",
+   "image": "http://13.125.243.138/images/products/119.jpg",
+   "colors": {
+    "body": "#ebcabb",
+    "cap": "#e6e4e2",
+    "panel": "#ffe8d7",
+    "label": "#f7f5ef"
+   },
+   "triangles": 380,
+   "bytes": 35060,
+   "size": [
+    0.432,
+    1.0,
+    0.421
+   ],
+   "sha256": "e341c6116d30565eba18907ebb838a66ce74925c55a301dc6560b6b4c4bef008"
+  },
+  {
+   "id": 120,
+   "brand": "라셀틱스",
+   "name": "스킨 리커버리 펩타톡스 앰플",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "120.glb",
+   "url": "http://13.125.243.138/models/120.glb",
+   "image": "http://13.125.243.138/images/products/120.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56092,
+   "size": [
+    0.464,
+    1.0,
+    0.452
+   ],
+   "sha256": "ca6e1b325d16e4a56f13804f093c4730f945a05f1a323b2741eaefcab2d2c302"
+  },
+  {
+   "id": 121,
+   "brand": "리더스",
+   "name": "PDRN 5% 액티브 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "121.glb",
+   "url": "http://13.125.243.138/models/121.glb",
+   "image": "http://13.125.243.138/images/products/121.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56088,
+   "size": [
+    0.557,
+    1.002,
+    0.543
+   ],
+   "sha256": "cb501077f626207fa035c4f1ef7f4a7bc5b42fe57d0cb8a8a5d2297815376bbc"
+  },
+  {
+   "id": 122,
+   "brand": "코스알엑스",
+   "name": "더 블루 펩타이드 바쿠치올 플럼프 글로우 세럼",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "dropper",
+   "model": "122.glb",
+   "url": "http://13.125.243.138/models/122.glb",
+   "image": "http://13.125.243.138/images/products/122.jpg",
+   "colors": {
+    "body": "#001bcb",
+    "cap": "#d6d6d0",
+    "panel": "#001fe9",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60904,
+   "size": [
+    0.592,
+    1.002,
+    0.577
+   ],
+   "sha256": "c863048042e225ccb2087891cd6863535bd1f4543215502621193afec79e2919"
+  },
+  {
+   "id": 123,
+   "brand": "파티온",
+   "name": "노스카나인 트러블 세럼",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "123.glb",
+   "url": "http://13.125.243.138/models/123.glb",
+   "image": "http://13.125.243.138/images/products/123.jpg",
+   "colors": {
+    "body": "#e5e5e1",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56088,
+   "size": [
+    0.383,
+    0.998,
+    0.373
+   ],
+   "sha256": "d17b5444bb6d223094a25e48de5f681f95390d46bb25f9102f7d7c5442ba2e70"
+  },
+  {
+   "id": 124,
+   "brand": "셀라딕스",
+   "name": "트러블 세범 리밸런싱 131 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "124.glb",
+   "url": "http://13.125.243.138/models/124.glb",
+   "image": "http://13.125.243.138/images/products/124.jpg",
+   "colors": {
+    "body": "#dddddd",
+    "cap": "#afafab",
+    "panel": "#fefefe",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56092,
+   "size": [
+    0.464,
+    1.0,
+    0.452
+   ],
+   "sha256": "9141e1ef5f328c71f76512d94f1cbdd016cd546f4aefd6eecb66b59805c38058"
+  },
+  {
+   "id": 125,
+   "brand": "넘버즈인",
+   "name": "1번 판토텐산 액티브업 수딩세럼",
+   "category": "serum",
+   "volumeMl": 50.0,
+   "archetype": "pump",
+   "model": "125.glb",
+   "url": "http://13.125.243.138/models/125.glb",
+   "image": "http://13.125.243.138/images/products/125.jpg",
+   "colors": {
+    "body": "#d2e8e8",
+    "cap": "#d6d6d0",
+    "panel": "#f1ffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.403,
+    0.997,
+    0.393
+   ],
+   "sha256": "157bcd7498fcc3dedfd49aefb705765bbdc38f804741ae05cd866cff769cfb03"
+  },
+  {
+   "id": 126,
+   "brand": "유이크",
+   "name": "바이옴 베리어 파하 결 앰플",
+   "category": "serum",
+   "volumeMl": 30.0,
+   "archetype": "dropper",
+   "model": "126.glb",
+   "url": "http://13.125.243.138/models/126.glb",
+   "image": "http://13.125.243.138/images/products/126.jpg",
+   "colors": {
+    "body": "#ebcdb7",
+    "cap": "#d6d6d0",
+    "panel": "#ffecd2",
+    "label": "#f7f5ef"
+   },
+   "triangles": 668,
+   "bytes": 60932,
+   "size": [
+    0.463,
+    1.0,
+    0.451
+   ],
+   "sha256": "2ecdfed847ec35976b15fd393d90aaf706190a748902800730c642d369bd3152"
+  },
+  {
+   "id": 127,
+   "brand": "믹순",
+   "name": "콩 에센스",
+   "category": "serum",
+   "volumeMl": 20.0,
+   "archetype": "bottle",
+   "model": "127.glb",
+   "url": "http://13.125.243.138/models/127.glb",
+   "image": "http://13.125.243.138/images/products/127.jpg",
+   "colors": {
+    "body": "#e0d5aa",
+    "cap": "#d0d0cd",
+    "panel": "#fff5c3",
+    "label": "#f7f5ef"
+   },
+   "triangles": 624,
+   "bytes": 55612,
+   "size": [
+    0.4,
+    1.0,
+    0.39
+   ],
+   "sha256": "5af8f5f0a5b9e8cf5f9cf16faf9229d1be58dd30efb1311818b8598610eaeaa8"
+  },
+  {
+   "id": 128,
+   "brand": "유아른",
+   "name": "비건 아하파하 앰플",
+   "category": "serum",
+   "volumeMl": 55.0,
+   "archetype": "dropper",
+   "model": "128.glb",
+   "url": "http://13.125.243.138/models/128.glb",
+   "image": "http://13.125.243.138/images/products/128.jpg",
+   "colors": {
+    "body": "#e0e0e6",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 612,
+   "bytes": 56092,
+   "size": [
+    0.465,
+    1.0,
+    0.453
+   ],
+   "sha256": "593946379a0611d7892dc137017ca13ddf2168af0ab1ed40afaddc4e0609913a"
+  },
+  {
+   "id": 129,
+   "brand": "웰라쥬",
+   "name": "리얼 히알루로닉 수딩 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "129.glb",
+   "url": "http://13.125.243.138/models/129.glb",
+   "image": "http://13.125.243.138/images/products/129.jpg",
+   "colors": {
+    "body": "#d0e4e6",
+    "cap": "#afafae",
+    "panel": "#efffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "81c7e57f5f07d9d28fa87e5093811ea11f80bba988d225aa656b32b25376dfe4"
+  },
+  {
+   "id": 130,
+   "brand": "아누아",
+   "name": "PDRN 히알루론산 100 수분 크림",
+   "category": "moisturizer",
+   "volumeMl": 60.0,
+   "archetype": "tube",
+   "model": "130.glb",
+   "url": "http://13.125.243.138/models/130.glb",
+   "image": "http://13.125.243.138/images/products/130.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 131,
+   "brand": "프리메이",
+   "name": "진정한 수분크림",
+   "category": "moisturizer",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "131.glb",
+   "url": "http://13.125.243.138/models/131.glb",
+   "image": "http://13.125.243.138/images/products/131.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 132,
+   "brand": "라운드랩",
+   "name": "자작나무 수분 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "jar",
+   "model": "132.glb",
+   "url": "http://13.125.243.138/models/132.glb",
+   "image": "http://13.125.243.138/images/products/132.jpg",
+   "colors": {
+    "body": "#e4e6e5",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40724,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "263c15686bce3579979542708e28363be499565337b8a8e0cda9176498bb97a5"
+  },
+  {
+   "id": 133,
+   "brand": "에스트라",
+   "name": "아토베리어365 하이드로 수딩크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "133.glb",
+   "url": "http://13.125.243.138/models/133.glb",
+   "image": "http://13.125.243.138/images/products/133.jpg",
+   "colors": {
+    "body": "#d2deec",
+    "cap": "#bbbbbb",
+    "panel": "#f1ffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39408,
+   "size": [
+    0.455,
+    1.004,
+    0.361
+   ],
+   "sha256": "47036b293b9bdd84219e66633fd864bd1acd9b451f7acf0d626779b422cf23fb"
+  },
+  {
+   "id": 134,
+   "brand": "닥터지",
+   "name": "레드 블레미쉬 클리어 수딩 크림 EX",
+   "category": "moisturizer",
+   "volumeMl": 70.0,
+   "archetype": "jar",
+   "model": "134.glb",
+   "url": "http://13.125.243.138/models/134.glb",
+   "image": "http://13.125.243.138/images/products/134.jpg",
+   "colors": {
+    "body": "#dddddd",
+    "cap": "#b4b4b4",
+    "panel": "#fefefe",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40784,
+   "size": [
+    1.186,
+    0.965,
+    1.17
+   ],
+   "sha256": "36887979bce5ef59ea771c0bb3c198bf6874fa025927c783acd292d7007a4894"
+  },
+  {
+   "id": 135,
+   "brand": "디오딧",
+   "name": "301 수분 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "135.glb",
+   "url": "http://13.125.243.138/models/135.glb",
+   "image": "http://13.125.243.138/images/products/135.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 136,
+   "brand": "닥터지",
+   "name": "레드 블레미쉬 클리어 수딩 크림",
+   "category": "moisturizer",
+   "volumeMl": 50.0,
+   "archetype": "jar",
+   "model": "136.glb",
+   "url": "http://13.125.243.138/models/136.glb",
+   "image": "http://13.125.243.138/images/products/136.jpg",
+   "colors": {
+    "body": "#dedede",
+    "cap": "#b8b8b8",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40784,
+   "size": [
+    1.126,
+    0.965,
+    1.111
+   ],
+   "sha256": "7eea0b9113d41637235d4667dca0cee706e4a6f76effc70c7a6e150cb7d06695"
+  },
+  {
+   "id": 137,
+   "brand": "리쥬엑셀",
+   "name": "리바이탈 어드밴스드 크림",
+   "category": "moisturizer",
+   "volumeMl": 30.0,
+   "archetype": "applicator",
+   "model": "137.glb",
+   "url": "http://13.125.243.138/models/137.glb",
+   "image": "http://13.125.243.138/images/products/137.jpg",
+   "colors": {
+    "body": "#dadce0",
+    "cap": "#b3b3b4",
+    "panel": "#fbfdff",
+    "label": null
+   },
+   "triangles": 272,
+   "bytes": 26500,
+   "size": [
+    0.399,
+    1.0,
+    0.287
+   ],
+   "sha256": "0d5cb4437e045345327c3d8d6758a9515177ac3855a7306bc46823d60e3c9ef5"
+  },
+  {
+   "id": 138,
+   "brand": "에스트라",
+   "name": "아토베리어365 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "138.glb",
+   "url": "http://13.125.243.138/models/138.glb",
+   "image": "http://13.125.243.138/images/products/138.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 139,
+   "brand": "아토팜",
+   "name": "MLE 크림",
+   "category": "moisturizer",
+   "volumeMl": 160.0,
+   "archetype": "jar",
+   "model": "139.glb",
+   "url": "http://13.125.243.138/models/139.glb",
+   "image": "http://13.125.243.138/images/products/139.jpg",
+   "colors": {
+    "body": "#d9d9d9",
+    "cap": "#cf0c00",
+    "panel": "#fafafa",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40712,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "e6ee49dde71ea9ce512b35bd97d2516c3d138ae021422d6f0ea7f93993a2526a"
+  },
+  {
+   "id": 140,
+   "brand": "리쥬엑셀",
+   "name": "비타 B3 크림",
+   "category": "moisturizer",
+   "volumeMl": 30.0,
+   "archetype": "applicator",
+   "model": "140.glb",
+   "url": "http://13.125.243.138/models/140.glb",
+   "image": "http://13.125.243.138/images/products/140.jpg",
+   "colors": {
+    "body": "#dfdfe1",
+    "cap": "#b5b5b7",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 272,
+   "bytes": 26500,
+   "size": [
+    0.399,
+    1.0,
+    0.287
+   ],
+   "sha256": "d77eee0ab54ba9be1b178eeb55bd23d2a24df6193d079671f27adfea425a712f"
+  },
+  {
+   "id": 141,
+   "brand": "아토팜",
+   "name": "판테놀 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "141.glb",
+   "url": "http://13.125.243.138/models/141.glb",
+   "image": "http://13.125.243.138/images/products/141.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 142,
+   "brand": "아이소이",
+   "name": "모이스춰 닥터 크림",
+   "category": "moisturizer",
+   "volumeMl": 70.0,
+   "archetype": "tube",
+   "model": "142.glb",
+   "url": "http://13.125.243.138/models/142.glb",
+   "image": "http://13.125.243.138/images/products/142.jpg",
+   "colors": {
+    "body": "#b2d3a2",
+    "cap": "#d6d6d0",
+    "panel": "#8dbe74",
+    "label": "#8dbe74"
+   },
+   "triangles": 500,
+   "bytes": 45068,
+   "size": [
+    0.571,
+    1.004,
+    0.452
+   ],
+   "sha256": "5e38203d3c66aff261f0bbea161756c38ea10e1f1d6d16808391efbb365ce890"
+  },
+  {
+   "id": 143,
+   "brand": "리더스",
+   "name": "그린 콜라겐 아이크림 포 페이스",
+   "category": "moisturizer",
+   "volumeMl": 30.0,
+   "archetype": "tube",
+   "model": "143.glb",
+   "url": "http://13.125.243.138/models/143.glb",
+   "image": "http://13.125.243.138/images/products/143.jpg",
+   "colors": {
+    "body": "#e8ddcb",
+    "cap": "#afafab",
+    "panel": "#fffee9",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "a88b0d70a5717469ad90d19976ff37f1e57bd1219178e747d8e2ba9d6d8e594b"
+  },
+  {
+   "id": 144,
+   "brand": "아비브",
+   "name": "부활초 크림 뉴트리션 튜브",
+   "category": "moisturizer",
+   "volumeMl": 75.0,
+   "archetype": "tube",
+   "model": "144.glb",
+   "url": "http://13.125.243.138/models/144.glb",
+   "image": "http://13.125.243.138/images/products/144.jpg",
+   "colors": {
+    "body": "#e5dfcf",
+    "cap": "#bdb7ab",
+    "panel": "#ffffee",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "dfaf424cb04753368e833a0ced4f8670128cb22de823452fbf629f7b67e4a0a0"
+  },
+  {
+   "id": 145,
+   "brand": "센텔리안24",
+   "name": "마데카크림 타임리버스",
+   "category": "moisturizer",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "145.glb",
+   "url": "http://13.125.243.138/models/145.glb",
+   "image": "http://13.125.243.138/images/products/145.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 146,
+   "brand": "더마팩토리",
+   "name": "레티날 300ppm 크림",
+   "category": "moisturizer",
+   "volumeMl": 30.0,
+   "archetype": "tube",
+   "model": "146.glb",
+   "url": "http://13.125.243.138/models/146.glb",
+   "image": "http://13.125.243.138/images/products/146.jpg",
+   "colors": {
+    "body": "#dfdade",
+    "cap": "#afaaae",
+    "panel": "#fffbff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "3e9cb15b03ab68a9c7b064f3dd3ad850cd5a41e79e8a8a37aaeb77c341843850"
+  },
+  {
+   "id": 147,
+   "brand": "파티온",
+   "name": "노스카나인 트러블 크림",
+   "category": "moisturizer",
+   "volumeMl": 45.0,
+   "archetype": "tube",
+   "model": "147.glb",
+   "url": "http://13.125.243.138/models/147.glb",
+   "image": "http://13.125.243.138/images/products/147.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 148,
+   "brand": "리얼더마",
+   "name": "프로 B5 크림",
+   "category": "moisturizer",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "148.glb",
+   "url": "http://13.125.243.138/models/148.glb",
+   "image": "http://13.125.243.138/images/products/148.jpg",
+   "colors": {
+    "body": "#eeeeee",
+    "cap": "#bfbfbf",
+    "panel": "#dc787a",
+    "label": "#dc787a"
+   },
+   "triangles": 500,
+   "bytes": 45100,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "e8456f46c500900af1f0f750c28d191533f6673971043752574bdbdb16ee7fc9"
+  },
+  {
+   "id": 149,
+   "brand": "이니스프리",
+   "name": "레티놀 시카 흔적 장벽 크림",
+   "category": "moisturizer",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "149.glb",
+   "url": "http://13.125.243.138/models/149.glb",
+   "image": "http://13.125.243.138/images/products/149.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 150,
+   "brand": "리쥬엑셀",
+   "name": "카밍 클리어 크림",
+   "category": "moisturizer",
+   "volumeMl": 30.0,
+   "archetype": "applicator",
+   "model": "150.glb",
+   "url": "http://13.125.243.138/models/150.glb",
+   "image": "http://13.125.243.138/images/products/150.jpg",
+   "colors": {
+    "body": "#d8dadd",
+    "cap": "#afb0b3",
+    "panel": "#f8fbfe",
+    "label": null
+   },
+   "triangles": 272,
+   "bytes": 26496,
+   "size": [
+    0.323,
+    1.0,
+    0.233
+   ],
+   "sha256": "6984b99f700c9a06bd33f5aac536960d465a38c17b496042b2d76574e7fd8d73"
+  },
+  {
+   "id": 151,
+   "brand": "메이크프렘",
+   "name": "인테카 수딩 크림",
+   "category": "moisturizer",
+   "volumeMl": 80.0,
+   "archetype": "tube",
+   "model": "151.glb",
+   "url": "http://13.125.243.138/models/151.glb",
+   "image": "http://13.125.243.138/images/products/151.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 152,
+   "brand": "바이오더마",
+   "name": "시카비오 크림+",
+   "category": "moisturizer",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "152.glb",
+   "url": "http://13.125.243.138/models/152.glb",
+   "image": "http://13.125.243.138/images/products/152.jpg",
+   "colors": {
+    "body": "#dadadf",
+    "cap": "#3c2257",
+    "panel": "#fbfbff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39420,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "97d750702e643edfbd25fb5a26b4a2a869c5a906ea47abf5d96a62671dbabeea"
+  },
+  {
+   "id": 153,
+   "brand": "싸이닉",
+   "name": "더 심플 데일리 로션",
+   "category": "moisturizer",
+   "volumeMl": 145.0,
+   "archetype": "bottle",
+   "model": "153.glb",
+   "url": "http://13.125.243.138/models/153.glb",
+   "image": "http://13.125.243.138/images/products/153.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 154,
+   "brand": "제로이드",
+   "name": "수딩 로션",
+   "category": "moisturizer",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "154.glb",
+   "url": "http://13.125.243.138/models/154.glb",
+   "image": "http://13.125.243.138/images/products/154.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 155,
+   "brand": "YBK",
+   "name": "세라마이드 릴리프 하이드레이션 에멀젼",
+   "category": "moisturizer",
+   "volumeMl": 120.0,
+   "archetype": "bottle",
+   "model": "155.glb",
+   "url": "http://13.125.243.138/models/155.glb",
+   "image": "http://13.125.243.138/images/products/155.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 156,
+   "brand": "바론시에",
+   "name": "엑토인 로션",
+   "category": "moisturizer",
+   "volumeMl": 200.0,
+   "archetype": "tube",
+   "model": "156.glb",
+   "url": "http://13.125.243.138/models/156.glb",
+   "image": "http://13.125.243.138/images/products/156.jpg",
+   "colors": {
+    "body": "#e6e5e1",
+    "cap": "#b8b7b1",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "c87e87343fceceb9ae46b6b85b8cf590d16244789a14189beb904a753aacaab8"
+  },
+  {
+   "id": 157,
+   "brand": "아토팜",
+   "name": "수딩 젤 로션",
+   "category": "moisturizer",
+   "volumeMl": 160.0,
+   "archetype": "tube",
+   "model": "157.glb",
+   "url": "http://13.125.243.138/models/157.glb",
+   "image": "http://13.125.243.138/images/products/157.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 158,
+   "brand": "라운드랩",
+   "name": "소나무 진정 시카 로션",
+   "category": "moisturizer",
+   "volumeMl": 250.0,
+   "archetype": "bottle",
+   "model": "158.glb",
+   "url": "http://13.125.243.138/models/158.glb",
+   "image": "http://13.125.243.138/images/products/158.jpg",
+   "colors": {
+    "body": "#e8eeed",
+    "cap": "#076d65",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50752,
+   "size": [
+    0.363,
+    1.0,
+    0.354
+   ],
+   "sha256": "0d6b9688fe967e34d7d52861e42152395ae7366f657dd58b3ce825a3de23f844"
+  },
+  {
+   "id": 159,
+   "brand": "레스케미",
+   "name": "갈락토미세스 더마로션",
+   "category": "moisturizer",
+   "volumeMl": 60.0,
+   "archetype": "tube",
+   "model": "159.glb",
+   "url": "http://13.125.243.138/models/159.glb",
+   "image": "http://13.125.243.138/images/products/159.jpg",
+   "colors": {
+    "body": "#dfdedc",
+    "cap": "#b4b4b3",
+    "panel": "#fffffd",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "4bbfe0b291a69bae835504435c3ad9b130c276b47fb1fb744840e99fa5f41fed"
+  },
+  {
+   "id": 160,
+   "brand": "일리윤",
+   "name": "세라마이드 아토 로션",
+   "category": "moisturizer",
+   "volumeMl": 350.0,
+   "archetype": "pump",
+   "model": "160.glb",
+   "url": "http://13.125.243.138/models/160.glb",
+   "image": "http://13.125.243.138/images/products/160.jpg",
+   "colors": {
+    "body": "#c5e3f4",
+    "cap": "#e1e1e1",
+    "panel": "#e3ffff",
+    "label": "#f7f5ef"
+   },
+   "triangles": 440,
+   "bytes": 40572,
+   "size": [
+    0.5,
+    0.997,
+    0.488
+   ],
+   "sha256": "796f3009262e99102dccc347a30936ff26f8321552b6ed81c94d5446af474b17"
+  },
+  {
+   "id": 161,
+   "brand": "에스트라",
+   "name": "아토베리어365 로션",
+   "category": "moisturizer",
+   "volumeMl": 150.0,
+   "archetype": "pump",
+   "model": "161.glb",
+   "url": "http://13.125.243.138/models/161.glb",
+   "image": "http://13.125.243.138/images/products/161.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 384,
+   "bytes": 35732,
+   "size": [
+    0.484,
+    0.997,
+    0.472
+   ],
+   "sha256": "7374cf44ebb1355c74b224d85cbfdd497718bab57a2b42c59f616f08cfe94120"
+  },
+  {
+   "id": 162,
+   "brand": "라운드랩",
+   "name": "1025 독도 로션",
+   "category": "moisturizer",
+   "volumeMl": 200.0,
+   "archetype": "bottle",
+   "model": "162.glb",
+   "url": "http://13.125.243.138/models/162.glb",
+   "image": "http://13.125.243.138/images/products/162.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "ffbcdb6ce8da2f8d4117a04d75b358b5cc9d5102ed84b74d199b95f300da6dcf"
+  },
+  {
+   "id": 163,
+   "brand": "이즈앤트리",
+   "name": "히알루론산 프레쉬 선 세럼 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "163.glb",
+   "url": "http://13.125.243.138/models/163.glb",
+   "image": "http://13.125.243.138/images/products/163.jpg",
+   "colors": {
+    "body": "#ebebeb",
+    "cap": "#101f89",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "dd23eaea139c66996c1c3c503bf52825d5bc8857395936d5ffd3d81f79c72e94"
+  },
+  {
+   "id": 164,
+   "brand": "YBK",
+   "name": "릴리프 하이드레이션 라이트 썬스크린 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "164.glb",
+   "url": "http://13.125.243.138/models/164.glb",
+   "image": "http://13.125.243.138/images/products/164.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 165,
+   "brand": "블랑드비",
+   "name": "선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 60.0,
+   "archetype": "tube",
+   "model": "165.glb",
+   "url": "http://13.125.243.138/models/165.glb",
+   "image": "http://13.125.243.138/images/products/165.jpg",
+   "colors": {
+    "body": "#d8d6d2",
+    "cap": "#b4b3af",
+    "panel": "#f8f6f1",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39412,
+   "size": [
+    0.447,
+    1.004,
+    0.354
+   ],
+   "sha256": "0073fc7cfd805529127dadc3b1a0fa84a087780525e3f207958952d6094954bc"
+  },
+  {
+   "id": 166,
+   "brand": "닥터지",
+   "name": "그린 마일드 업 선 플러스 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "166.glb",
+   "url": "http://13.125.243.138/models/166.glb",
+   "image": "http://13.125.243.138/images/products/166.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#b8b8b8",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "e77eb39808886316d5a4ff4e17e29dbaa00ed2c5a955fd61e58c04e1e9fb8f8e"
+  },
+  {
+   "id": 167,
+   "brand": "유이크",
+   "name": "바이옴 레미디 톤업 선크림 [SPF50+/PA++++] [보라]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "167.glb",
+   "url": "http://13.125.243.138/models/167.glb",
+   "image": "http://13.125.243.138/images/products/167.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 168,
+   "brand": "일리윤",
+   "name": "세라마이드 아토 선로션 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 180.0,
+   "archetype": "bottle",
+   "model": "168.glb",
+   "url": "http://13.125.243.138/models/168.glb",
+   "image": "http://13.125.243.138/images/products/168.jpg",
+   "colors": {
+    "body": "#d1e7f2",
+    "cap": "#d6d6d0",
+    "panel": "#f0ffff",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50772,
+   "size": [
+    0.444,
+    1.0,
+    0.432
+   ],
+   "sha256": "5454f959b6f2a8fb9c460c8e830d5e4be7e1e26f770ea76894d2bcf1b0b28565"
+  },
+  {
+   "id": 169,
+   "brand": "아토팜",
+   "name": "이지워시 선스크린 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 60.0,
+   "archetype": "tube",
+   "model": "169.glb",
+   "url": "http://13.125.243.138/models/169.glb",
+   "image": "http://13.125.243.138/images/products/169.jpg",
+   "colors": {
+    "body": "#e0e0df",
+    "cap": "#fbb501",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.49,
+    1.004,
+    0.389
+   ],
+   "sha256": "4072eb23c60ff546ceb4eff04f7dbf276da480e36bb2e1131c59554ed01aab1d"
+  },
+  {
+   "id": 170,
+   "brand": "뉴베리프",
+   "name": "백합 리커버리 선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 75.0,
+   "archetype": "tube",
+   "model": "170.glb",
+   "url": "http://13.125.243.138/models/170.glb",
+   "image": "http://13.125.243.138/images/products/170.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 171,
+   "brand": "셀퓨전씨",
+   "name": "썬스크린 [SPF50+/PA++++] [레이저UV ]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "171.glb",
+   "url": "http://13.125.243.138/models/171.glb",
+   "image": "http://13.125.243.138/images/products/171.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 172,
+   "brand": "아비브",
+   "name": "어성초 마일드 선크림 릴리프 튜브 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "172.glb",
+   "url": "http://13.125.243.138/models/172.glb",
+   "image": "http://13.125.243.138/images/products/172.jpg",
+   "colors": {
+    "body": "#cadcb4",
+    "cap": "#a4b894",
+    "panel": "#e8fdcf",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.499,
+    1.004,
+    0.395
+   ],
+   "sha256": "178384a1eea7f81a6d3405c15106c112ac75635e051bca87ba2ea95d618834c4"
+  },
+  {
+   "id": 173,
+   "brand": "땡큐파머",
+   "name": "선 프로젝트 스킨 릴리프 선 크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "173.glb",
+   "url": "http://13.125.243.138/models/173.glb",
+   "image": "http://13.125.243.138/images/products/173.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#cce1cf",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39380,
+   "size": [
+    0.434,
+    1.004,
+    0.344
+   ],
+   "sha256": "f37a19f50875398a51efcc5b6fa98489360cde276c4244a33fcb9ce5a42db5c8"
+  },
+  {
+   "id": 174,
+   "brand": "후시다인",
+   "name": "더마 트러블 징크 카밍 선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "174.glb",
+   "url": "http://13.125.243.138/models/174.glb",
+   "image": "http://13.125.243.138/images/products/174.jpg",
+   "colors": {
+    "body": "#d7e0c9",
+    "cap": "#b3b2b0",
+    "panel": "#f7ffe7",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39412,
+   "size": [
+    0.481,
+    1.004,
+    0.381
+   ],
+   "sha256": "570d172f1fd539f1558513492e06f46484dabe8de238cc61880030891b8f681c"
+  },
+  {
+   "id": 175,
+   "brand": "달바",
+   "name": "워터풀 선크림 [SPF50+/PA++++] [톤업/퍼플]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "175.glb",
+   "url": "http://13.125.243.138/models/175.glb",
+   "image": "http://13.125.243.138/images/products/175.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 176,
+   "brand": "메이크프렘",
+   "name": "수딩 핑크 톤업 선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "176.glb",
+   "url": "http://13.125.243.138/models/176.glb",
+   "image": "http://13.125.243.138/images/products/176.jpg",
+   "colors": {
+    "body": "#f6e0e8",
+    "cap": "#c6bfbf",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "916979289df7068c5d5666344a563cfb73dd7fb74a9526efdbc7499982e2cbc0"
+  },
+  {
+   "id": 177,
+   "brand": "듀이트리",
+   "name": "어반쉐이드 안티 폴루션 선 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 40.0,
+   "archetype": "tube",
+   "model": "177.glb",
+   "url": "http://13.125.243.138/models/177.glb",
+   "image": "http://13.125.243.138/images/products/177.jpg",
+   "colors": {
+    "body": "#c9e7e9",
+    "cap": "#d6d6d0",
+    "panel": "#e7ffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39404,
+   "size": [
+    0.508,
+    1.004,
+    0.402
+   ],
+   "sha256": "57d946bceb072b3771b8e0e43fbe7def0459aa90c6bfc3b2e70b5d365f038a38"
+  },
+  {
+   "id": 178,
+   "brand": "닥터지",
+   "name": "브라이트닝 업 선 플러스 [SPF50+/PA+++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "178.glb",
+   "url": "http://13.125.243.138/models/178.glb",
+   "image": "http://13.125.243.138/images/products/178.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 179,
+   "brand": "식물나라",
+   "name": "워터프루프 선 크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "179.glb",
+   "url": "http://13.125.243.138/models/179.glb",
+   "image": "http://13.125.243.138/images/products/179.jpg",
+   "colors": {
+    "body": "#018ada",
+    "cap": "#f2f6f9",
+    "panel": "#019ffb",
+    "label": "#f7f5ef"
+   },
+   "triangles": 500,
+   "bytes": 45104,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "5abfa76b0dbfa96482ccd745646e7af73ef7c84aef0a20a921311e107d95703e"
+  },
+  {
+   "id": 180,
+   "brand": "아넷사",
+   "name": "퍼펙트 유브이 선스크린 스킨케어 밀크 엔에이 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 60.0,
+   "archetype": "bottle",
+   "model": "180.glb",
+   "url": "http://13.125.243.138/models/180.glb",
+   "image": "http://13.125.243.138/images/products/180.jpg",
+   "colors": {
+    "body": "#cfa874",
+    "cap": "#ae9264",
+    "panel": "#e9d7bc",
+    "label": "#e9d7bc"
+   },
+   "triangles": 624,
+   "bytes": 55616,
+   "size": [
+    0.495,
+    1.0,
+    0.347
+   ],
+   "sha256": "2532e694fb79fd2e65e3a205828d94088994c09881667818fdf0c675e1a7f337"
+  },
+  {
+   "id": 181,
+   "brand": "메이크프렘",
+   "name": "유브이 디펜스 미 노세범 선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "181.glb",
+   "url": "http://13.125.243.138/models/181.glb",
+   "image": "http://13.125.243.138/images/products/181.jpg",
+   "colors": {
+    "body": "#dbf2e5",
+    "cap": "#d6d6d0",
+    "panel": "#fcffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39400,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "6860d9ef753ee300613389566971688752e6d4fda3884541ef9229a2226f3458"
+  },
+  {
+   "id": 182,
+   "brand": "타이디랩",
+   "name": "포어리스 선에센스 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "182.glb",
+   "url": "http://13.125.243.138/models/182.glb",
+   "image": "http://13.125.243.138/images/products/182.jpg",
+   "colors": {
+    "body": "#dbe5ea",
+    "cap": "#a0d5e8",
+    "panel": "#fcffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.456,
+    1.004,
+    0.361
+   ],
+   "sha256": "8aa387a72d043d9a59ec8bff5e5b148b53319f858524f8182ec02d3d95f6c2db"
+  },
+  {
+   "id": 183,
+   "brand": "YBK",
+   "name": "포어 풀 커버 데일리 썬스크린 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "183.glb",
+   "url": "http://13.125.243.138/models/183.glb",
+   "image": "http://13.125.243.138/images/products/183.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 184,
+   "brand": "초록초롱",
+   "name": "비건 허브 무기자차 논나노 제주 페퍼민트 톤업 선스크린 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "184.glb",
+   "url": "http://13.125.243.138/models/184.glb",
+   "image": "http://13.125.243.138/images/products/184.jpg",
+   "colors": {
+    "body": "#14ca82",
+    "cap": "#04a856",
+    "panel": "#17e896",
+    "label": "#f7f5ef"
+   },
+   "triangles": 500,
+   "bytes": 45088,
+   "size": [
+    0.445,
+    1.004,
+    0.352
+   ],
+   "sha256": "6a399720592751b4dd1ec0b90781f1434ad5ad8fdb810b9f146f3ace04520b10"
+  },
+  {
+   "id": 185,
+   "brand": "시드물",
+   "name": "덕만이 무기자차 썬크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 60.0,
+   "archetype": "tube",
+   "model": "185.glb",
+   "url": "http://13.125.243.138/models/185.glb",
+   "image": "http://13.125.243.138/images/products/185.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 186,
+   "brand": "달바",
+   "name": "비타 캡슐 안티에이징 선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "186.glb",
+   "url": "http://13.125.243.138/models/186.glb",
+   "image": "http://13.125.243.138/images/products/186.jpg",
+   "colors": {
+    "body": "#f6ebe2",
+    "cap": "#fae8c6",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "b48d768b25a056fbef61f67fb30950af08b0a3599db9e69ea83de4ef3543eadc"
+  },
+  {
+   "id": 187,
+   "brand": "조선미녀",
+   "name": "맑은쌀선크림 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "187.glb",
+   "url": "http://13.125.243.138/models/187.glb",
+   "image": "http://13.125.243.138/images/products/187.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 188,
+   "brand": "싸이닉",
+   "name": "엔조이 슈퍼 마일드 선 에센스 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "tube",
+   "model": "188.glb",
+   "url": "http://13.125.243.138/models/188.glb",
+   "image": "http://13.125.243.138/images/products/188.jpg",
+   "colors": {
+    "body": "#21b0b8",
+    "cap": "#e6e6e6",
+    "panel": "#8bced2",
+    "label": "#8bced2"
+   },
+   "triangles": 500,
+   "bytes": 45104,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "c23ba0cd24dfd401a6d26ef85dfc561c72db8ac0509a4d9aa795d87593524f20"
+  },
+  {
+   "id": 189,
+   "brand": "니얼지",
+   "name": "에어터치 선스틱 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": null,
+   "archetype": "sunstick",
+   "model": "189.glb",
+   "url": "http://13.125.243.138/models/189.glb",
+   "image": "http://13.125.243.138/images/products/189.jpg",
+   "colors": {
+    "body": "#cfdcdf",
+    "cap": "#abb6b8",
+    "panel": "#eefdff",
+    "label": null
+   },
+   "triangles": 308,
+   "bytes": 28836,
+   "size": [
+    0.537,
+    1.0,
+    0.324
+   ],
+   "sha256": "f8ee9ff7d13bec3b2ec3b0ffd3d7bd5e54d8e4fca402e249d2764964da2fc077"
+  },
+  {
+   "id": 190,
+   "brand": "듀이트리",
+   "name": "어반 쉐이드 쿨 카밍 선스틱 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": null,
+   "archetype": "sunstick",
+   "model": "190.glb",
+   "url": "http://13.125.243.138/models/190.glb",
+   "image": "http://13.125.243.138/images/products/190.jpg",
+   "colors": {
+    "body": "#cdecea",
+    "cap": "#a6c0bf",
+    "panel": "#ecffff",
+    "label": null
+   },
+   "triangles": 308,
+   "bytes": 28816,
+   "size": [
+    0.525,
+    1.0,
+    0.317
+   ],
+   "sha256": "281c3da5737562c3ffad3da5dd51570bb7ea5d31d929eca6ed45897fa4fb6ec6"
+  },
+  {
+   "id": 191,
+   "brand": "토코보",
+   "name": "코튼 소프트 선 스틱 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": null,
+   "archetype": "sunstick",
+   "model": "191.glb",
+   "url": "http://13.125.243.138/models/191.glb",
+   "image": "http://13.125.243.138/images/products/191.jpg",
+   "colors": {
+    "body": "#c6dcea",
+    "cap": "#a2b7c2",
+    "panel": "#e4fdff",
+    "label": null
+   },
+   "triangles": 308,
+   "bytes": 28844,
+   "size": [
+    0.537,
+    1.0,
+    0.325
+   ],
+   "sha256": "8d0bd0cb922b60bcbfd79cb14c53d28e9a16c74d43f8ae24f363c43c61c0380e"
+  },
+  {
+   "id": 192,
+   "brand": "휘게",
+   "name": "클린 비건 선스틱 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": null,
+   "archetype": "sunstick",
+   "model": "192.glb",
+   "url": "http://13.125.243.138/models/192.glb",
+   "image": "http://13.125.243.138/images/products/192.jpg",
+   "colors": {
+    "body": "#dee4dd",
+    "cap": "#b6bcb5",
+    "panel": "#fffffe",
+    "label": null
+   },
+   "triangles": 308,
+   "bytes": 28844,
+   "size": [
+    0.861,
+    1.0,
+    0.52
+   ],
+   "sha256": "17e0d6c92a0839e7ac924e6b5747bba2d028b86eff29957013618f314d80fd58"
+  },
+  {
+   "id": 193,
+   "brand": "오브제",
+   "name": "포어 제로 오일 컨트롤 선스틱 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": null,
+   "archetype": "sunstick",
+   "model": "193.glb",
+   "url": "http://13.125.243.138/models/193.glb",
+   "image": "http://13.125.243.138/images/products/193.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#8de4d6",
+    "label": "#8de4d6"
+   },
+   "triangles": 364,
+   "bytes": 33684,
+   "size": [
+    0.892,
+    1.0,
+    0.539
+   ],
+   "sha256": "24c0a86b7822df59e9a58df58533cb27133c9e759277e21e45b344db9b93c02d"
+  },
+  {
+   "id": 194,
+   "brand": "식물나라",
+   "name": "워터프루프 선 스프레이 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 100.0,
+   "archetype": "spray",
+   "model": "194.glb",
+   "url": "http://13.125.243.138/models/194.glb",
+   "image": "http://13.125.243.138/images/products/194.jpg",
+   "colors": {
+    "body": "#0f27a7",
+    "cap": "#d6d6d0",
+    "panel": "#1331d1",
+    "label": "#f7f5ef"
+   },
+   "triangles": 396,
+   "bytes": 36884,
+   "size": [
+    0.445,
+    0.985,
+    0.434
+   ],
+   "sha256": "a07c91489ffc6a577e133a652132e8da6d0e0771e42b25decad645f49596fdba"
+  },
+  {
+   "id": 195,
+   "brand": "더메디닥터",
+   "name": "데이앤블루 UV 선미스트 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 50.0,
+   "archetype": "spray",
+   "model": "195.glb",
+   "url": "http://13.125.243.138/models/195.glb",
+   "image": "http://13.125.243.138/images/products/195.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#c8eaf3",
+    "label": "#c8eaf3"
+   },
+   "triangles": 396,
+   "bytes": 36876,
+   "size": [
+    0.445,
+    0.985,
+    0.434
+   ],
+   "sha256": "fa58aeb1bd0ceddacf5ca9ae2d2680d319fc03534cbcc835ad851862d878d7bb"
+  },
+  {
+   "id": 196,
+   "brand": "파티온",
+   "name": "노스카나인 스팟 패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "196.glb",
+   "url": "http://13.125.243.138/models/196.glb",
+   "image": "http://13.125.243.138/images/products/196.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12336,
+   "size": [
+    0.98,
+    1.0,
+    0.074
+   ],
+   "sha256": "df8cfc057e34defd7c0354beb42ddfd5a2941c9d8d95f817de5e8c8c69b2359d"
+  },
+  {
+   "id": 197,
+   "brand": "닥터오라클",
+   "name": "터핀아크 스팟패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "197.glb",
+   "url": "http://13.125.243.138/models/197.glb",
+   "image": "http://13.125.243.138/images/products/197.jpg",
+   "colors": {
+    "body": "#1c4733",
+    "cap": "#21543c",
+    "panel": "#235940",
+    "label": "#f7f5ef"
+   },
+   "triangles": 132,
+   "bytes": 12380,
+   "size": [
+    0.695,
+    1.0,
+    0.074
+   ],
+   "sha256": "537c689b84f2f288424a2cbfcaadfdcb9fdbfd99f2b20330f7bc336dd70f51a6"
+  },
+  {
+   "id": 198,
+   "brand": "니얼지",
+   "name": "아크닉 스팟 패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "198.glb",
+   "url": "http://13.125.243.138/models/198.glb",
+   "image": "http://13.125.243.138/images/products/198.jpg",
+   "colors": {
+    "body": "#e8f2d0",
+    "cap": "#bec6ab",
+    "panel": "#ffffef",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12352,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "7b3723c3dbf72f98320cc30800f8691a8558fd5a75820c4ec3923b4d2c4f6cad"
+  },
+  {
+   "id": 199,
+   "brand": "마데카21",
+   "name": "릴리프 스팟케어패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "199.glb",
+   "url": "http://13.125.243.138/models/199.glb",
+   "image": "http://13.125.243.138/images/products/199.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12344,
+   "size": [
+    0.637,
+    1.0,
+    0.074
+   ],
+   "sha256": "fdcf9405ae73c70405938e784e19a0a62e6581240f294c785500392966aaa3af"
+  },
+  {
+   "id": 200,
+   "brand": "일루미엘",
+   "name": "마이크로니드샷 엑소좀 스팟 패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "200.glb",
+   "url": "http://13.125.243.138/models/200.glb",
+   "image": "http://13.125.243.138/images/products/200.jpg",
+   "colors": {
+    "body": "#e5d0cc",
+    "cap": "#bcaba7",
+    "panel": "#69a187",
+    "label": "#69a187"
+   },
+   "triangles": 132,
+   "bytes": 12372,
+   "size": [
+    0.634,
+    1.0,
+    0.074
+   ],
+   "sha256": "152e4f346beeed0ac8f7bf04b595e3a347a1c42b701f4feed3c669835ab4a7b1"
+  },
+  {
+   "id": 201,
+   "brand": "케어플러스",
+   "name": "스팟 커버 패치 [카밍]",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "201.glb",
+   "url": "http://13.125.243.138/models/201.glb",
+   "image": "http://13.125.243.138/images/products/201.jpg",
+   "colors": {
+    "body": "#96c9d4",
+    "cap": "#7ba5ae",
+    "panel": "#cbe2e7",
+    "label": "#cbe2e7"
+   },
+   "triangles": 132,
+   "bytes": 12368,
+   "size": [
+    0.602,
+    1.0,
+    0.074
+   ],
+   "sha256": "f9e5cd97d06b71e458df8d1a0a4e327925ad1f2b5f13c54968aa03e710ea3dd4"
+  },
+  {
+   "id": 202,
+   "brand": "해서린",
+   "name": "스팟케어 패치 [붉은스팟]",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "202.glb",
+   "url": "http://13.125.243.138/models/202.glb",
+   "image": "http://13.125.243.138/images/products/202.jpg",
+   "colors": {
+    "body": "#ebc808",
+    "cap": "#bebebd",
+    "panel": "#ead76c",
+    "label": "#ead76c"
+   },
+   "triangles": 132,
+   "bytes": 12384,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "ddb1eca8c7527bca803775de5d87c5624e283b403af091ee80b335e411440ba8"
+  },
+  {
+   "id": 203,
+   "brand": "해서린",
+   "name": "스팟케어 시카 플러스 마이크로 딥패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "203.glb",
+   "url": "http://13.125.243.138/models/203.glb",
+   "image": "http://13.125.243.138/images/products/203.jpg",
+   "colors": {
+    "body": "#01ace6",
+    "cap": "#01cbff",
+    "panel": "#01c6ff",
+    "label": "#f7f5ef"
+   },
+   "triangles": 132,
+   "bytes": 12368,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "98e031b55b6fee4383fea4e0c97f6547e561ef0021e764dea181a131336441e7"
+  },
+  {
+   "id": 204,
+   "brand": "일소",
+   "name": "노 트러블럼 스팟 패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "204.glb",
+   "url": "http://13.125.243.138/models/204.glb",
+   "image": "http://13.125.243.138/images/products/204.jpg",
+   "colors": {
+    "body": "#d7eae7",
+    "cap": "#b0c0bd",
+    "panel": "#f7ffff",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12348,
+   "size": [
+    0.967,
+    1.0,
+    0.074
+   ],
+   "sha256": "318429469dd60c1be838087a9d02c72f3bfed11ae39e61a88fefddb4bdfe1131"
+  },
+  {
+   "id": 205,
+   "brand": "이지덤",
+   "name": "이지덤 퀵카밍",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "205.glb",
+   "url": "http://13.125.243.138/models/205.glb",
+   "image": "http://13.125.243.138/images/products/205.jpg",
+   "colors": {
+    "body": "#a3a2d0",
+    "cap": "#8685ab",
+    "panel": "#bbbaef",
+    "label": "#f7f5ef"
+   },
+   "triangles": 132,
+   "bytes": 12388,
+   "size": [
+    0.68,
+    1.0,
+    0.074
+   ],
+   "sha256": "b4f2b9c9cfac82c42d1795ce68bb089e243d8f3089c437d41c2893682beebfbf"
+  },
+  {
+   "id": 206,
+   "brand": "시드물",
+   "name": "입소문 녹차 필링젤",
+   "category": "treatment",
+   "volumeMl": 120.0,
+   "archetype": "tube",
+   "model": "206.glb",
+   "url": "http://13.125.243.138/models/206.glb",
+   "image": "http://13.125.243.138/images/products/206.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 207,
+   "brand": "앰플엔",
+   "name": "퓨리파잉샷 호박 효소 필링젤",
+   "category": "treatment",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "207.glb",
+   "url": "http://13.125.243.138/models/207.glb",
+   "image": "http://13.125.243.138/images/products/207.jpg",
+   "colors": {
+    "body": "#f9edcc",
+    "cap": "#e4e2e4",
+    "panel": "#ffffeb",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39388,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "09ec3102f79a2fde0032b94ce00723b114f9f7e94212a620e44ca14a233361cc"
+  },
+  {
+   "id": 208,
+   "brand": "션리",
+   "name": "알파나이아신 스무스 필링젤",
+   "category": "treatment",
+   "volumeMl": 120.0,
+   "archetype": "tube",
+   "model": "208.glb",
+   "url": "http://13.125.243.138/models/208.glb",
+   "image": "http://13.125.243.138/images/products/208.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 209,
+   "brand": "마녀공장",
+   "name": "퓨어 아쿠아 필링젤",
+   "category": "treatment",
+   "volumeMl": 120.0,
+   "archetype": "tube",
+   "model": "209.glb",
+   "url": "http://13.125.243.138/models/209.glb",
+   "image": "http://13.125.243.138/images/products/209.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#edca6a",
+    "label": "#edca6a"
+   },
+   "triangles": 500,
+   "bytes": 45076,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "e0f0ad65f2725798f93d2ba91713c44f1df230baf897d23abea6b62ed043dbd5"
+  },
+  {
+   "id": 210,
+   "brand": "마녀공장",
+   "name": "갈락토미 엔자임 필링젤",
+   "category": "treatment",
+   "volumeMl": 75.0,
+   "archetype": "tube",
+   "model": "210.glb",
+   "url": "http://13.125.243.138/models/210.glb",
+   "image": "http://13.125.243.138/images/products/210.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 211,
+   "brand": "편강율",
+   "name": "필링젤",
+   "category": "treatment",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "211.glb",
+   "url": "http://13.125.243.138/models/211.glb",
+   "image": "http://13.125.243.138/images/products/211.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 212,
+   "brand": "그레이멜린",
+   "name": "파인애플 마일드 필링젤",
+   "category": "treatment",
+   "volumeMl": 100.0,
+   "archetype": "tube",
+   "model": "212.glb",
+   "url": "http://13.125.243.138/models/212.glb",
+   "image": "http://13.125.243.138/images/products/212.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39416,
+   "size": [
+    0.433,
+    1.004,
+    0.343
+   ],
+   "sha256": "d4c7b477c2724006fdf6cedad9ebe469c08ed8638987dda41aac0f8bd9a62b0f"
+  },
+  {
+   "id": 213,
+   "brand": "폴라초이스",
+   "name": "8% 아하 젤 각질제거제",
+   "category": "treatment",
+   "volumeMl": 100.0,
+   "archetype": "spray",
+   "model": "213.glb",
+   "url": "http://13.125.243.138/models/213.glb",
+   "image": "http://13.125.243.138/images/products/213.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 340,
+   "bytes": 32032,
+   "size": [
+    0.444,
+    0.985,
+    0.432
+   ],
+   "sha256": "d8cf4c3b13cd73eddaa1ed62c0904fc315759c90416b50ce52397c76abbbd282"
+  },
+  {
+   "id": 214,
+   "brand": "세컨디자인",
+   "name": "스프링이 필링 젤 톤업 부스트",
+   "category": "treatment",
+   "volumeMl": 120.0,
+   "archetype": "tube",
+   "model": "214.glb",
+   "url": "http://13.125.243.138/models/214.glb",
+   "image": "http://13.125.243.138/images/products/214.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 444,
+   "bytes": 39396,
+   "size": [
+    0.536,
+    1.004,
+    0.424
+   ],
+   "sha256": "d0b93b3c060b4f8dc33e10820756be082df015991424ef4e5c01e9d457164990"
+  },
+  {
+   "id": 215,
+   "brand": "셀리맥스",
+   "name": "지우개패드",
+   "category": "treatment",
+   "volumeMl": 125.0,
+   "archetype": "jar",
+   "model": "215.glb",
+   "url": "http://13.125.243.138/models/215.glb",
+   "image": "http://13.125.243.138/images/products/215.jpg",
+   "colors": {
+    "body": "#c3ccaf",
+    "cap": "#9aa295",
+    "panel": "#e0ebc9",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40708,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "65d57e31a992256821aa7b3646901751964006554b9cea8ad480bea2a49c6169"
+  },
+  {
+   "id": 216,
+   "brand": "셀리맥스",
+   "name": "지우개 시카 바하 블레미쉬 토너 패드",
+   "category": "treatment",
+   "volumeMl": 170.0,
+   "archetype": "jar",
+   "model": "216.glb",
+   "url": "http://13.125.243.138/models/216.glb",
+   "image": "http://13.125.243.138/images/products/216.jpg",
+   "colors": {
+    "body": "#dbdcd4",
+    "cap": "#aeb5a9",
+    "panel": "#fcfdf4",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40784,
+   "size": [
+    1.094,
+    0.965,
+    1.08
+   ],
+   "sha256": "ce4a3033089f3b91a2bd0e8211d42859ada6740eaec305ef922cc32a910b8258"
+  },
+  {
+   "id": 217,
+   "brand": "메디힐",
+   "name": "피토엔자임 각질 패드",
+   "category": "treatment",
+   "volumeMl": 200.0,
+   "archetype": "jar",
+   "model": "217.glb",
+   "url": "http://13.125.243.138/models/217.glb",
+   "image": "http://13.125.243.138/images/products/217.jpg",
+   "colors": {
+    "body": "#e6e6e8",
+    "cap": "#bfbec2",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40784,
+   "size": [
+    1.266,
+    0.965,
+    1.249
+   ],
+   "sha256": "07612cd822b609f1db76c0e6b0d9ba91987236d5341fe538871d5abfff6be997"
+  },
+  {
+   "id": 218,
+   "brand": "비건이펙트",
+   "name": "클린 앤 글로우 청보리 퍼스트 LHA 토너 패드",
+   "category": "treatment",
+   "volumeMl": 140.0,
+   "archetype": "jar",
+   "model": "218.glb",
+   "url": "http://13.125.243.138/models/218.glb",
+   "image": "http://13.125.243.138/images/products/218.jpg",
+   "colors": {
+    "body": "#a5b29d",
+    "cap": "#e1e1e2",
+    "panel": "#becdb5",
+    "label": "#f7f5ef"
+   },
+   "triangles": 544,
+   "bytes": 43616,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "567f866e7dcd5d4c08c109d34b1733bc18331a86e2ef61f94df4a78ac29c6848"
+  },
+  {
+   "id": 219,
+   "brand": "휴캄",
+   "name": "어성초 PHA 필링 패드",
+   "category": "treatment",
+   "volumeMl": 135.0,
+   "archetype": "jar",
+   "model": "219.glb",
+   "url": "http://13.125.243.138/models/219.glb",
+   "image": "http://13.125.243.138/images/products/219.jpg",
+   "colors": {
+    "body": "#746c50",
+    "cap": "#dee1e6",
+    "panel": "#918764",
+    "label": "#f7f5ef"
+   },
+   "triangles": 544,
+   "bytes": 43692,
+   "size": [
+    1.368,
+    0.965,
+    1.35
+   ],
+   "sha256": "1044e0f5fc90a27d8a630d1e2e2f5f752faca431d16402f72cdebc1976b0d0ab"
+  },
+  {
+   "id": 220,
+   "brand": "라에스테",
+   "name": "셀토닝샷 그래핀 필링 패드",
+   "category": "treatment",
+   "volumeMl": 200.0,
+   "archetype": "jar",
+   "model": "220.glb",
+   "url": "http://13.125.243.138/models/220.glb",
+   "image": "http://13.125.243.138/images/products/220.jpg",
+   "colors": {
+    "body": "#dedede",
+    "cap": "#afafab",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 480,
+   "bytes": 40724,
+   "size": [
+    1.069,
+    0.965,
+    1.055
+   ],
+   "sha256": "4e1a0d0bd1e8f2fd9a2f6cb8e367d7092a5fec6d35e218968cdf588fb7df368a"
+  },
+  {
+   "id": 221,
+   "brand": "BRTC.",
+   "name": "V10 비타민 필링패드",
+   "category": "treatment",
+   "volumeMl": 165.0,
+   "archetype": "jar",
+   "model": "221.glb",
+   "url": "http://13.125.243.138/models/221.glb",
+   "image": "http://13.125.243.138/images/products/221.jpg",
+   "colors": {
+    "body": "#fb9701",
+    "cap": "#f2ecea",
+    "panel": "#ffbd01",
+    "label": "#f7f5ef"
+   },
+   "triangles": 544,
+   "bytes": 43696,
+   "size": [
+    1.098,
+    0.965,
+    1.084
+   ],
+   "sha256": "03f43096a7493a651128d562ec3f4a0c2460be49792c539103358902581551f9"
+  },
+  {
+   "id": 222,
+   "brand": "메디힐",
+   "name": "블랙헤드 멜팅 클리어 코팩",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "222.glb",
+   "url": "http://13.125.243.138/models/222.glb",
+   "image": "http://13.125.243.138/images/products/222.jpg",
+   "colors": {
+    "body": "#291075",
+    "cap": "#30138a",
+    "panel": "#8e86bb",
+    "label": "#8e86bb"
+   },
+   "triangles": 132,
+   "bytes": 12384,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "c078ffebc6c5acb3db37811119c2da3b24176e1d94bb8746d595ffafdbb267da"
+  },
+  {
+   "id": 223,
+   "brand": "브링그린",
+   "name": "티트리 시카 포어 코팩",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "223.glb",
+   "url": "http://13.125.243.138/models/223.glb",
+   "image": "http://13.125.243.138/images/products/223.jpg",
+   "colors": {
+    "body": "#e6f5f5",
+    "cap": "#bdc9c9",
+    "panel": "#c4d0d0",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12380,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "73587a04abdacd534a2791661f321b0638cf0f16b8b23efbe19c614757ee194b"
+  },
+  {
+   "id": 224,
+   "brand": "시드물",
+   "name": "데일리 포어 클리닉 [1제 디졸브에센스]",
+   "category": "treatment",
+   "volumeMl": 100.0,
+   "archetype": "spray",
+   "model": "224.glb",
+   "url": "http://13.125.243.138/models/224.glb",
+   "image": "http://13.125.243.138/images/products/224.jpg",
+   "colors": {
+    "body": "#e3e3e3",
+    "cap": "#d6d6d0",
+    "panel": "#c3c3c3",
+    "label": "#c3c3c3"
+   },
+   "triangles": 396,
+   "bytes": 36880,
+   "size": [
+    0.46,
+    0.985,
+    0.448
+   ],
+   "sha256": "5e5776567e275e3a94fac9ebaee76e923c12afef5c7f16ee514c6a396be80b49"
+  },
+  {
+   "id": 225,
+   "brand": "프롬리에",
+   "name": "비건 EGF 시카 워터 선앰플 [SPF50+/PA++++]",
+   "category": "sunscreen",
+   "volumeMl": 56.0,
+   "archetype": "bottle",
+   "model": "225.glb",
+   "url": "http://13.125.243.138/models/225.glb",
+   "image": "http://13.125.243.138/images/products/225.jpg",
+   "colors": {
+    "body": "#efeeee",
+    "cap": "#c6c5c6",
+    "panel": "#cbcaca",
+    "label": null
+   },
+   "triangles": 568,
+   "bytes": 50768,
+   "size": [
+    0.585,
+    1.0,
+    0.313
+   ],
+   "sha256": "fc6fbe10ece33cb8ca4f2292ebf39aa0da4174623dd099cbc417ad93163e7cf9"
+  },
+  {
+   "id": 226,
+   "brand": "스킨푸드",
+   "name": "시카 클리어 스팟 패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "226.glb",
+   "url": "http://13.125.243.138/models/226.glb",
+   "image": "http://13.125.243.138/images/products/226.jpg",
+   "colors": {
+    "body": "#f6f1ed",
+    "cap": "#cac6c2",
+    "panel": "#d1cdc9",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12360,
+   "size": [
+    0.72,
+    1.0,
+    0.074
+   ],
+   "sha256": "164e40f4d021274db7c7d1da8cc5ee2b8a14842a491213f2b0d1d4081890985d"
+  },
+  {
+   "id": 227,
+   "brand": "동국제약",
+   "name": "메디패치 마데카 아크큐",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "227.glb",
+   "url": "http://13.125.243.138/models/227.glb",
+   "image": "http://13.125.243.138/images/products/227.jpg",
+   "colors": {
+    "body": "#48b035",
+    "cap": "#55d03f",
+    "panel": "#30776e",
+    "label": "#30776e"
+   },
+   "triangles": 132,
+   "bytes": 12384,
+   "size": [
+    0.621,
+    1.0,
+    0.074
+   ],
+   "sha256": "f14d0b25be7ea32bcf7aa6444746955b43403bd444b521e3abe6b812387a86e4"
+  },
+  {
+   "id": 228,
+   "brand": "W.피부연구소",
+   "name": "트러블패치",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "228.glb",
+   "url": "http://13.125.243.138/models/228.glb",
+   "image": "http://13.125.243.138/images/products/228.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#ffffff",
+    "label": null
+   },
+   "triangles": 132,
+   "bytes": 12336,
+   "size": [
+    0.98,
+    1.0,
+    0.074
+   ],
+   "sha256": "df8cfc057e34defd7c0354beb42ddfd5a2941c9d8d95f817de5e8c8c69b2359d"
+  },
+  {
+   "id": 229,
+   "brand": "스노우투플러스",
+   "name": "AC 마그네슘 패치 [소형]",
+   "category": "treatment",
+   "volumeMl": null,
+   "archetype": "pouch",
+   "model": "229.glb",
+   "url": "http://13.125.243.138/models/229.glb",
+   "image": "http://13.125.243.138/images/products/229.jpg",
+   "colors": {
+    "body": "#eeeee8",
+    "cap": "#d6d6d0",
+    "panel": "#f19384",
+    "label": "#f19384"
+   },
+   "triangles": 132,
+   "bytes": 12380,
+   "size": [
+    0.58,
+    1.0,
+    0.074
+   ],
+   "sha256": "9a401f3cb9a268f0b329a367c7e4148774c4193d47b0da5f2d898c99cf26162c"
+  }
+ ]
+}

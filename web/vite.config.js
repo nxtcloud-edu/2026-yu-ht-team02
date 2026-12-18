@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
   const api = `http://127.0.0.1:${env.SKINARY_PORT || 8800}`;
   return {
     plugins: [react()],
+    // 3D 모델이 있는 스토리지 서버 주소만 화면 코드에 넣는다(.env의 다른 값, 특히 DB 비밀번호는 넣지 않는다).
+    define: { __STORAGE_BASE_URL__: JSON.stringify(env.SKINARY_STORAGE_BASE_URL || "") },
     server: {
       host: "127.0.0.1",
       port: Number(env.SKINARY_WEB_PORT || 5173),

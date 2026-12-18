@@ -10,11 +10,15 @@ function Thumb({ photo }) {
 }
 function ProductRow({ product, action, children }) {
   const facts = productFacts(product);
+  // 제품명 밑에 작게 보일 성분: 성분표 순서대로 앞쪽 네 개. 제품명에서 추정한 성분은 "(추정)"을 붙인다.
+  const shown = (product.ingredients || []).slice(0, 4);
+  const key = shown.map((i) => (i.inferred ? `${i.name}(추정)` : i.name));
   return (
     <div className="step-product">
       <Thumb photo={product.photo} />
       <div className="line">
         <div className="name">{productLabel(product)}</div>
+        {key.length > 0 && <div className="ing-line" title={shown.map((i) => i.name).join(", ")}>{key.join(" · ")}</div>}
         {facts.length > 0 && <div className="muted small">{facts.join(" · ")}</div>}
         {children}
       </div>

@@ -94,9 +94,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stage > .notice { margin-bottom: 8px; }
 
 /* 머리글: 큰 요일 제목, 요약 숫자, 작은 한 주 달력 */
-.stage-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title mini" "title stats";
+.stage-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title vanity mini" "title vanity stats";
               gap: 14px 28px; align-items: end; padding-bottom: 14px; }
-.stage-title { grid-area: title; min-width: 0; }
+.stage-title { grid-area: title; min-width: 0; max-width: 360px; }
+.stage-vanity { grid-area: vanity; position: relative; align-self: stretch; min-width: 0; min-height: 150px; }
 .eyebrow { margin: 0; font: 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--muted); }
 .eyebrow span { color: var(--olive); }
 .stage-head h1 { margin: 6px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px;
@@ -164,10 +165,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .board-scroll { position: absolute; inset: 0; z-index: 1; overflow: auto; overscroll-behavior: contain;
                 scroll-snap-type: x mandatory; scroll-padding-inline: 24px; }
 .board-scroll:focus-visible { outline-offset: -2px; }
-/* ---- 3D 화장대: 보드 바로 아래. 아래쪽(다리)은 서서히 사라지게 한다. ---- */
-.vanity { position: relative; flex: 0 0 auto; height: clamp(190px, 31vh, 320px); margin-top: 6px; }
+/* ---- 3D 화장대: 보드 바로 아래. 위(거울 윗부분)와 아래(다리)는 서서히 사라지게 한다. ---- */
+.vanity { position: absolute; inset: 0; }
 .vanity-canvas { position: absolute; inset: 0; touch-action: none; cursor: grab;
-                 -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+                 -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent);
+                 mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent); }
 .vanity-canvas:active { cursor: grabbing; }
 .vanity-note { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; padding: 4px 14px;
                border-radius: 999px; font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--paper) 70%, transparent);
@@ -344,6 +346,8 @@ button.small:disabled { opacity: 0.4; cursor: default; background: transparent; 
 .route-head > div { flex: 1; min-width: 0; }
 .route-num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
              background: var(--olive); color: var(--on-olive); font: 700 13px/1 var(--display); }
+/* 제품명 밑의 성분: 한 줄로 작게, 길면 말줄임 */
+.ing-line { font-size: 11.5px; line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step-product { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .catalog-row .step-product { margin-top: 0; flex: 1; }
 .step-picker { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -412,7 +416,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 /* ---- 좁은 화면: 메뉴는 아래 줄, 보드 열은 화면 너비에 맞춘다 ---- */
 @media (max-width: 960px) {
-  .stage-head { grid-template-columns: 1fr; grid-template-areas: "title" "stats" "mini"; }
+  .stage-head { grid-template-columns: 1fr; grid-template-areas: "title" "vanity" "stats" "mini"; }
+  .stage-title { max-width: none; }
+  .stage-vanity { min-height: 0; height: 150px; }
   .stats { overflow-x: auto; justify-content: flex-start; }
   .mini-week { width: auto; align-self: auto; }
 }

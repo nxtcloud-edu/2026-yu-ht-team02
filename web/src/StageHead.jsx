@@ -29,7 +29,7 @@ function Stat({ label, value, tone }) {
   );
 }
 
-export default function StageHead({ plan, focus, today, ownedCount, onPick, onStep }) {
+export default function StageHead({ plan, focus, today, ownedCount, onPick, onStep, children }) {
   const info = slotOf(plan, focus.day, focus.slot);
   const avoid = (plan?.conflicts || []).filter((c) => c.severity === "avoid").length;
   const caution = (plan?.conflicts || []).length - avoid;
@@ -55,6 +55,7 @@ export default function StageHead({ plan, focus, today, ownedCount, onPick, onSt
         <Stat label="회복 밤" value={plan?.recovery.days.length ?? 0} tone="recovery" />
       </div>
 
+      {children && <div className="stage-vanity">{children}</div>}
       <nav className="mini-week" aria-label="요일로 가기">
         <button type="button" className="icon step" aria-label="앞 단계(이전 아침·저녁)" onClick={() => onStep(-1)}>←</button>
         <div className="mini-grid" style={{ "--focus": focus.day }}>
