@@ -30,23 +30,28 @@ class PlanError(Exception):
 
 
 def check_overrides(overrides, ids):
-    """사용자가 정한 때와 횟수를 확인한다. {제품 번호: {"slots": ["AM", "PM"] 중 일부, "perWeek": 1~7}}.
+    """사용자가 정한 때, 요일, 횟수를 확인한다.
+    {제품 번호: {"slots": ["AM", "PM"] 중 일부, "days": [0~6 요일 번호(월=0)], "perWeek": 1~7}}.
 
-    두 칸 모두 생략할 수 있다. 생략한 칸은 앱의 권장값을 쓴다.
+    칸은 모두 생략할 수 있다. 생략한 칸은 앱의 권장값을 쓴다. days를 정하면 횟수는 그 개수가 된다(perWeek와 다르면 days를 따른다).
     """
     checked = {}
     for product_id, choice in (overrides or {}).items():
         if product_id not in ids:
             raise PlanError(f"고르지 않은 제품의 사용법이 있습니다: {product_id}")
-        if not isinstance(choice, dict) or set(choice) - {"slots", "perWeek"}:
-            raise PlanError("사용법은 slots와 perWeek만 적습니다.")
-        slots, per_week = choice.get("slots"), choice.get("perWeek")
+        if not isinstance(choice, dict) or set(choice) - {"slots", "perWeek", "days"}:
+            raise PlanError("사용법은 slots, days, perWeek만 적습니다.")
+        slots, per_week, days = choice.get("slots"), choice.get("perWeek"), choice.get("days")
         if slots is not None and (not isinstance(slots, list) or not slots or len(set(slots)) != len(slots)
                                   or set(slots) - set(SLOTS)):
             raise PlanError("slots는 AM, PM 가운데 하나 이상입니다.")
         if per_week is not None and (not isinstance(per_week, int) or isinstance(per_week, bool) or not 1 <= per_week <= 7):
             raise PlanError("perWeek는 1~7입니다.")
-        checked[product_id] = {"slots": [s for s in SLOTS if s in slots] if slots else None, "perWeek": per_week}
+        if days is not None and (not isinstance(days, list) or not days or len(set(days)) != len(days)
+                                 or not all(isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 6 for d in days)):
+            raise PlanError("days는 0(월)~6(일) 사이의 서로 다른 요일 번호입니다.")
+        checked[product_id] = {"slots": [s for s in SLOTS if s in slots] if slots else None,
+                               "days": sorted(days) if days else None, "perWeek": len(days) if days else per_week}
     return checked
 
 
@@ -183,7 +188,8 @@ def apply_override(item, choice):
     사용자가 횟수를 정하면 그 횟수로 고정한다(늘려 가는 안내를 하지 않는다).
     """
     item["suggested"] = {"slots": item["slots"], "perWeek": item["start"]}
-    item["custom"] = bool(choice and (choice["slots"] or choice["perWeek"]))
+    item["pinnedDays"] = (choice or {}).get("days") or None
+    item["custom"] = bool(choice and (choice["slots"] or choice["perWeek"] or choice.get("days")))
     item["choiceWarnings"] = []
     if not item["custom"]:
         return item
@@ -233,11 +239,16 @@ def arrange_week(usage, rules, recovery_nights):
     def load(item, days):
         return sum(len(grid[(day, slot)]) for day in days for slot in item["slots"])
 
-    for item in sorted(usage, key=lambda u: (-u["start"], -u["irritation"], u["product"]["id"])):
-        options = [spread(item["start"], offset) for offset in range(7)]
+    # 사용자가 요일을 정한 제품은 그 요일에 먼저 놓고, 나머지가 그 주위로 배치된다.
+    for item in sorted(usage, key=lambda u: (not u["pinnedDays"], -u["start"], -u["irritation"], u["product"]["id"])):
+        if item["pinnedDays"]:
+            options = [item["pinnedDays"]]
+        else:
+            options = [spread(item["start"], offset) for offset in range(7)]
         days = min(options, key=lambda d: (clashes(item, d), recovery_shortfall(item, d), load(item, d)))
         if clashes(item, days):
-            warnings.append(f"{item['product']['name']}: 겹침을 피할 요일이 없어 겹치는 날이 있습니다. 횟수를 줄이세요.")
+            hint = "정한 요일을 바꿔 보세요." if item["pinnedDays"] else "횟수를 줄이세요."
+            warnings.append(f"{item['product']['name']}: 겹침을 피할 요일이 없어 겹치는 날이 있습니다. {hint}")
         item["days"] = days
         for day in days:
             for slot in item["slots"]:
@@ -316,4 +327,4 @@ def public_usage(item):
             "keyActives": active_list(product),
             "effects": effects_of(product), "slots": item["slots"], "days": [DAYS[d] for d in item["days"]],
             "startPerWeek": item["start"], "targetPerWeek": item["target"], "ramp": ramp, "notes": item["notes"],
-            "suggested": item["suggested"], "custom": item["custom"]}
+            "suggested": item["suggested"], "custom": item["custom"], "pinnedDays": bool(item["pinnedDays"])}

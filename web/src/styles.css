@@ -389,7 +389,6 @@ button:disabled { opacity: 0.55; cursor: default; }
 .fact.warn { background: var(--avoid-soft); color: var(--avoid); }
 
 /* ---- 내 루틴 만들기(#routine). 보드와 같은 색과 부품을 쓴다. 이 화면만 세로로 스크롤한다 ---- */
-.routine { width: 100%; max-width: 1240px; margin: 0 auto; padding-bottom: 20px; }
 button:disabled { opacity: 0.45; cursor: default; }
 .catalog-row.pick { justify-content: flex-start; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
 .catalog-row.pick:hover { border-color: var(--olive); }
@@ -438,3 +437,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; }
 }
+/* 제품을 쓰는 때와 요일 정하기 */
+.usage-picker { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--sunken) 55%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.usage-rec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.usage-rec-label { font: 700 10.5px/1 var(--font); padding: 3px 8px; border-radius: 999px; background: var(--moon-soft); color: var(--moon-ink); }
+.usage-rec-on { color: var(--recovery); font-weight: 700; }
+.usage-reason { flex-basis: 100%; margin: 0; color: var(--muted); }
+.usage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.usage-label { width: 34px; font-size: 12.5px; color: var(--muted); }
+.usage-row button.small.day { min-width: 34px; padding: 5px 0; text-align: center; }
+.usage-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

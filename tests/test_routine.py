@@ -146,6 +146,74 @@ class ParseReplyTest(unittest.TestCase):
                 self.parse(reply)
 
 
+class ParseNotesTest(unittest.TestCase):
+    SCHEDULE = [{"productId": 1, "days": [1, 5]}, {"productId": 2, "days": [0, 2, 4]}]   # 1번: 화·토, 2번: 월·수·금
+
+    def parse(self, notes):
+        return routine.parse_notes({"scheduleNotes": notes}, self.SCHEDULE)
+
+    def test_only_chosen_products_and_clean_text(self):
+        notes = self.parse([
+            {"productId": 1, "reason": "가\n나  " + "다" * 500}, {"productId": 2, "reason": ""}, {"productId": 3, "reason": "고르지 않음"},
+            {"productId": True, "reason": "불리언"}, {"productId": "1", "reason": "글자"}, {"productId": 1, "reason": "중복은 무시"}, None])
+        self.assertEqual(list(notes), [1])
+        self.assertNotIn("\n", notes[1])
+        self.assertLessEqual(len(notes[1]), routine.TEXT_LIMIT)
+
+    def test_weekday_numbers_in_text_are_rejected(self):
+        for bad in ("일·금요일이 아닌 0·4일 저녁 사용 일정입니다.", "요일 3에 씁니다.", "0, 4일에 써요", "4번 요일에 써요"):
+            with self.subTest(text=bad):
+                self.assertEqual(self.parse([{"productId": 1, "reason": bad}]), {})
+
+    def test_weekday_names_must_match_the_schedule(self):
+        self.assertEqual(self.parse([{"productId": 1, "reason": "화요일과 토요일 저녁에 써요."}]), {1: "화요일과 토요일 저녁에 써요."})
+        self.assertEqual(self.parse([{"productId": 1, "reason": "일요일 저녁에 써요."}]), {})        # 배치에 없는 요일
+        self.assertEqual(self.parse([{"productId": 1, "reason": "화·토에 써요. 햇빛에 약해요."}]), {1: "화·토에 써요. 햇빛에 약해요."})
+        self.assertEqual(self.parse([{"productId": 2, "reason": "월요일, 수요일, 금요일에 써요."}]), {2: "월요일, 수요일, 금요일에 써요."})
+
+    def test_ordinary_numbers_are_not_mistaken_for_days(self):
+        ok = "주 2회, 0.1% 농도라 처음 2주는 조심해요."
+        self.assertEqual(self.parse([{"productId": 1, "reason": ok}]), {1: ok})
+
+    def test_garbage_shapes_do_not_raise(self):
+        for reply in ({}, {"scheduleNotes": "x"}, {"scheduleNotes": 5}, {"scheduleNotes": [None, 3, {"productId": None}]}):
+            self.assertEqual(routine.parse_notes(reply, self.SCHEDULE), {})
+
+
+class UnlistedPeelTest(unittest.TestCase):
+    def usage(self, name, families=(), days=7, category="treatment"):
+        return {"id": 1, "name": name, "category": category, "families": list(families), "irritation": 0, "slots": ["AM", "PM"],
+                "days": ["월", "화", "수", "목", "금", "토", "일"][:days]}
+
+    def test_peel_without_actives_used_daily_is_caught(self):
+        self.assertTrue(routine.is_unlisted_peel(self.usage("입소문 녹차 필링젤")))
+        self.assertTrue(routine.is_unlisted_peel(self.usage("바디 스크럽", category="cleanser")))
+
+    def test_not_caught_when_it_has_actives_or_is_not_daily_or_not_a_peel(self):
+        self.assertFalse(routine.is_unlisted_peel(self.usage("아하 필링젤", families=["AHA"])))        # 활성 성분이 있으면 계획기가 이미 다룬다
+        self.assertFalse(routine.is_unlisted_peel(self.usage("녹차 필링젤", days=2)))                  # 이미 매일이 아니다
+        self.assertFalse(routine.is_unlisted_peel(self.usage("히알루론산 앰플")))                       # 각질 제품이 아니다
+        self.assertFalse(routine.is_unlisted_peel(self.usage("각질 토너", category="toner")))          # 종류가 다르다
+
+    def test_recommended_schedule_reduces_it_to_two_evenings(self):
+        plan = {"usage": [{**self.usage("입소문 녹차 필링젤"), "id": 7, "slots": ["AM", "PM"]},
+                          {**self.usage("순한 크림", category="moisturizer"), "id": 8}]}
+        with mock.patch.object(routine.planner, "make_plan", return_value=plan):
+            out = {u["productId"]: u for u in routine.recommended_schedule(None, [7, 8], "oily")}
+        self.assertEqual((out[7]["slots"], out[7]["perWeek"]), (["PM"], 2))
+        self.assertIn("매일 쓰지 않고", out[7]["ruleReason"])
+        self.assertEqual((out[8]["slots"], out[8]["perWeek"]), (["AM", "PM"], 7))                      # 다른 제품은 그대로
+
+
+class RuleReasonTest(unittest.TestCase):
+    def test_reason_matches_the_kind_of_product(self):
+        base = {"slots": ["PM"], "days": [0, 3], "families": ["레티노이드"], "irritation": 3}
+        self.assertIn("자극이 센", routine.rule_reason(base))
+        self.assertIn("저녁", routine.rule_reason(base))
+        self.assertIn("매일", routine.rule_reason({**base, "families": [], "irritation": 0, "days": list(range(7)), "slots": ["AM", "PM"]}))
+        self.assertIn("아침", routine.rule_reason({**base, "slots": ["AM"], "irritation": 1, "families": ["비타민C"]}))
+
+
 class MergeAndFallbackTest(unittest.TestCase):
     def test_same_pair_uses_stronger_severity_and_marks_both(self):
         rule = [{"productIds": [1, 2], "severity": "caution", "ingredients": ["레티노이드", "AHA"], "message": "규칙", "source": "rule"}]
@@ -187,12 +255,18 @@ class SuggestFlowTest(unittest.TestCase):
             mock.patch.object(routine.db, "concerns", return_value=concerns),
             mock.patch.object(routine.db, "products", return_value=catalog),
             mock.patch.object(routine.db, "conflict_rules", return_value=RULES),
+            mock.patch.object(routine, "recommended_schedule", side_effect=self.fake_schedule),
         ]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
         self.conn = mock.Mock()
         self.conn.execute.return_value = [{"name": "레티놀"}, {"name": "나이아신아마이드"}]
+
+    @staticmethod
+    def fake_schedule(conn, ids, skin_type):
+        """계획기 대신: 고른 제품마다 저녁 주 2회(월·목)."""
+        return [{"productId": i, "slots": ["PM"], "days": [0, 3], "perWeek": 2, "ruleReason": f"규칙 설명 {i}"} for i in ids]
 
     def run_suggest(self, ask, steps=None, **kw):
         return routine.suggest(self.conn, "oily", kw.get("concerns", ["acne"]), kw.get("ingredients", ["레티놀"]),
@@ -245,6 +319,43 @@ class SuggestFlowTest(unittest.TestCase):
             result = self.run_suggest(lambda s, u: called.append(1) or {})
         self.assertEqual((result["source"], called), ("rules", []))
         self.assertIn("AI 연결 정보", result["note"])
+
+    def test_schedule_uses_ai_reason_and_rule_placement(self):
+        result = self.run_suggest(lambda s, u: {"recommendations": [], "warnings": [], "scheduleNotes": [
+            {"productId": 1, "reason": "레티놀은 햇빛에 약해 저녁에 써요."}, {"productId": 999, "reason": "고르지 않은 제품"}]})
+        by = {u["productId"]: u for u in result["schedule"]}
+        self.assertEqual(set(by), {1, 2})                                          # 고른 제품만
+        self.assertEqual(by[1]["reason"], "레티놀은 햇빛에 약해 저녁에 써요.")      # AI 이유
+        self.assertEqual(by[2]["reason"], "규칙 설명 2")                           # AI가 안 썼으면 규칙 설명
+        self.assertEqual((by[1]["slots"], by[1]["days"]), (["PM"], [0, 3]))        # 배치는 규칙이 정한 그대로
+
+    def test_ai_cannot_change_the_placement(self):
+        result = self.run_suggest(lambda s, u: {"recommendations": [], "warnings": [], "scheduleNotes": [
+            {"productId": 1, "reason": "x", "slots": ["AM"], "days": [1, 2, 3, 4, 5, 6]}]})
+        one = next(u for u in result["schedule"] if u["productId"] == 1)
+        self.assertEqual((one["slots"], one["days"]), (["PM"], [0, 3]))
+
+    def test_schedule_is_still_given_when_ai_fails(self):
+        def boom(system, user):
+            raise llm.LLMError("AI 서버에 연결하지 못했습니다.")
+        result = self.run_suggest(boom)
+        self.assertEqual(result["source"], "rules")
+        self.assertEqual({u["productId"]: u["reason"] for u in result["schedule"]}, {1: "규칙 설명 1", 2: "규칙 설명 2"})
+
+    def test_prompt_carries_the_rule_schedule(self):
+        seen = []
+        self.run_suggest(lambda s, u: seen.append(u) or {"recommendations": [], "warnings": []})
+        data = json.loads(seen[0])
+        # 바르는 순서(토너 2번 → 세럼 1번)대로 들어간다
+        self.assertEqual([x["productId"] for x in data["schedule"]], [2, 1])
+        self.assertEqual(data["schedule"][0]["weekdays"], ["월", "목"])      # 숫자가 아니라 요일 이름
+        self.assertEqual(data["schedule"][0]["when"], "저녁")
+        self.assertNotIn("days", data["schedule"][0])
+
+    def test_no_chosen_products_means_no_schedule(self):
+        with mock.patch.object(routine, "recommended_schedule", return_value=[]):
+            result = self.run_suggest(lambda s, u: {"recommendations": [], "warnings": []}, steps={}, ingredients=["레티놀"])
+        self.assertEqual(result["schedule"], [])
 
     def test_call_limit_per_minute(self):
         for _ in range(routine.CALLS_PER_MINUTE):

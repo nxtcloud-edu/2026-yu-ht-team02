@@ -1,6 +1,7 @@
 // 루틴 만들기 ③: 세안부터 단계마다 제품을 카탈로그에서 고른다. 한 단계를 채우면 비어 있는 다른 단계에 추천 제품이 뜬다.
 import { useState } from "react";
 import ProductRegister from "./ProductRegister.jsx";
+import UsagePicker from "./UsagePicker.jsx";
 import { ROUTINE_STEPS, productFacts, productLabel, searchProducts } from "./labels.js";
 function Thumb({ photo }) {
   return photo
@@ -54,9 +55,10 @@ function Picker({ step, products, onPick, onRegistered, onClose }) {
     </div>
   );
 }
-export default function RoutineSteps({ products, steps, onSet, onRegistered, suggestion, loading }) {
+export default function RoutineSteps({ products, steps, overrides, onSet, onRegistered, onUsage, suggestion, loading }) {
   const [open, setOpen] = useState(null);   // 제품 고르기를 펼친 단계
   const byStep = new Map((suggestion?.steps || []).map((s) => [s.step, s]));
+  const schedule = new Map((suggestion?.schedule || []).map((u) => [u.productId, u]));   // 제품별 추천 때·요일
   const byId = new Map(products.map((p) => [p.id, p]));
   return (
     <ol className="route-steps">
@@ -77,6 +79,12 @@ export default function RoutineSteps({ products, steps, onSet, onRegistered, sug
                     onClick={() => setOpen(open === step.code ? null : step.code)}>제품 고르기</button>}
             </div>
             {chosen && <ProductRow product={chosen} />}
+            {chosen && (
+              <UsagePicker choice={overrides[chosen.id]} recommended={schedule.get(chosen.id)}
+                onToggle={(field, value) => onUsage(chosen.id, "toggle", field, value)}
+                onApply={() => onUsage(chosen.id, "apply", schedule.get(chosen.id))}
+                onClear={() => onUsage(chosen.id, "clear")} />
+            )}
             {!chosen && open === step.code && (
               <Picker step={step} products={products} onClose={() => setOpen(null)}
                 onPick={(id) => { onSet(step.code, id); setOpen(null); }}

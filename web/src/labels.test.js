@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, ROUTINE_STEPS, SLIDE_COUNT, cleanSteps, groupIngredients, migrateOwned, ingredientBlurb, slideAt, slideIndex, stepSlide } from "./labels.js";
+import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, ROUTINE_STEPS, SLIDE_COUNT, applyRecommendation, cleanOverrides, cleanSteps, groupIngredients, matchesRecommendation, migrateOwned, overridesForServer, toggleChoice, whenText, WEEKDAYS, ingredientBlurb, slideAt, slideIndex, stepSlide } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -115,4 +115,46 @@ test("예전에 저장한 내 화장품은 종류별로 한 개씩 단계로 옮
   assert.deepEqual(migrateOwned([], products), {});
   assert.deepEqual(migrateOwned(undefined, products), {});
   assert.deepEqual(migrateOwned("x", products), {});
+});
+test("요일은 월부터 일까지 일곱 개이고 때와 요일을 글로 읽는다", () => {
+  assert.deepEqual(WEEKDAYS, ["월", "화", "수", "목", "금", "토", "일"]);
+  assert.equal(whenText(["PM"], [0, 4]), "저녁 · 월·금");
+  assert.equal(whenText(["AM", "PM"], [0, 1, 2, 3, 4, 5, 6]), "아침·저녁 · 매일");
+  assert.equal(whenText(["AM"], undefined), "아침");
+  assert.equal(whenText(undefined, [2]), "수");
+  assert.equal(whenText(undefined, undefined), "");
+});
+test("때와 요일 칸은 켜고 끄고, 칸이 모두 비면 지정이 사라지며, 요일은 정렬된다", () => {
+  let o = toggleChoice({}, 7, "days", 4);
+  o = toggleChoice(o, 7, "days", 0);
+  assert.deepEqual(o, { 7: { days: [0, 4] } });
+  o = toggleChoice(o, 7, "slots", "PM");
+  assert.deepEqual(o[7], { days: [0, 4], slots: ["PM"] });
+  o = toggleChoice(o, 7, "days", 0);
+  o = toggleChoice(o, 7, "days", 4);
+  assert.deepEqual(o, { 7: { slots: ["PM"] } });          // 요일 칸만 비면 그 칸은 자동
+  assert.deepEqual(toggleChoice(o, 7, "slots", "PM"), {});   // 둘 다 비면 제품 지정이 사라짐
+  assert.deepEqual(toggleChoice({ 1: { days: [2] } }, 7, "days", 3), { 1: { days: [2] }, 7: { days: [3] } });   // 다른 제품은 그대로
+});
+test("저장한 지정은 지금 고른 제품의 올바른 값만 남긴다", () => {
+  const steps = { toner: 5, serum: 6 };
+  const saved = { 5: { slots: ["PM", "XX", "PM"], days: [4, 0, 0, 9, -1, "1"] }, 6: { days: [] }, 7: { days: [1] }, 8: null, 5.5: { days: [1] } };
+  assert.deepEqual(cleanOverrides(saved, steps), { 5: { slots: ["PM"], days: [0, 4] } });   // 6은 비어서, 7은 고르지 않아서, 8은 값이 없어서 빠짐
+  assert.deepEqual(cleanOverrides(undefined, steps), {});
+  assert.deepEqual(cleanOverrides("x", steps), {});
+});
+test("서버에는 비어 있지 않은 지정만 보낸다", () => {
+  assert.deepEqual(overridesForServer({ 1: { days: [0] }, 2: {}, 3: { slots: [] } }), { 1: { days: [0] } });
+  assert.deepEqual(overridesForServer(undefined), {});
+});
+test("추천을 지정으로 적용하고, 같은지 비교한다(원본은 바꾸지 않는다)", () => {
+  const item = { productId: 9, slots: ["PM"], days: [1, 5], perWeek: 2 };
+  const before = { 1: { days: [3] } };
+  const after = applyRecommendation(before, item);
+  assert.deepEqual(after, { 1: { days: [3] }, 9: { slots: ["PM"], days: [1, 5] } });
+  assert.deepEqual(before, { 1: { days: [3] } });
+  item.days.push(6); assert.deepEqual(after[9].days, [1, 5]);   // 복사본이라 추천을 고쳐도 지정이 따라 바뀌지 않는다
+  assert.equal(matchesRecommendation({ slots: ["PM"], days: [1, 5] }, { slots: ["PM"], days: [1, 5] }), true);
+  assert.equal(matchesRecommendation({ slots: ["AM"], days: [1, 5] }, { slots: ["PM"], days: [1, 5] }), false);
+  assert.equal(matchesRecommendation(undefined, { slots: ["PM"], days: [1] }), false);
 });

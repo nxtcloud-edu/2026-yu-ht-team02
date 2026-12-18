@@ -3,6 +3,7 @@
 // 제품을 하나 이상 고르거나 성분을 고르면 서버(/api/routine/suggest)에 물어 비어 있는 단계의 추천과 주의 조합을 받는다.
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
+import { applyRecommendation, toggleChoice } from "./labels.js";
 import RoutineSteps from "./RoutineSteps.jsx";
 import RoutineWarnings from "./RoutineWarnings.jsx";
 import WeekGuide from "./WeekGuide.jsx";
@@ -13,9 +14,11 @@ export default function RoutineSection({ catalog, skinType, concerns, routine, p
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const { ingredients: picked, steps } = routine;
+  const overrides = routine.overrides || {};
   const chosenCount = Object.keys(steps).length;
   const ask = chosenCount > 0 || picked.length > 0;
   // 입력이 바뀌면 잠시 뒤 다시 묻는다. 늦게 온 옛 응답은 버린다.
+  // 제품마다 정한 때·요일(overrides)은 한 주 보드에만 쓰이고 추천 계산에는 쓰이지 않으므로 키에 넣지 않는다(눌러도 AI를 다시 부르지 않는다).
   const key = JSON.stringify([skinType, concerns, picked, steps]);
   const latest = useRef(0);
   useEffect(() => {
@@ -35,6 +38,14 @@ export default function RoutineSection({ catalog, skinType, concerns, routine, p
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [key]);
+  // 제품의 때·요일 지정: 칸 켜고 끄기(toggle), 추천 적용(apply), 자동으로 되돌리기(clear)
+  const setUsage = (productId, action, a, b) => {
+    let next = overrides;
+    if (action === "toggle") next = toggleChoice(overrides, productId, a, b);
+    else if (action === "apply") next = applyRecommendation(overrides, a);
+    else { next = { ...overrides }; delete next[productId]; }
+    onRoutine({ ...routine, overrides: next });
+  };
   const setStep = (code, id) => {
     const next = { ...steps };
     if (id == null) delete next[code]; else next[code] = id;
@@ -54,7 +65,7 @@ export default function RoutineSection({ catalog, skinType, concerns, routine, p
       <p className="muted small">세안부터 한 단계씩 제품을 넣어 보세요. 하나를 고르면 비어 있는 단계에 어울리는 제품을 추천해요. 고른 제품은 한 주 보드에 바로 반영돼요.</p>
       {notice && <p className="notice ok" role="status">{notice}</p>}
       <h3 className="first">① 단계별 제품</h3>
-      <RoutineSteps products={catalog.products} steps={steps} onSet={setStep} onRegistered={registered}
+      <RoutineSteps products={catalog.products} steps={steps} overrides={overrides} onUsage={setUsage} onSet={setStep} onRegistered={registered}
         suggestion={suggestion} loading={loading} />
       <RoutineWarnings warnings={suggestion?.warnings || []} products={catalog.products} suggestion={suggestion}
         loading={loading} error={error} />

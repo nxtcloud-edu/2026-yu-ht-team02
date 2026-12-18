@@ -76,6 +76,48 @@ export function groupIngredients(ingredients, myConcerns) {
   const others = ingredients.filter((i) => !related.includes(i) && (i.effects.length || i.concerns.length));
   return { related, others };
 }
+// ---- 요일·낮밤 지정 ----
+// 제품마다 사용자가 정한 때(slots: AM·PM)와 요일(days: 0=월 ~ 6=일)을 routine.overrides[제품 번호]에 둔다. 비어 있는 칸은 "자동"이다.
+export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+// 저장해 둔 지정 가운데 지금 단계에 들어 있는 제품의 것만, 값이 올바른 것만 남긴다.
+export function cleanOverrides(overrides, steps) {
+  const chosen = new Set(Object.values(steps || {}));
+  const out = {};
+  for (const [id, value] of Object.entries(overrides && typeof overrides === "object" ? overrides : {})) {
+    if (!chosen.has(Number(id)) || !value || typeof value !== "object") continue;
+    const slots = ["AM", "PM"].filter((s) => Array.isArray(value.slots) && value.slots.includes(s));
+    const days = [...new Set((Array.isArray(value.days) ? value.days : []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+    if (slots.length || days.length) out[id] = { ...(slots.length && { slots }), ...(days.length && { days }) };
+  }
+  return out;
+}
+// 서버(/api/plan)에 보낼 꼴. 비어 있는 지정은 보내지 않는다.
+export const overridesForServer = (overrides) =>
+  Object.fromEntries(Object.entries(overrides || {}).filter(([, v]) => v && (v.slots?.length || v.days?.length)));
+// 한 제품의 때나 요일 칸 하나를 켜고 끈다. 마지막 칸을 끄면 그 칸은 자동으로 돌아가고, 둘 다 비면 제품의 지정이 사라진다.
+export function toggleChoice(overrides, productId, field, value) {
+  const now = overrides[productId] || {};
+  const list = now[field] || [];
+  const next = list.includes(value) ? list.filter((x) => x !== value) : [...list, value].sort();
+  const merged = { ...now, [field]: next };
+  if (!next.length) delete merged[field];
+  const rest = { ...overrides };
+  if (Object.keys(merged).length) rest[productId] = merged; else delete rest[productId];
+  return rest;
+}
+// 추천(schedule 항목)을 그 제품의 지정으로 적용한다.
+export const applyRecommendation = (overrides, item) => ({ ...overrides, [item.productId]: { slots: [...item.slots], days: [...item.days] } });
+// 지정이 추천과 같은지(같으면 "추천대로"로 보인다).
+export function matchesRecommendation(choice, item) {
+  const same = (a = [], b = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+  return Boolean(choice) && same(choice.slots, item.slots) && same(choice.days, item.days);
+}
+// 때와 요일을 사람이 읽는 글로: "저녁 · 월·금".
+export function whenText(slots, days) {
+  const time = !slots?.length ? "" : slots.length === 2 ? "아침·저녁" : slots[0] === "AM" ? "아침" : "저녁";
+  const week = !days?.length ? "" : days.length === 7 ? "매일" : days.map((d) => WEEKDAYS[d]).join("·");
+  return [time, week].filter(Boolean).join(" · ");
+}
 // 예전 화면은 "내 화장품"을 번호 목록(owned)으로 저장했다. 이제는 단계(종류)마다 하나라서, 종류별로 먼저 나온 한 개씩만 옮긴다.
 // 카탈로그에 없는 번호는 뺀다.
 export function migrateOwned(owned, products) {

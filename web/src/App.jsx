@@ -14,7 +14,7 @@ import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
 import WeekBoard from "./WeekBoard.jsx";
-import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanSteps, migrateOwned, slideIndex, stepSlide } from "./labels.js";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanOverrides, cleanSteps, migrateOwned, overridesForServer, slideIndex, stepSlide } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
@@ -32,13 +32,16 @@ function loadSaved() {
 // 예전 화면은 "내 화장품"을 따로 저장했다(owned). 단계별 제품이 아직 없으면 그것을 종류별로 한 개씩 옮겨 보드가 비지 않게 한다.
 function cleanChoice(saved, { skinTypes, concerns, products }) {
   const concernCodes = new Set(concerns.map((c) => c.code));
-  const steps = cleanSteps(saved.routine?.steps, products);
+  let steps = cleanSteps(saved.routine?.steps, products);
+  if (!Object.keys(steps).length && saved.owned) steps = migrateOwned(saved.owned, products);
   return {
     skinType: skinTypes.some((t) => t.code === saved.skinType) ? saved.skinType : skinTypes[0].code,
     concerns: (saved.concerns || []).filter((c) => concernCodes.has(c)),
     // 루틴 만들기: 고른 성분 이름과 단계별 제품(지금 DB의 제품이고 단계가 맞는 것만)
     routine: { ingredients: (saved.routine?.ingredients || []).filter((n) => typeof n === "string").slice(0, 20),
-               steps: Object.keys(steps).length || !saved.owned ? steps : migrateOwned(saved.owned, products) },
+               steps,
+               // 제품마다 사용자가 정한 때와 요일. 지금 고른 제품의 것만 남긴다.
+               overrides: cleanOverrides(saved.routine?.overrides, steps) },
   };
 }
 function now() {
@@ -82,7 +85,8 @@ export default function App() {
 
   // 고른 제품이나 피부 타입이 바뀌면 한 주 루틴을 다시 받는다. 늦게 온 옛 응답은 버린다.
   const stepIds = choice ? Object.values(choice.routine.steps) : [];
-  const stepKey = JSON.stringify(stepIds);
+  const sent = choice ? overridesForServer(choice.routine.overrides) : {};
+  const stepKey = JSON.stringify([stepIds, sent]);
   useEffect(() => {
     if (!choice) return;
     if (!stepIds.length) {
@@ -91,7 +95,7 @@ export default function App() {
       return;
     }
     let current = true;
-    api("POST", "/api/plan", { productIds: stepIds, skinType: choice.skinType })
+    api("POST", "/api/plan", { productIds: stepIds, skinType: choice.skinType, overrides: sent })
       .then((result) => { if (current) { setPlan(result); setPlanError(""); } })
       .catch((error) => { if (current) { setPlan(null); setPlanError(error.message); } });
     return () => { current = false; };
@@ -99,7 +103,8 @@ export default function App() {
   const update = (fields) => setChoice((c) => ({ ...c, ...fields }));
   const toggleConcern = (code) => setChoice((c) => ({
     ...c, concerns: c.concerns.includes(code) ? c.concerns.filter((x) => x !== code) : [...c.concerns, code] }));
-  const setRoutine = (routine) => update({ routine });
+  // 단계의 제품을 빼거나 바꾸면 그 제품에 정해 둔 때·요일도 함께 지운다(서버가 고르지 않은 제품의 지정을 거절한다).
+  const setRoutine = (routine) => update({ routine: { ...routine, overrides: cleanOverrides(routine.overrides, routine.steps) } });
   const toggleIngredient = (name) => setChoice((c) => {
     const have = c.routine.ingredients;
     return { ...c, routine: { ...c.routine, ingredients: have.includes(name) ? have.filter((n) => n !== name) : [...have, name] } };
