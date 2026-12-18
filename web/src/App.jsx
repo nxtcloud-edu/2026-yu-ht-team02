@@ -59,6 +59,7 @@ export default function App() {
   const [panel, setPanel] = useState(null);          // 열린 메뉴 팝업(PANELS의 key)
   const [detail, setDetail] = useState(null);        // 열린 칸 팝업 {day, slot}
   const board = useRef(null);
+  const target = useRef(null);   // 화살표로 마지막에 가려던 열 {day, slot}. 도착하거나 직접 스크롤하면 비운다.
 
   useEffect(() => {
     Promise.all([api("GET", "/api/skin-types"), api("GET", "/api/concerns"), api("GET", "/api/products")])
@@ -123,14 +124,22 @@ export default function App() {
     setCatalog((c) => ({ ...c, products: [...c.products, product] }));
     setOwned(product.id, true);
   };
-  const onFocus = useCallback((next) => setFocus(next), []);
+  const onUserScroll = useCallback(() => { target.current = null; }, []);
+  const onFocus = useCallback((next) => {
+    setFocus(next);
+    const t = target.current;
+    if (t && t.day === next.day && t.slot === next.slot) target.current = null;   // 목표에 도착
+  }, []);
   // 요일과 때(아침·저녁)를 골라 그 열을 보드 가운데로 옮긴다. 때를 안 주면 보고 있는 때 그대로 요일만 옮긴다.
   // 머리글은 보드가 스크롤되며 가운데에 오는 열을 따라 바뀐다.
-  const pickSlide = (day, slot = focus.slot) => board.current?.scrollToSlide(slideIndex({ day, slot }));
-  const stepSlideBy = (delta) => {
-    const next = stepSlide(focus, delta);
-    pickSlide(next.day, next.slot);
+  // 화살표를 빠르게 연달아 눌러도 한 칸씩 가도록, 마지막으로 가려던 열(target)을 기억해 그 열 기준으로 넘긴다.
+  // 목표 열에 도착하면 target을 비운다. 사용자가 보드를 직접 스크롤하면(onUserScroll) 그 위치를 새 기준으로 삼는다.
+  const goTo = (next) => {
+    target.current = next;
+    board.current?.scrollToSlide(slideIndex(next));
   };
+  const pickSlide = (day, slot = focus.slot) => goTo({ day, slot });
+  const stepSlideBy = (delta) => goTo(stepSlide(target.current || focus, delta));
   const owned = catalog && choice ? catalog.products.filter((p) => choice.owned.includes(p.id)) : [];
   const counts = {
     products: owned.length,
@@ -167,7 +176,7 @@ export default function App() {
         <div className="board-wrap">
           <span className="watermark" key={focus.day} aria-hidden="true">{DAY_CODES[focus.day]}</span>
           <WeekBoard ref={board} plan={plan} today={today} focusDay={focus.day} focusSlot={focus.slot}
-            onFocus={onFocus} onOpen={setDetail} />
+            onFocus={onFocus} onUserScroll={onUserScroll} onOpen={setDetail} />
         </div>
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
       </main>

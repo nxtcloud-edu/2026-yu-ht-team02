@@ -85,7 +85,7 @@ function Cell({ plan, day, slot, onOpen }) {
   );
 }
 
-const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, focusSlot, onFocus, onOpen }, ref) {
+const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, focusSlot, onFocus, onUserScroll, onOpen }, ref) {
   const scroller = useRef(null);
   const columns = useRef([]);
   const last = useRef({ day: -1, slot: "" });
@@ -126,14 +126,22 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, focusSl
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
+    // 사용자가 직접 밀거나 누르면(휠, 터치, 키보드) 화살표가 가려던 열은 잊고 지금 위치를 기준으로 삼는다.
+    const byUser = () => onUserScroll?.();
+    box.addEventListener("wheel", byUser, { passive: true });
+    box.addEventListener("touchstart", byUser, { passive: true });
+    box.addEventListener("keydown", byUser);
     box.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
+      box.removeEventListener("wheel", byUser);
+      box.removeEventListener("touchstart", byUser);
+      box.removeEventListener("keydown", byUser);
       box.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [onFocus, plan]);
+  }, [onFocus, onUserScroll, plan]);
   return (
     <div ref={scroller} className="board-scroll" tabIndex={0}
       aria-label="한 주 루틴 보드. 좌우로 요일별 아침과 저녁을 한 칸씩 넘겨 봅니다">
