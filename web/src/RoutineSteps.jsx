@@ -1,5 +1,6 @@
 // 루틴 만들기 ③: 세안부터 단계마다 제품을 카탈로그에서 고른다. 한 단계를 채우면 비어 있는 다른 단계에 추천 제품이 뜬다.
 import { useState } from "react";
+import ProductRegister from "./ProductRegister.jsx";
 import { ROUTINE_STEPS, productFacts, productLabel, searchProducts } from "./labels.js";
 function Thumb({ photo }) {
   return photo
@@ -20,11 +21,20 @@ function ProductRow({ product, action, children }) {
     </div>
   );
 }
-// 단계 하나의 제품 고르기. 검색어로 좁히고, 그 단계 제품만 보인다.
-function Picker({ category, products, onPick, onClose }) {
+// 단계 하나의 제품 고르기. 검색어로 좁히고, 그 단계 제품만 보인다. 찾는 제품이 없으면 그 자리에서 직접 등록한다.
+function Picker({ step, products, onPick, onRegistered, onClose }) {
   const [query, setQuery] = useState("");
-  const mine = products.filter((p) => p.category === category);
+  const [registering, setRegistering] = useState(false);
+  const mine = products.filter((p) => p.category === step.code);
   const found = searchProducts(mine, query).slice(0, 30);
+  if (registering) {
+    return (
+      <div className="step-picker">
+        <ProductRegister category={step.code} categoryName={step.name} onCancel={() => setRegistering(false)}
+          onRegistered={onRegistered} />
+      </div>
+    );
+  }
   return (
     <div className="step-picker">
       <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -37,11 +47,14 @@ function Picker({ category, products, onPick, onClose }) {
           </div>
         ))}
       </div>
-      <button type="button" className="small" onClick={onClose}>닫기</button>
+      <div className="picker-foot">
+        <button type="button" className="small" onClick={() => setRegistering(true)}>찾는 제품이 없나요? 직접 등록</button>
+        <button type="button" className="small" onClick={onClose}>닫기</button>
+      </div>
     </div>
   );
 }
-export default function RoutineSteps({ products, steps, onSet, suggestion, loading }) {
+export default function RoutineSteps({ products, steps, onSet, onRegistered, suggestion, loading }) {
   const [open, setOpen] = useState(null);   // 제품 고르기를 펼친 단계
   const byStep = new Map((suggestion?.steps || []).map((s) => [s.step, s]));
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -65,8 +78,12 @@ export default function RoutineSteps({ products, steps, onSet, suggestion, loadi
             </div>
             {chosen && <ProductRow product={chosen} />}
             {!chosen && open === step.code && (
-              <Picker category={step.code} products={products} onClose={() => setOpen(null)}
-                onPick={(id) => { onSet(step.code, id); setOpen(null); }} />
+              <Picker step={step} products={products} onClose={() => setOpen(null)}
+                onPick={(id) => { onSet(step.code, id); setOpen(null); }}
+                onRegistered={(product, unknown, existingId) => {
+                  onRegistered(step.code, product, unknown, existingId);   // 등록한(또는 이미 있던) 제품이 이 단계에 들어간다
+                  setOpen(null);
+                }} />
             )}
             {!chosen && loading && open !== step.code && <p className="muted small" aria-live="polite">추천 제품을 찾는 중이에요…</p>}
             {!chosen && !loading && picks.length > 0 && (

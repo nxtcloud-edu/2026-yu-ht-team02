@@ -1,4 +1,4 @@
-// 내 피부(팝업): 피부 타입(하나)과 피부 고민(여러 개).
+// 내 피부(모달): 피부 타입(하나)과 피부 고민(여러 개). 고른 고민은 필요 성분 모달에서 성분을 추리는 바탕이 된다.
 
 function Pill({ on, onClick, children }) {
   return (
@@ -19,7 +19,7 @@ export default function SkinSection({ skinTypes, concerns, skinType, myConcerns,
       {current && (
         <p className="muted">{current.description} · 자극이 센 성분을 쓸 때 회복 밤 주 {current.recoveryNights}회</p>
       )}
-      <h3>피부 고민 <span className="muted small">여러 개 고를 수 있습니다</span></h3>
+      <h3>피부 고민 <span className="muted small">여러 개 고를 수 있어요</span></h3>
       <div className="pills" role="group" aria-label="피부 고민">
         {concerns.map((c) => (
           <Pill key={c.code} on={myConcerns.includes(c.code)} onClick={() => onToggleConcern(c.code)}>{c.name}</Pill>

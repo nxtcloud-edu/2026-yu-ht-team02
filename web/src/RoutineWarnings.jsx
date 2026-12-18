@@ -1,4 +1,4 @@
-// 루틴 만들기 ④: 고른 제품끼리 함께 쓰면 위험하거나 주의할 성분 조합. AI와 규칙(DB)이 함께 알려 준다.
+// 루틴 만들기 ②: 고른 제품끼리 함께 쓰면 위험하거나 주의할 성분 조합. AI와 규칙(DB)이 함께 알려 준다.
 import { SEVERITY, productLabel } from "./labels.js";
 const SOURCES = { ai: "AI 판단", rule: "DB 규칙", both: "AI·DB 규칙" };
 export default function RoutineWarnings({ warnings, products, suggestion, loading, error }) {
@@ -6,7 +6,7 @@ export default function RoutineWarnings({ warnings, products, suggestion, loadin
   const name = (id) => (byId.get(id) ? productLabel(byId.get(id)) : `제품 ${id}`);
   return (
     <section aria-label="위험한 성분 조합" aria-live="polite">
-      <h3>④ 같이 쓰면 안 되는 조합</h3>
+      <h3>② 같이 쓰면 안 되는 조합</h3>
       {error && <p className="notice avoid">추천을 불러오지 못했어요: {error}</p>}
       {suggestion?.note && <p className="notice caution">{suggestion.note}</p>}
       {loading && <p className="muted small">조합을 살펴보는 중이에요…</p>}

@@ -13,7 +13,7 @@ export default function DayDetail({ plan, selected }) {
     <div aria-live="polite">
       <span className={`badge ${info.kind}`}>{KIND_NAMES[info.kind]}</span>
       {!plan && (
-        <p className="muted">왼쪽 '내 피부'와 '내 화장품'에서 피부 타입과 쓰는 화장품을 고르면 보드가 채워집니다.</p>
+        <p className="muted">왼쪽 '루틴 만들기'에서 세안부터 단계별 제품을 고르면 보드가 채워집니다.</p>
       )}
       {plan && info.kind === "recovery" && <p className="note recovery">{plan.recovery.advice}</p>}
       {plan && info.steps.length === 0 && <p className="muted">이때 쓰는 제품이 없습니다.</p>}

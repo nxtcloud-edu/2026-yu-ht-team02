@@ -1,4 +1,5 @@
-// 루틴 만들기 ①②: 피부 고민을 고르고, 필요한 성분을 DB의 성분 가운데서 고른다. 성분마다 "...에 좋아요" 설명이 붙는다.
+// 필요 성분(모달): 내 피부에서 고른 고민에 필요한 성분을 DB의 성분 가운데서 고른다. 성분마다 "...에 좋아요" 설명이 붙는다.
+// 고른 성분은 루틴 만들기에서 제품을 추천할 때 쓴다.
 import { groupIngredients, ingredientBlurb } from "./labels.js";
 function IngredientCard({ ingredient, on, myConcerns, onToggle }) {
   const { title, detail } = ingredientBlurb(ingredient, myConcerns);
@@ -10,27 +11,32 @@ function IngredientCard({ ingredient, on, myConcerns, onToggle }) {
     </button>
   );
 }
-export default function RoutineNeeds({ concerns, myConcerns, onToggleConcern, ingredients, picked, onToggleIngredient, onPickRelated }) {
+export default function RoutineNeeds({ concerns, myConcerns, ingredients, error, picked, onToggleIngredient, onPickRelated, onClear, onOpenSkin }) {
   const { related, others } = groupIngredients(ingredients, myConcerns);
+  const names = concerns.filter((c) => myConcerns.includes(c.code)).map((c) => c.name);
   const card = (i) => (
     <IngredientCard key={i.name} ingredient={i} on={picked.includes(i.name)} myConcerns={myConcerns} onToggle={onToggleIngredient} />
   );
   return (
-    <>
-      <h3 className="first">① 피부 고민 <span className="muted small">여러 개 고를 수 있어요</span></h3>
-      <div className="pills" role="group" aria-label="피부 고민">
-        {concerns.map((c) => (
-          <button key={c.code} type="button" className={`pill${myConcerns.includes(c.code) ? " on" : ""}`}
-            aria-pressed={myConcerns.includes(c.code)} onClick={() => onToggleConcern(c.code)}>{c.name}</button>
-        ))}
-      </div>
-      <h3>② 필요한 성분 <span className="muted small">{picked.length}개 골랐어요</span></h3>
-      {myConcerns.length === 0 && <p className="muted small">고민을 고르면 그 고민에 필요한 성분이 먼저 보여요. 아래에서 다른 성분도 고를 수 있어요.</p>}
+    <div className="panel">
+      {error && <p className="notice avoid">성분을 불러오지 못했어요: {error}</p>}
+      {myConcerns.length === 0 ? (
+        <div className="notice info">
+          <b>피부 고민을 먼저 골라 주세요</b>
+          <div>고민을 고르면 그 고민에 필요한 성분이 먼저 보여요. 아래에서 다른 성분을 직접 고를 수도 있어요.</div>
+          <button type="button" className="small" onClick={onOpenSkin}>내 피부에서 고민 고르기</button>
+        </div>
+      ) : (
+        <p className="muted small">고른 고민: <b>{names.join(", ")}</b> · 성분 {picked.length}개를 골랐어요</p>
+      )}
       {related.length > 0 && (
         <>
           <div className="panel-head">
-            <span className="muted small">고른 고민에 필요한 성분</span>
-            <button type="button" className="small" onClick={() => onPickRelated(related.map((i) => i.name))}>모두 고르기</button>
+            <h3 className="first">고민에 필요한 성분</h3>
+            <span className="head-actions">
+              <button type="button" className="small" onClick={() => onPickRelated(related.map((i) => i.name))}>모두 고르기</button>
+              {picked.length > 0 && <button type="button" className="small" onClick={onClear}>선택 지우기</button>}
+            </span>
           </div>
           <div className="need-grid">{related.map(card)}</div>
         </>
@@ -41,6 +47,6 @@ export default function RoutineNeeds({ concerns, myConcerns, onToggleConcern, in
           <div className="need-grid">{others.map(card)}</div>
         </details>
       )}
-    </>
+    </div>
   );
 }

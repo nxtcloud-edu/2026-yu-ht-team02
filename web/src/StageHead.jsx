@@ -44,12 +44,12 @@ export default function StageHead({ plan, focus, today, ownedCount, onPick, onSt
           </span>
         </h1>
         <p className="title-kind" key={`${focus.day}${focus.slot}${info.kind}`}>
-          {plan ? `${KIND_NAMES[info.kind]} · 제품 ${info.steps.length}개` : "왼쪽 메뉴에서 피부와 화장품을 고르면 한 주 루틴이 채워집니다"}
+          {plan ? `${KIND_NAMES[info.kind]} · 제품 ${info.steps.length}개` : "왼쪽에서 내 피부 → 필요 성분 → 루틴 만들기 순서로 고르면 한 주 루틴이 채워집니다"}
         </p>
       </div>
 
       <div className="stats" aria-label="한 주 요약">
-        <Stat label="내 화장품" value={ownedCount} />
+        <Stat label="고른 제품" value={ownedCount} />
         <Stat label="같은 날 금지" value={avoid} tone={avoid ? "avoid" : ""} />
         <Stat label="같은 때 주의" value={caution} tone={caution ? "caution" : ""} />
         <Stat label="회복 밤" value={plan?.recovery.days.length ?? 0} tone="recovery" />

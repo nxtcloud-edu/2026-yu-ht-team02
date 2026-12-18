@@ -1,22 +1,20 @@
 // Skinary 화면. 한 화면 안에 왼쪽 메뉴 버튼, 위 머리글, 가운데 한 주 루틴 보드가 있다.
-// 메뉴 버튼(내 피부, 내 화장품, 성분, 주의 조합, 추천)과 보드 칸은 팝업을 연다. 화면 전체는 스크롤하지 않고 보드만 좌우·상하로 스크롤한다.
-// 흐름: 피부 타입·고민·제품 목록을 읽는다 → 사용자가 고른다 → /api/plan으로 루틴, /api/recommendations로 추천을 받는다.
-// 고른 값은 이 브라우저(localStorage)에 남긴다.
+// 메뉴 버튼 세 개(내 피부, 필요 성분, 루틴 만들기)는 각각 따로 모달을 열고, 보드 칸은 그때의 자세한 루틴을 연다.
+// 흐름: 내 피부(타입·고민) → 필요 성분 → 루틴 만들기(세안부터 단계별 제품). 고른 단계별 제품이 곧 한 주 보드의 기준이다.
+// 화면 전체는 스크롤하지 않고 보드만 좌우로(칸이 길면 위아래로도) 스크롤한다. 고른 값은 이 브라우저(localStorage)에 남긴다.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import DayDetail from "./DayDetail.jsx";
-import IngredientsSection from "./IngredientsSection.jsx";
 import Popup from "./Popup.jsx";
 import { ProductNames } from "./ProductNames.jsx";
-import ProductsSection from "./ProductsSection.jsx";
-import RecommendSection from "./RecommendSection.jsx";
+import ModalNav from "./ModalNav.jsx";
+import RoutineNeeds from "./RoutineNeeds.jsx";
 import RoutineSection from "./RoutineSection.jsx";
-import RulesSection from "./RulesSection.jsx";
 import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
 import WeekBoard from "./WeekBoard.jsx";
-import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanSteps, slideIndex, stepSlide } from "./labels.js";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, cleanSteps, migrateOwned, slideIndex, stepSlide } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
@@ -31,49 +29,47 @@ function loadSaved() {
 }
 
 // 저장해 둔 선택 가운데 지금 DB에도 있는 것만 남긴다.
-function cleanChoice(saved, { skinTypes, concerns, sorts, products }) {
-  const productIds = new Set(products.map((p) => p.id));
+// 예전 화면은 "내 화장품"을 따로 저장했다(owned). 단계별 제품이 아직 없으면 그것을 종류별로 한 개씩 옮겨 보드가 비지 않게 한다.
+function cleanChoice(saved, { skinTypes, concerns, products }) {
   const concernCodes = new Set(concerns.map((c) => c.code));
+  const steps = cleanSteps(saved.routine?.steps, products);
   return {
     skinType: skinTypes.some((t) => t.code === saved.skinType) ? saved.skinType : skinTypes[0].code,
     concerns: (saved.concerns || []).filter((c) => concernCodes.has(c)),
-    owned: (saved.owned || []).filter((id) => productIds.has(id)),
-    sort: sorts.some((s) => s.code === saved.sort) ? saved.sort : sorts[0].code,
     // 루틴 만들기: 고른 성분 이름과 단계별 제품(지금 DB의 제품이고 단계가 맞는 것만)
     routine: { ingredients: (saved.routine?.ingredients || []).filter((n) => typeof n === "string").slice(0, 20),
-               steps: cleanSteps(saved.routine?.steps, products) },
+               steps: Object.keys(steps).length || !saved.owned ? steps : migrateOwned(saved.owned, products) },
   };
 }
-
 function now() {
   const date = new Date();
   return { day: (date.getDay() + 6) % 7, slot: date.getHours() < 15 ? "AM" : "PM" };
 }
 
 export default function App() {
-  const [catalog, setCatalog] = useState(null);      // {skinTypes, concerns, sorts, products}
+  const [catalog, setCatalog] = useState(null);      // {skinTypes, concerns, products}
   const [loadError, setLoadError] = useState("");
-  const [choice, setChoice] = useState(null);        // {skinType, concerns, owned, sort}
+  const [choice, setChoice] = useState(null);        // {skinType, concerns, routine: {ingredients, steps}}
   const [plan, setPlan] = useState(null);
   const [planError, setPlanError] = useState("");
-  const [recs, setRecs] = useState(null);
-  const [recsError, setRecsError] = useState("");
   const [today] = useState(() => now().day);
   const [focus, setFocus] = useState(now);           // 보드 가운데 온 요일과 보고 있는 때
-  const [panel, setPanel] = useState(null);          // 열린 메뉴 팝업(PANELS의 key)
+  const [panel, setPanel] = useState(null);          // 열린 모달(PANELS의 key). 한 번에 하나만 열린다
   const [detail, setDetail] = useState(null);        // 열린 칸 팝업 {day, slot}
+  const [ingredients, setIngredients] = useState([]);    // DB의 성분(필요 성분 모달에서 고른다)
+  const [ingredientError, setIngredientError] = useState("");
   const board = useRef(null);
   const target = useRef(null);   // 화살표로 마지막에 가려던 열 {day, slot}. 도착하거나 직접 스크롤하면 비운다.
 
   useEffect(() => {
     Promise.all([api("GET", "/api/skin-types"), api("GET", "/api/concerns"), api("GET", "/api/products")])
       .then(([types, concerns, products]) => {
-        const loaded = { skinTypes: types.skinTypes, concerns: concerns.concerns, sorts: concerns.sorts,
-                         products: products.products };
+        const loaded = { skinTypes: types.skinTypes, concerns: concerns.concerns, products: products.products };
         setCatalog(loaded);
         setChoice(cleanChoice(loadSaved(), loaded));
       })
       .catch((error) => setLoadError(error.message));
+    api("GET", "/api/ingredients").then((r) => setIngredients(r.ingredients)).catch((e) => setIngredientError(e.message));
   }, []);
 
   // 처음에는 오늘 요일을 보드 가운데에 둔다.
@@ -84,51 +80,35 @@ export default function App() {
     if (choice) localStorage.setItem(SAVED, JSON.stringify(choice));
   }, [choice]);
 
-  // 고른 제품이나 피부 타입이 바뀌면 루틴을 다시 받는다. 늦게 온 옛 응답은 버린다.
+  // 고른 제품이나 피부 타입이 바뀌면 한 주 루틴을 다시 받는다. 늦게 온 옛 응답은 버린다.
+  const stepIds = choice ? Object.values(choice.routine.steps) : [];
+  const stepKey = JSON.stringify(stepIds);
   useEffect(() => {
     if (!choice) return;
-    if (!choice.owned.length) {
+    if (!stepIds.length) {
       setPlan(null);
       setPlanError("");
       return;
     }
     let current = true;
-    api("POST", "/api/plan", { productIds: choice.owned, skinType: choice.skinType })
+    api("POST", "/api/plan", { productIds: stepIds, skinType: choice.skinType })
       .then((result) => { if (current) { setPlan(result); setPlanError(""); } })
       .catch((error) => { if (current) { setPlan(null); setPlanError(error.message); } });
     return () => { current = false; };
-  }, [choice?.owned, choice?.skinType]);
-
-  useEffect(() => {
-    if (!choice) return;
-    if (!choice.concerns.length) {
-      setRecs(null);
-      setRecsError("");
-      return;
-    }
-    let current = true;
-    const query = new URLSearchParams({ concerns: choice.concerns.join(","), sort: choice.sort });
-    api("GET", `/api/recommendations?${query}`)
-      .then((result) => { if (current) { setRecs(result); setRecsError(""); } })
-      .catch((error) => { if (current) { setRecs(null); setRecsError(error.message); } });
-    return () => { current = false; };
-  }, [choice?.concerns, choice?.sort]);
-
+  }, [stepKey, choice?.skinType]);
   const update = (fields) => setChoice((c) => ({ ...c, ...fields }));
-  const setOwned = (id, on) => setChoice((c) => ({
-    ...c, owned: on ? [...new Set([...c.owned, id])] : c.owned.filter((x) => x !== id) }));
-  const addOwned = (ids) => setChoice((c) => ({ ...c, owned: [...new Set([...c.owned, ...ids])] }));
   const toggleConcern = (code) => setChoice((c) => ({
     ...c, concerns: c.concerns.includes(code) ? c.concerns.filter((x) => x !== code) : [...c.concerns, code] }));
-  // 주의 조합 팝업의 "장벽 제품 추천 보기"는 그 고민을 고르고 추천 팝업으로 바꿔 연다.
-  const showConcern = (code) => {
-    setChoice((c) => (c.concerns.includes(code) ? c : { ...c, concerns: [...c.concerns, code] }));
-    setPanel("recommend");
-  };
-  const addRegistered = (product) => {
-    setCatalog((c) => ({ ...c, products: [...c.products, product] }));
-    setOwned(product.id, true);
-  };
+  const setRoutine = (routine) => update({ routine });
+  const toggleIngredient = (name) => setChoice((c) => {
+    const have = c.routine.ingredients;
+    return { ...c, routine: { ...c.routine, ingredients: have.includes(name) ? have.filter((n) => n !== name) : [...have, name] } };
+  });
+  const pickIngredients = (names) => setChoice((c) => ({
+    ...c, routine: { ...c.routine, ingredients: [...new Set([...c.routine.ingredients, ...names])] } }));
+  const clearIngredients = () => setChoice((c) => ({ ...c, routine: { ...c.routine, ingredients: [] } }));
+  // 직접 등록한 제품은 목록에 보태서 그 단계에서 고를 수 있게 한다.
+  const addRegistered = (product) => setCatalog((c) => ({ ...c, products: [...c.products, product] }));
   const onUserScroll = useCallback(() => { target.current = null; }, []);
   const onFocus = useCallback((next) => {
     setFocus(next);
@@ -145,42 +125,45 @@ export default function App() {
   };
   const pickSlide = (day, slot = focus.slot) => goTo({ day, slot });
   const stepSlideBy = (delta) => goTo(stepSlide(target.current || focus, delta));
-  const owned = catalog && choice ? catalog.products.filter((p) => choice.owned.includes(p.id)) : [];
+  const chosen = catalog && choice ? catalog.products.filter((p) => stepIds.includes(p.id)) : [];
   const counts = {
-    products: owned.length,
-    rules: plan ? plan.conflicts.length + plan.warnings.length : 0,
-    recommend: choice?.concerns.length || 0,
-    routine: Object.keys(choice?.routine?.steps || {}).length,
+    skin: choice?.concerns.length || 0,
+    needs: choice?.routine.ingredients.length || 0,
+    routine: stepIds.length,
   };
-  const current = PANELS.find((p) => p.key === panel);
-
-  function panelBody(key) {
-    if (!catalog || !choice) return <p className="muted">목록을 불러오는 중입니다.</p>;
-    if (key === "skin") {
-      return <SkinSection skinTypes={catalog.skinTypes} concerns={catalog.concerns} skinType={choice.skinType}
-        myConcerns={choice.concerns} onSkinType={(skinType) => update({ skinType })} onToggleConcern={toggleConcern} />;
-    }
-    if (key === "products") {
-      return <ProductsSection products={catalog.products} owned={choice.owned} onOwned={setOwned}
-        onRegistered={addRegistered} />;
-    }
-    if (key === "ingredients") return <IngredientsSection products={owned} />;
-    if (key === "rules") return <RulesSection plan={plan} error={planError} onShowConcern={showConcern} />;
-    if (key === "routine") {
-      return <RoutineSection catalog={catalog} skinType={choice.skinType} concerns={choice.concerns} routine={choice.routine}
-        onToggleConcern={toggleConcern} onRoutine={(routine) => update({ routine })} onAddOwned={addOwned} />;
-    }
-    return <RecommendSection recs={recs} error={recsError} sorts={catalog.sorts} sort={choice.sort}
-      onSort={(sort) => update({ sort })} hasConcerns={choice.concerns.length > 0} owned={choice.owned}
-      skinType={choice.skinType} onOwned={setOwned} />;
-  }
-
+  const idx = PANELS.findIndex((p) => p.key === panel);
+  // 모달은 따로 열린다. 이동 버튼은 지금 모달을 닫고 앞뒤 모달을 연다.
+  const nav = { prev: PANELS[idx - 1], next: PANELS[idx + 1], onGo: setPanel, onClose: () => setPanel(null) };
+  const nothing = !catalog || !choice;
+  const skinBody = nothing ? null : (
+    <>
+      <SkinSection skinTypes={catalog.skinTypes} concerns={catalog.concerns} skinType={choice.skinType}
+        myConcerns={choice.concerns} onSkinType={(skinType) => update({ skinType })} onToggleConcern={toggleConcern} />
+      <ModalNav {...nav} />
+    </>
+  );
+  const needsBody = nothing ? null : (
+    <>
+      <RoutineNeeds concerns={catalog.concerns} myConcerns={choice.concerns} ingredients={ingredients} error={ingredientError}
+        picked={choice.routine.ingredients} onToggleIngredient={toggleIngredient} onPickRelated={pickIngredients}
+        onClear={clearIngredients} onOpenSkin={() => setPanel("skin")} />
+      <ModalNav {...nav} />
+    </>
+  );
+  const routineBody = nothing ? null : (
+    <>
+      <RoutineSection catalog={catalog} skinType={choice.skinType} concerns={choice.concerns} routine={choice.routine}
+        plan={plan} planError={planError} onRoutine={setRoutine} onRegistered={addRegistered} />
+      <ModalNav {...nav} done="완료" />
+    </>
+  );
+  const bodies = { skin: skinBody, needs: needsBody, routine: routineBody };
   return (
     <ProductNames products={catalog?.products || NO_PRODUCTS}>
     <div className="app" data-slot={focus.slot}>
       <Sidebar current={panel} counts={counts} onOpen={setPanel} />
       <main className="stage">
-        <StageHead plan={plan} focus={focus} today={today} ownedCount={owned.length} onPick={pickSlide} onStep={stepSlideBy} />
+        <StageHead plan={plan} focus={focus} today={today} ownedCount={chosen.length} onPick={pickSlide} onStep={stepSlideBy} />
         {loadError && <p className="notice avoid">서버에 연결하지 못했습니다: {loadError}</p>}
         {planError && <p className="notice avoid">루틴을 만들지 못했습니다: {planError}</p>}
         <div className="board-wrap">
@@ -191,19 +174,12 @@ export default function App() {
         <p className="disclaimer">{plan?.disclaimer || DEFAULT_DISCLAIMER}</p>
       </main>
 
-      <Popup title={current?.title || ""} open={Boolean(current)} wide={current?.wide} side
-        onClose={() => setPanel(null)}>
-        {/* 팝업이 열린 동안 뒤의 메뉴는 누를 수 없으므로, 팝업 안에서 다른 메뉴로 바로 바꾼다. */}
-        <div className="popup-tabs" role="tablist" aria-label="메뉴 바꾸기">
-          {PANELS.map((p) => (
-            <button key={p.key} type="button" role="tab" aria-selected={p.key === panel}
-              className={`tab${p.key === panel ? " on" : ""}`} onClick={() => setPanel(p.key)}>
-              {p.label}{counts[p.key] > 0 && <i>{counts[p.key]}</i>}
-            </button>
-          ))}
-        </div>
-        {current && panelBody(current.key)}
-      </Popup>
+      {/* 세 모달은 서로 독립이다. 한 번에 하나만 열리고 탭으로 오가지 않는다. */}
+      {PANELS.map((p) => (
+        <Popup key={p.key} title={p.title} open={panel === p.key} wide={p.wide} onClose={() => setPanel((now) => (now === p.key ? null : now))}>
+          {bodies[p.key]}
+        </Popup>
+      ))}
       <Popup title={detail ? `${DAY_NAMES[detail.day]} ${SLOT_NAMES[detail.slot]}` : ""} open={Boolean(detail)}
         onClose={() => setDetail(null)}>
         {detail && <DayDetail plan={plan} selected={detail} />}

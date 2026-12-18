@@ -76,6 +76,17 @@ export function groupIngredients(ingredients, myConcerns) {
   const others = ingredients.filter((i) => !related.includes(i) && (i.effects.length || i.concerns.length));
   return { related, others };
 }
+// 예전 화면은 "내 화장품"을 번호 목록(owned)으로 저장했다. 이제는 단계(종류)마다 하나라서, 종류별로 먼저 나온 한 개씩만 옮긴다.
+// 카탈로그에 없는 번호는 뺀다.
+export function migrateOwned(owned, products) {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const steps = {};
+  for (const id of Array.isArray(owned) ? owned : []) {
+    const product = byId.get(id);
+    if (product && !(product.category in steps)) steps[product.category] = id;
+  }
+  return steps;
+}
 // 단계별로 고른 제품 번호 중 아직 카탈로그에 있고 그 단계(category)가 맞는 것만 남긴다.
 export function cleanSteps(steps, products) {
   const byId = new Map(products.map((p) => [p.id, p]));

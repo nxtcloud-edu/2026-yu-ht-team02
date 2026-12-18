@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, ROUTINE_STEPS, SLIDE_COUNT, cleanSteps, groupIngredients, ingredientBlurb, slideAt, slideIndex, stepSlide } from "./labels.js";
+import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts, ROUTINE_STEPS, SLIDE_COUNT, cleanSteps, groupIngredients, migrateOwned, ingredientBlurb, slideAt, slideIndex, stepSlide } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -108,4 +108,11 @@ test("루틴 단계는 세안부터 바르는 순서로 여섯 가지이고, 고
   const products = [{ id: 1, category: "cleanser" }, { id: 2, category: "toner" }];
   assert.deepEqual(cleanSteps({ cleanser: 1, toner: 1, serum: 2, sunscreen: 99 }, products), { cleanser: 1 });
   assert.deepEqual(cleanSteps(undefined, products), {});
+});
+test("예전에 저장한 내 화장품은 종류별로 한 개씩 단계로 옮기고, 없는 제품은 뺀다", () => {
+  const products = [{ id: 1, category: "cleanser" }, { id: 2, category: "toner" }, { id: 3, category: "toner" }, { id: 4, category: "serum" }];
+  assert.deepEqual(migrateOwned([2, 1, 3, 4, 99], products), { toner: 2, cleanser: 1, serum: 4 });   // 같은 종류는 먼저 나온 것만
+  assert.deepEqual(migrateOwned([], products), {});
+  assert.deepEqual(migrateOwned(undefined, products), {});
+  assert.deepEqual(migrateOwned("x", products), {});
 });

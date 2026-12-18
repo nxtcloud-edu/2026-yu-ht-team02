@@ -42,7 +42,6 @@
   --ok-soft: #E3E9DC;
   --radius: 18px;
   --rail: 88px;           /* 왼쪽 메뉴 너비 */
-  --board-space: 72px;    /* 보드 아래에 비워 두는 높이 */
   --col-w: clamp(260px, 23vw, 320px);   /* 보드 요일 열 너비 */
   --ease: cubic-bezier(.19, 1, .22, 1);
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -156,8 +155,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mini-caption.active { color: var(--moon-ink); }
 
 /* ---- 보드 ---- */
-.board-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--line);
-              margin-bottom: var(--board-space); }
+.board-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); }
 /* 뒤의 큰 외곽선 글씨. 가로 스크롤보다 느리게 움직인다. */
 .watermark { position: absolute; left: 0; bottom: -0.18em; z-index: 0; pointer-events: none; white-space: nowrap;
              font: 700 clamp(140px, 22vw, 340px)/1 var(--display); letter-spacing: -0.05em; color: transparent;
@@ -166,6 +164,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .board-scroll { position: absolute; inset: 0; z-index: 1; overflow: auto; overscroll-behavior: contain;
                 scroll-snap-type: x mandatory; scroll-padding-inline: 24px; }
 .board-scroll:focus-visible { outline-offset: -2px; }
+/* ---- 3D 화장대: 보드 바로 아래. 아래쪽(다리)은 서서히 사라지게 한다. ---- */
+.vanity { position: relative; flex: 0 0 auto; height: clamp(190px, 31vh, 320px); margin-top: 6px; }
+.vanity-canvas { position: absolute; inset: 0; touch-action: none; cursor: grab;
+                 -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.vanity-canvas:active { cursor: grabbing; }
+.vanity-note { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; padding: 4px 14px;
+               border-radius: 999px; font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--paper) 70%, transparent);
+               pointer-events: none; white-space: nowrap; }
 /* 앞뒤 여백을 열 반 너비만큼 남겨 첫 요일과 마지막 요일도 가운데에 올 수 있게 한다. */
 .board { display: flex; align-items: flex-start; gap: 12px; width: max-content;
          padding: 0 calc(50% - var(--col-w) / 2) 36px; }
@@ -251,17 +257,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes sheet-in { from { transform: translateX(-28px); opacity: 0; } }
 /* 가운데에 뜨는 창(보드 칸 자세히) */
 .popup:not(.sheet) { margin: auto; width: min(560px, 92vw); }
-.popup:not(.sheet) .popup-inner { max-height: 86dvh; border-radius: 26px; box-shadow: 0 30px 80px rgb(52 54 47 / 0.22);
+.popup:not(.sheet).wide { width: min(880px, 94vw); }
+.popup:not(.sheet) .popup-inner { max-height: 90dvh; border-radius: 26px; box-shadow: 0 30px 80px rgb(52 54 47 / 0.22);
                                  animation: pop-in 0.5s var(--ease) both; }
 @keyframes pop-in { from { transform: translateY(16px) scale(0.97); opacity: 0; } }
-.popup-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -4px 16px; padding: 0 4px 2px; }
-.tab { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px;
-       border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.25s; }
-.tab:hover { color: var(--olive); border-color: var(--olive); }
-.tab.on { background: var(--olive); border-color: var(--olive); color: var(--on-olive); }
-.tab i { font: 700 10.5px/16px var(--mono); font-style: normal; min-width: 16px; padding: 0 4px; border-radius: 999px;
-         background: var(--sunken); color: var(--olive); }
-
 /* ---- 공통 부품 ---- */
 .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .badge { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--sunken); color: var(--muted); white-space: nowrap; }
@@ -293,22 +292,15 @@ button.icon:hover { border-color: var(--olive); color: var(--olive); }
 
 /* 입력칸 */
 .field { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; }
-.sort { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.sort .field { width: auto; }
 
 /* 내 화장품 */
-.owned { display: flex; flex-wrap: wrap; gap: 10px; }
-.owned-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 1px solid var(--line);
-              border-radius: 14px; background: var(--paper); animation: slide-up 0.4s var(--ease) backwards; }
 .thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
 .thumb { flex: none; }
 .thumb.lg { width: 48px; height: 48px; border-radius: 10px; }
 .thumb.ph { display: inline-block; background: var(--sunken); }
 .find { margin-top: 8px; }
 /* 종류로 좁히기, 결과 개수 */
-.cat-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 button.small:disabled { opacity: 0.4; cursor: default; background: transparent; }
-.result-count { margin: 8px 0 0; }
 /* 목록은 남는 화면 높이만큼 보이게 한다(작은 화면에서는 최소 320px) */
 .catalog { margin-top: 6px; max-height: max(320px, calc(100dvh - 520px)); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
 .line { min-width: 0; flex: 1; }
@@ -320,15 +312,19 @@ button.small:disabled { opacity: 0.4; cursor: default; background: transparent; 
 .upload:focus-within span { outline: 2px solid var(--olive); outline-offset: 2px; }
 .photo-field { display: flex; align-items: center; gap: 14px; }
 .photo-preview { display: block; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
-.register { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-.register h3 { margin-top: 0; }
-.register p { margin: 2px 0 0; }
-.register form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-.register .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.register .upload { display: inline-block; }
-.register label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-.register button[type="submit"] { align-self: flex-start; }
 
+/* 모달 아래 이동 버튼 */
+.modal-nav { position: sticky; bottom: -28px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             margin: 22px -24px -28px; padding: 14px 24px; border-top: 1px solid var(--line);
+             background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(8px); }
+.modal-nav-right { display: flex; gap: 8px; }
+.head-actions { display: flex; gap: 8px; }
+.picker-foot { display: flex; justify-content: space-between; gap: 8px; width: 100%; }
+.register-form { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.register-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.register-form .upload { display: inline-block; }
+.register-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; gap: 8px; align-items: center; }
 /* 루틴 만들기 */
 .need-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
 .need-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; text-align: left;
@@ -361,16 +357,8 @@ button.small:disabled { opacity: 0.4; cursor: default; background: transparent; 
 .warn-item.caution { background: var(--caution-soft); color: var(--caution); border-color: color-mix(in srgb, var(--caution) 30%, transparent); }
 .warn-item .muted { color: inherit; opacity: 0.75; }
 .warn-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.route-foot { position: sticky; bottom: -28px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding: 12px 0;
-              background: linear-gradient(to top, var(--card) 70%, transparent); }
 button:disabled { opacity: 0.55; cursor: default; }
 /* 성분과 효과 */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--sunken); color: var(--text); }
-.chip.effect { background: var(--sun-soft); color: var(--olive); font-weight: 600; }
-.ingredient-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 16px; }
-.ingredient-card { padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
-.ingredient-card .key { margin-top: 8px; font-size: 13.5px; color: var(--moon-ink); font-weight: 600; }
 .all { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
 .all summary { cursor: pointer; }
 
@@ -394,12 +382,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .usage-item b { margin-right: 8px; }
 
 /* 고민별 추천 */
-.rec-block { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
-.rec-block:first-of-type { border-top: 0; }
 .need { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-.rec-list { margin: 12px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
-.rec-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px;
-           border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .fact { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--sunken); }
 .fact.key { background: var(--moon-soft); color: var(--moon-ink); font-weight: 600; }
@@ -407,12 +390,11 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 /* ---- 좁은 화면: 메뉴는 아래 줄, 보드 열은 화면 너비에 맞춘다 ---- */
 @media (max-width: 960px) {
-  :root { --board-space: 0px; }
   .stage-head { grid-template-columns: 1fr; grid-template-areas: "title" "stats" "mini"; }
   .stats { overflow-x: auto; justify-content: flex-start; }
   .mini-week { width: auto; align-self: auto; }
 }
-@media (max-width: 560px) { .register .form-row { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .register-form .form-row { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   :root { --rail: 0px; --col-w: 80vw; }
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
