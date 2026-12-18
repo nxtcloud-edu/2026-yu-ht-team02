@@ -49,6 +49,22 @@ export function matchKind(product, query) {
   return null;
 }
 
+// 제품 한 줄에 보일 사실(가격, 용량, 평점). 모르는 값(비어 있거나 0 이하)은 뺀다.
+export function productFacts(product) {
+  const facts = [];
+  if (product.price > 0) facts.push(won(product.price));
+  if (product.volumeMl > 0) facts.push(`${product.volumeMl}ml`);
+  if (product.rating > 0) facts.push(`★ ${Number(product.rating.toFixed(2))}`);
+  return facts;
+}
+// 찾기 결과를 종류(category)별로 센다. 모든 종류가 키로 들어 있다(없으면 0).
+export function countByCategory(hits) {
+  const counts = Object.fromEntries(Object.keys(CATEGORIES).map((code) => [code, 0]));
+  for (const { product } of hits) if (product.category in counts) counts[product.category] += 1;
+  return counts;
+}
+// 종류로 좁힌다. category가 비어 있으면 그대로 돌려준다.
+export const filterByCategory = (hits, category) => (category ? hits.filter((h) => h.product.category === category) : hits);
 // 검색어에 맞는 제품을 [{product, kind}] 로 돌려준다. 검색어가 없으면 모두(kind는 null)이고, 같은 순위 안에서는 원래 순서를 지킨다.
 export function searchProducts(products, query) {
   if (!normalize(query)) return products.map((product) => ({ product, kind: null }));

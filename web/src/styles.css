@@ -291,9 +291,18 @@ button.icon:hover { border-color: var(--olive); color: var(--olive); }
 .owned-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 1px solid var(--line);
               border-radius: 14px; background: var(--paper); animation: slide-up 0.4s var(--ease) backwards; }
 .thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.thumb { flex: none; }
+.thumb.lg { width: 48px; height: 48px; border-radius: 10px; }
+.thumb.ph { display: inline-block; background: var(--sunken); }
 .add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 8px; }
-.catalog { margin-top: 10px; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
-.catalog-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px;
+/* 종류로 좁히기, 결과 개수 */
+.cat-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+button.small:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.result-count { margin: 8px 0 0; }
+/* 목록은 남는 화면 높이만큼 보이게 한다(작은 화면에서는 최소 320px) */
+.catalog { margin-top: 6px; max-height: max(320px, calc(100dvh - 520px)); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.line { min-width: 0; flex: 1; }
+.catalog-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px;
                border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
 .upload { display: inline-block; cursor: pointer; }
 .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }

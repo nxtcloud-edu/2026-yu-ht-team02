@@ -1,7 +1,7 @@
 // labels.js의 제품 이름 표시와 찾기를 확인한다. 실행: npm test (web 폴더)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchKind, percentText, productLabel, searchProducts } from "./labels.js";
+import { countByCategory, filterByCategory, matchKind, percentText, productFacts, productLabel, searchProducts } from "./labels.js";
 
 const ing = (name, inci = "") => ({ name, inci });
 const retinol = { id: 1, brand: "샘플더마", name: "레티놀 0.3% 세럼", ingredients: [ing("레티놀", "Retinol"), ing("글리세린", "Glycerin")] };
@@ -39,4 +39,23 @@ test("제품명에서 추정한 성분에는 (추정)을 붙인다", () => {
 test("맞지 않으면 빠지고, 검색어가 없으면 모두 원래 순서로 나온다", () => {
   assert.deepEqual(searchProducts(all, "없는제품"), []);
   assert.deepEqual(searchProducts(all, "  ").map((h) => h.product.id), [2, 3, 1]);
+});
+test("제품 한 줄에는 아는 값만 가격, 용량, 평점 순으로 붙는다", () => {
+  assert.deepEqual(productFacts({ price: 24000, volumeMl: 30, rating: 4.4 }), ["24,000원", "30ml", "★ 4.4"]);
+  assert.deepEqual(productFacts({ price: 15000, volumeMl: 80.5, rating: 4.63 }), ["15,000원", "80.5ml", "★ 4.63"]);
+  assert.deepEqual(productFacts({ price: null, volumeMl: null, rating: null }), []);
+  assert.deepEqual(productFacts({ price: 0, volumeMl: 0, rating: 0 }), []);
+  assert.deepEqual(productFacts({ price: 9000, volumeMl: null, rating: 4.0 }), ["9,000원", "★ 4"]);
+});
+test("종류별 개수는 모든 종류를 0부터 세고, 종류로 좁힐 수 있다", () => {
+  const mixed = [{ ...retinol, category: "serum" }, { ...toner, category: "toner" }, { ...retinolLow, category: "serum" }];
+  const hits = searchProducts(mixed, "");
+  assert.deepEqual(countByCategory(hits), { cleanser: 0, toner: 1, serum: 2, treatment: 0, moisturizer: 0, sunscreen: 0 });
+  assert.deepEqual(filterByCategory(hits, "serum").map((h) => h.product.id), [1, 3]);
+  assert.equal(filterByCategory(hits, "").length, 3);
+  assert.deepEqual(filterByCategory(hits, "sunscreen"), []);
+  // 검색어를 적으면 그 결과 안에서 센다
+  assert.deepEqual(countByCategory(searchProducts(mixed, "레티놀")), { cleanser: 0, toner: 1, serum: 2, treatment: 0, moisturizer: 0, sunscreen: 0 });
+  assert.equal(countByCategory(searchProducts(mixed, "병풀")).toner, 1);
+  assert.equal(countByCategory(searchProducts(mixed, "병풀")).serum, 0);
 });

@@ -1,20 +1,28 @@
 // 내가 쓰는 화장품(팝업): 넣은 제품 목록, 브랜드·제품명·성분으로 찾기, 사진 올리기, 직접 등록.
 import { useState } from "react";
 import { api, uploadPhoto } from "./api.js";
-import { CATEGORIES, MATCH_NAMES, productLabel, searchProducts } from "./labels.js";
+import { CATEGORIES, MATCH_NAMES, countByCategory, filterByCategory, productFacts, productLabel, searchProducts } from "./labels.js";
 
 // kind는 찾기 결과가 왜 걸렸는지(이름 일치, 이름에 포함, 브랜드, 성분). 이름이 그대로 맞은 것은 진하게 보인다.
-function ProductLine({ product, kind }) {
+// facts가 true면 가격·용량·평점도 보인다(모르는 값은 빠진다).
+function ProductLine({ product, kind, facts }) {
+  const extra = facts ? productFacts(product) : [];
   return (
-    <div>
+    <div className="line">
       <div className="name">{productLabel(product)}</div>
       <div className="muted small">
-        {CATEGORIES[product.category]}
-        {product.manufacturer && ` · 제조 ${product.manufacturer}`}
+        {[CATEGORIES[product.category], ...extra, product.manufacturer && `제조 ${product.manufacturer}`].filter(Boolean).join(" · ")}
         {kind && <> <span className={`chip${kind === "exact" ? " effect" : ""}`}>{MATCH_NAMES[kind]}</span></>}
       </div>
     </div>
   );
+}
+// 사진이 없는 제품(직접 등록 등)은 같은 크기의 빈 칸을 둬서 줄이 어긋나지 않게 한다.
+function Thumb({ photo, large }) {
+  const size = large ? " lg" : "";
+  return photo
+    ? <img className={`thumb${size}`} src={photo} alt="" loading="lazy" decoding="async" />
+    : <span className={`thumb ph${size}`} aria-hidden="true" />;
 }
 
 export default function ProductsSection({ products, owned, onOwned, onRegistered }) {
@@ -24,10 +32,13 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
   const [registerOpen, setRegisterOpen] = useState(false);
   const [registerNote, setRegisterNote] = useState("");
 
+  const [category, setCategory] = useState("");     // 종류로 좁히기. 빈 값이면 전체
   const mine = products.filter((p) => owned.includes(p.id));
-  const shown = searchProducts(products, query);
+  const hits = searchProducts(products, query);     // 검색어에 맞는 것(종류 필터 전)
+  const counts = countByCategory(hits);
+  const shown = filterByCategory(hits, category);
   const searching = query.trim() !== "";
-  const hasExact = shown.some((hit) => hit.kind === "exact");
+  const hasExact = hits.some((hit) => hit.kind === "exact");   // 다른 종류에 정확히 같은 이름이 있어도 있다고 본다
 
   async function choosePhoto(event) {
     const file = event.target.files[0];
@@ -74,7 +85,7 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
         {mine.length === 0 && <p className="muted">아직 넣은 화장품이 없습니다. 찾거나 사진을 올려 넣어 주세요.</p>}
         {mine.map((p) => (
           <div key={p.id} className="owned-item">
-            {p.photo && <img className="thumb" src={p.photo} alt="" />}
+            <Thumb photo={p.photo} />
             <ProductLine product={p} />
             <button type="button" className="icon" aria-label={`${productLabel(p)} 빼기`} onClick={() => onOwned(p.id, false)}>✕</button>
           </div>
@@ -86,6 +97,18 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
           <h3>제품명으로 찾기</h3>
           <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="제품명을 그대로 적어 주세요. 예: 샘플더마 레티놀 0.3% 세럼" aria-label="제품 찾기" />
+          <div className="cat-filter" role="group" aria-label="종류로 좁히기">
+            <button type="button" className={`small${category ? "" : " on"}`} aria-pressed={!category}
+              onClick={() => setCategory("")}>전체 {hits.length}</button>
+            {Object.entries(CATEGORIES).map(([code, label]) => (
+              <button key={code} type="button" className={`small${category === code ? " on" : ""}`}
+                aria-pressed={category === code} disabled={counts[code] === 0 && category !== code}
+                onClick={() => setCategory(category === code ? "" : code)}>{label} {counts[code]}</button>
+            ))}
+          </div>
+          <p className="muted small result-count" aria-live="polite">
+            {shown.length}개{(searching || category) && ` · 전체 ${products.length}개 중`}
+          </p>
           <div className="catalog">
             {searching && shown.length > 0 && !hasExact && (
               <p className="muted small">이름이 정확히 같은 제품은 없습니다. 비슷한 제품을 보여 드립니다.</p>
@@ -95,7 +118,8 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
               const have = owned.includes(p.id);
               return (
                 <div key={p.id} className="catalog-row">
-                  <ProductLine product={p} kind={kind} />
+                  <Thumb photo={p.photo} large />
+                  <ProductLine product={p} kind={kind} facts />
                   <button type="button" className={`small${have ? " on" : ""}`} onClick={() => onOwned(p.id, !have)}>
                     {have ? "넣음" : "넣기"}
                   </button>
