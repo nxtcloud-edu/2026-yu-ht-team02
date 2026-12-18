@@ -29,7 +29,6 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
   const [query, setQuery] = useState("");
   const [photo, setPhoto] = useState(null);           // 올린 사진 {photo, url, message}
   const [photoNote, setPhotoNote] = useState("");
-  const [registerOpen, setRegisterOpen] = useState(false);
   const [registerNote, setRegisterNote] = useState("");
 
   const [category, setCategory] = useState("");     // 종류로 좁히기. 빈 값이면 전체
@@ -48,7 +47,6 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
       const result = await uploadPhoto(file);
       setPhoto(result);
       setPhotoNote(result.message);
-      setRegisterOpen(true);
     } catch (error) {
       setPhotoNote(`사진을 올리지 못했습니다: ${error.message}`);
     }
@@ -92,74 +90,75 @@ export default function ProductsSection({ products, owned, onOwned, onRegistered
         ))}
       </div>
 
-      <div className="add-grid">
-        <div>
-          <h3>제품명으로 찾기</h3>
-          <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="제품명을 그대로 적어 주세요. 예: 샘플더마 레티놀 0.3% 세럼" aria-label="제품 찾기" />
-          <div className="cat-filter" role="group" aria-label="종류로 좁히기">
-            <button type="button" className={`small${category ? "" : " on"}`} aria-pressed={!category}
-              onClick={() => setCategory("")}>전체 {hits.length}</button>
-            {Object.entries(CATEGORIES).map(([code, label]) => (
-              <button key={code} type="button" className={`small${category === code ? " on" : ""}`}
-                aria-pressed={category === code} disabled={counts[code] === 0 && category !== code}
-                onClick={() => setCategory(category === code ? "" : code)}>{label} {counts[code]}</button>
-            ))}
-          </div>
-          <p className="muted small result-count" aria-live="polite">
-            {shown.length}개{(searching || category) && ` · 전체 ${products.length}개 중`}
-          </p>
-          <div className="catalog">
-            {searching && shown.length > 0 && !hasExact && (
-              <p className="muted small">이름이 정확히 같은 제품은 없습니다. 비슷한 제품을 보여 드립니다.</p>
-            )}
-            {shown.length === 0 && <p className="muted small">찾는 제품이 없습니다. 오른쪽 '직접 등록'으로 넣을 수 있습니다.</p>}
-            {shown.map(({ product: p, kind }) => {
-              const have = owned.includes(p.id);
-              return (
-                <div key={p.id} className="catalog-row">
-                  <Thumb photo={p.photo} large />
-                  <ProductLine product={p} kind={kind} facts />
-                  <button type="button" className={`small${have ? " on" : ""}`} onClick={() => onOwned(p.id, !have)}>
-                    {have ? "넣음" : "넣기"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+      <section className="find">
+        <h3>제품명으로 찾기</h3>
+        <input type="search" className="field" value={query} onChange={(e) => setQuery(e.target.value)}
+          placeholder="제품명을 그대로 적어 주세요. 예: 샘플더마 레티놀 0.3% 세럼" aria-label="제품 찾기" />
+        <div className="cat-filter" role="group" aria-label="종류로 좁히기">
+          <button type="button" className={`small${category ? "" : " on"}`} aria-pressed={!category}
+            onClick={() => setCategory("")}>전체 {hits.length}</button>
+          {Object.entries(CATEGORIES).map(([code, label]) => (
+            <button key={code} type="button" className={`small${category === code ? " on" : ""}`}
+              aria-pressed={category === code} disabled={counts[code] === 0 && category !== code}
+              onClick={() => setCategory(category === code ? "" : code)}>{label} {counts[code]}</button>
+          ))}
         </div>
-
-        <div>
-          <h3>사진으로 올리기</h3>
-          <label className="upload">
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={choosePhoto} />
-            <span>제품 사진 고르기</span>
-          </label>
-          {photo && <img className="photo-preview" src={photo.url} alt="올린 제품 사진" />}
+        <p className="muted small result-count" aria-live="polite">
+          {shown.length}개{(searching || category) && ` · 전체 ${products.length}개 중`}
+        </p>
+        <div className="catalog">
+          {searching && shown.length > 0 && !hasExact && (
+            <p className="muted small">이름이 정확히 같은 제품은 없습니다. 비슷한 제품을 보여 드립니다.</p>
+          )}
+          {shown.length === 0 && <p className="muted small">찾는 제품이 없습니다. 아래 '직접 등록'으로 넣을 수 있습니다.</p>}
+          {shown.map(({ product: p, kind }) => {
+            const have = owned.includes(p.id);
+            return (
+              <div key={p.id} className="catalog-row">
+                <Thumb photo={p.photo} large />
+                <ProductLine product={p} kind={kind} facts />
+                <button type="button" className={`small${have ? " on" : ""}`} onClick={() => onOwned(p.id, !have)}>
+                  {have ? "넣음" : "넣기"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <section className="register">
+        <h3>직접 등록</h3>
+        <p className="muted small">목록에 없는 제품은 전성분을 붙여 넣어 등록합니다.</p>
+        <form onSubmit={register}>
+          <div className="form-row">
+            <label>브랜드<input className="field" name="brand" required maxLength={80} /></label>
+            <label>제품명<input className="field" name="name" required maxLength={80} /></label>
+          </div>
+          <div className="form-row">
+            <label>제조사 <span className="muted small">(선택. 포장의 '제조업자'. 예: 코스맥스)</span>
+              <input className="field" name="manufacturer" maxLength={80} />
+            </label>
+            <label>종류
+              <select className="field" name="category">
+                {Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="photo-field">
+            <label className="upload">
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={choosePhoto} />
+              <span>{photo ? "사진 바꾸기" : "사진 첨부"}</span>
+            </label>
+            {photo && <img className="photo-preview" src={photo.url} alt="올린 제품 사진" />}
+          </div>
           {photoNote && <p className="muted small">{photoNote}</p>}
-          <details className="register" open={registerOpen} onToggle={(e) => setRegisterOpen(e.currentTarget.open)}>
-            <summary>목록에 없는 제품 직접 등록</summary>
-            <form onSubmit={register}>
-              <label>브랜드<input className="field" name="brand" required maxLength={80} /></label>
-              <label>제품명<input className="field" name="name" required maxLength={80} /></label>
-              <label>제조사 <span className="muted small">(선택. 포장의 '제조업자'. 예: 코스맥스)</span>
-                <input className="field" name="manufacturer" maxLength={80} />
-              </label>
-              <label>종류
-                <select className="field" name="category">
-                  {Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
-              <label>전성분
-                <textarea className="field" name="ingredients" rows={4} required
-                  placeholder="정제수, 나이아신아마이드 10%, 글리세린, ..." />
-              </label>
-              <button type="submit">등록하고 내 화장품에 넣기</button>
-            </form>
-            {registerNote && <p className="muted small">{registerNote}</p>}
-          </details>
-        </div>
-      </div>
+          <label>전성분
+            <textarea className="field" name="ingredients" rows={4} required
+              placeholder="정제수, 나이아신아마이드 10%, 글리세린, ..." />
+          </label>
+          <button type="submit">등록하고 내 화장품에 넣기</button>
+        </form>
+        {registerNote && <p className="muted small">{registerNote}</p>}
+      </section>
     </div>
   );
 }
