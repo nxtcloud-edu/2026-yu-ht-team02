@@ -12,6 +12,8 @@ API
   POST /api/photos            제품 사진 올리기. 본문이 그림 파일이다
   POST /api/plan              {"productIds", "skinType"} → 겹침, 회복 밤, 한 주 아침·저녁 루틴
   GET  /api/recommendations   ?concerns=acne,pores&sort=score → 고민별 추천 제품
+  GET  /api/ingredients       DB의 성분과 효과, 그 성분이 필요한 피부 고민
+  POST /api/routine/suggest   {"skinType", "concerns", "ingredients", "steps"} → 비어 있는 단계의 추천 제품과 위험한 성분 조합(AI + 규칙)
 """
 
 import json
@@ -27,6 +29,7 @@ import db
 import migrate
 import planner
 import recommend
+import routine
 
 ROOT = pathlib.Path(__file__).parent
 WEB = ROOT / "web" / "dist"
@@ -43,6 +46,7 @@ PHOTO_NAME = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp)")
 MAX_PHOTO_BYTES = 5_000_000
 MAX_JSON_BYTES = 1_000_000
 MAX_PLAN_PRODUCTS = 60
+MAX_ROUTINE_PICKS = 20   # 루틴 만들기에서 한 번에 받는 고민·성분 수의 상한
 PHOTO_MESSAGE = ("사진을 저장했습니다. 사진에서 성분을 읽는 기능은 아직 없습니다(AI 연동 단계에서 붙입니다). "
                  "아래에 브랜드, 제품명, 전성분을 적어 등록해 주세요.")
 HOST = "127.0.0.1"
@@ -155,6 +159,22 @@ def make_handler(pool, uploads, web):
                 product = db.products(conn, [product_id])[0]
             self.send_json(201, {"product": product, "unknown": unknown})
 
+        def suggest_routine(self):
+            body = self.read_json()
+            concerns, ingredients = body.get("concerns", []), body.get("ingredients", [])
+            steps = body.get("steps", {})
+            if not (isinstance(concerns, list) and isinstance(ingredients, list)
+                    and all(isinstance(x, str) for x in [*concerns, *ingredients])):
+                raise ApiError(400, "concerns와 ingredients는 글자 목록입니다.")
+            if len(concerns) > MAX_ROUTINE_PICKS or len(ingredients) > MAX_ROUTINE_PICKS:
+                raise ApiError(400, f"고민과 성분은 각각 {MAX_ROUTINE_PICKS}개까지 고릅니다.")
+            if not isinstance(steps, dict) or not all(
+                    isinstance(k, str) and isinstance(v, int) and not isinstance(v, bool) for k, v in steps.items()):
+                raise ApiError(400, "steps는 {단계: 제품 번호}입니다.")
+            with pool.connection() as conn:
+                return self.send_json(200, routine.suggest(
+                    conn, str(body.get("skinType") or ""), list(dict.fromkeys(concerns)),
+                    list(dict.fromkeys(ingredients)), steps))
         def route_get(self, path, query):
             if path == "/api/skin-types":
                 with pool.connection() as conn:
@@ -166,6 +186,9 @@ def make_handler(pool, uploads, web):
             if path == "/api/products":
                 with pool.connection() as conn:
                     return self.send_json(200, {"products": db.products(conn)})
+            if path == "/api/ingredients":
+                with pool.connection() as conn:
+                    return self.send_json(200, {"ingredients": db.ingredients(conn)})
             if path == "/api/recommendations":
                 query = parse_qs(query)
                 codes = [c for c in ",".join(query.get("concerns", [])).split(",") if c]
@@ -194,6 +217,8 @@ def make_handler(pool, uploads, web):
                 overrides = {int(k): v for k, v in raw.items()}
                 with pool.connection() as conn:
                     return self.send_json(200, planner.make_plan(conn, ids, str(body.get("skinType") or ""), overrides))
+            if path == "/api/routine/suggest":
+                return self.suggest_routine()
             if path == "/api/products":
                 return self.register_product()
             if path == "/api/photos":
@@ -208,7 +233,7 @@ def make_handler(pool, uploads, web):
             except db.DuplicateProduct as error:
                 # 이미 있는 제품의 번호를 같이 알려서, 화면이 그 제품을 그대로 넣게 한다.
                 self.send_json(409, {"error": str(error), "productId": error.product_id})
-            except (recommend.RecommendError, planner.PlanError, db.DataError) as error:
+            except (recommend.RecommendError, planner.PlanError, routine.RoutineError, db.DataError) as error:
                 self.send_json(400, {"error": str(error)})
             except ApiError as error:
                 self.send_json(error.status, {"error": str(error)})

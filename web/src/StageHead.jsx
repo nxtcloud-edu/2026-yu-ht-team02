@@ -1,5 +1,7 @@
 // 보드 위 머리글. 보드에서 가운데 온 요일과 보고 있는 때(아침·저녁)를 큰 글씨로 보이고, 바뀔 때마다 글자가 올라오며 바뀐다.
-// 오른쪽에는 한 주 요약 숫자, 아래에는 해·달 칸으로 된 작은 한 주 달력이 있다. 달력 칸을 누르면 보드가 그 요일로 간다.
+// 오른쪽에는 작은 한 주 달력(해·달 칸)과 그 아래 한 주 요약 숫자가 있다.
+// 해·달 칸을 누르면 보드가 그 요일의 아침·저녁으로 가고, 요일 글자를 누르면 보고 있는 때는 그대로 요일만 옮긴다.
+// 화살표는 아침 → 저녁 → 다음 날 아침 순으로 한 단계씩 넘긴다.
 import { DAY_LETTERS, DAY_NAMES, KIND_NAMES, SLOT_NAMES, SLOTS } from "./labels.js";
 import { MoonIcon, SunIcon, nightCaption, slotOf } from "./WeekBoard.jsx";
 
@@ -42,39 +44,43 @@ export default function StageHead({ plan, focus, today, ownedCount, onPick, onSt
           </span>
         </h1>
         <p className="title-kind" key={`${focus.day}${focus.slot}${info.kind}`}>
-          {plan ? `${KIND_NAMES[info.kind]} · 제품 ${info.steps.length}개` : "왼쪽 메뉴에서 피부와 화장품을 고르면 한 주 루틴이 채워집니다"}
+          {plan ? `${KIND_NAMES[info.kind]} · 제품 ${info.steps.length}개` : "왼쪽에서 내 피부 → 필요 성분 → 루틴 만들기 순서로 고르면 한 주 루틴이 채워집니다"}
         </p>
       </div>
 
       <div className="stats" aria-label="한 주 요약">
-        <Stat label="내 화장품" value={ownedCount} />
+        <Stat label="고른 제품" value={ownedCount} />
         <Stat label="같은 날 금지" value={avoid} tone={avoid ? "avoid" : ""} />
         <Stat label="같은 때 주의" value={caution} tone={caution ? "caution" : ""} />
         <Stat label="회복 밤" value={plan?.recovery.days.length ?? 0} tone="recovery" />
       </div>
 
       <nav className="mini-week" aria-label="요일로 가기">
-        <button type="button" className="icon step" aria-label="앞 요일" onClick={() => onStep(-1)}>←</button>
+        <button type="button" className="icon step" aria-label="앞 단계(이전 아침·저녁)" onClick={() => onStep(-1)}>←</button>
         <div className="mini-grid" style={{ "--focus": focus.day }}>
           <i className="mini-focus" aria-hidden="true" />
           {DAY_LETTERS.map((letter, day) => {
             const [caption, tone] = nightCaption(plan, day);
             return (
-              <button key={day} type="button" className={`mini-day${day === today ? " today" : ""}`}
-                aria-current={day === focus.day ? "true" : undefined}
-                aria-label={`${DAY_NAMES[day]}로 가기`} onClick={() => onPick(day)}>
-                <span className="mini-letter">{letter}</span>
-                {SLOTS.map((slot) => (
-                  <span key={slot} className={`mini-tile ${slot === "AM" ? "sun" : "moon"} ${slotOf(plan, day, slot).kind}`}>
-                    {slot === "AM" ? <SunIcon /> : <MoonIcon />}
-                  </span>
-                ))}
+              <div key={day} className={`mini-day${day === today ? " today" : ""}`} role="group" aria-label={DAY_NAMES[day]}>
+                <button type="button" className="mini-letter" aria-current={day === focus.day ? "true" : undefined}
+                  aria-label={`${DAY_NAMES[day]}로 가기`} onClick={() => onPick(day)}>{letter}</button>
+                {SLOTS.map((slot) => {
+                  const picked = day === focus.day && slot === focus.slot;
+                  return (
+                    <button key={slot} type="button" aria-pressed={picked}
+                      className={`mini-tile ${slot === "AM" ? "sun" : "moon"} ${slotOf(plan, day, slot).kind}${picked ? " picked" : ""}`}
+                      aria-label={`${DAY_NAMES[day]} ${SLOT_NAMES[slot]}로 가기`} onClick={() => onPick(day, slot)}>
+                      {slot === "AM" ? <SunIcon /> : <MoonIcon />}
+                    </button>
+                  );
+                })}
                 <span className={`mini-caption ${tone}`}>{caption}</span>
-              </button>
+              </div>
             );
           })}
         </div>
-        <button type="button" className="icon step" aria-label="다음 요일" onClick={() => onStep(1)}>→</button>
+        <button type="button" className="icon step" aria-label="다음 단계(다음 아침·저녁)" onClick={() => onStep(1)}>→</button>
       </nav>
     </header>
   );

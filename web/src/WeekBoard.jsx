@@ -1,9 +1,9 @@
-// 가운데 한 주 루틴 보드. 요일마다 세로 열 하나에 아침·저녁 칸이 있고, 칸마다 바르는 순서와 활성 성분 함량을 바로 보인다.
-// 보드는 좌우·상하로 스크롤한다. 스크롤하는 동안 가운데에 가까운 열은 또렷하게, 먼 열은 흐리게 바뀐다.
-// 가운데 열(요일)과 보고 있는 때(아침·저녁)는 onFocus로 알려서 위 머리글과 배경이 따라 바뀌게 한다.
+// 가운데 한 주 루틴 보드. 아침 열과 저녁 열이 따로라서 한 주가 14개 열(슬라이드)이고, 열마다 칸 하나에 바르는 순서와 활성 성분 함량이 보인다.
+// 보드는 좌우로 스크롤한다(칸이 길면 위아래로도). 스크롤하는 동안 가운데에 가까운 열은 또렷하게, 먼 열은 흐리게 바뀐다.
+// 가운데 열의 요일과 때(아침·저녁)는 onFocus로 알려서 위 머리글과 배경이 따라 바뀌게 한다.
 // 칸을 누르면 그때의 자세한 루틴을 연다.
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { CATEGORIES, DAY_NAMES, KIND_NAMES, SLOT_NAMES, SLOTS, percentText } from "./labels.js";
+import { CATEGORIES, DAY_NAMES, KIND_NAMES, SLIDE_COUNT, SLOT_NAMES, percentText, slideAt, slideIndex } from "./labels.js";
 import { useLabel } from "./ProductNames.jsx";
 
 const EMPTY = { kind: "empty", steps: [] };
@@ -85,24 +85,23 @@ function Cell({ plan, day, slot, onOpen }) {
   );
 }
 
-const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus, onOpen }, ref) {
+const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, focusSlot, onFocus, onUserScroll, onOpen }, ref) {
   const scroller = useRef(null);
   const columns = useRef([]);
   const last = useRef({ day: -1, slot: "" });
-
-  // 그 요일 열을 가운데로 옮긴다. 위 미니 달력과 화살표 버튼이 부른다.
+  const focusIndex = slideIndex({ day: focusDay, slot: focusSlot });
+  // index번째 열(0~13)을 가운데로 옮긴다. 위 미니 달력과 화살표 버튼이 부른다.
   useImperativeHandle(ref, () => ({
-    scrollToDay(day, smooth = true) {
+    scrollToSlide(index, smooth = true) {
       const box = scroller.current;
-      const col = columns.current[day];
+      const col = columns.current[index];
       if (!box || !col) return;
       const left = col.offsetLeft - (box.clientWidth - col.offsetWidth) / 2;
       box.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
     },
   }), []);
-
-  // 스크롤 위치에서 열마다 가운데와의 거리(--near, 0~1)를 매기고, 가운데 요일과 보고 있는 때를 알린다.
-  // 프레임마다 React 상태를 바꾸지 않도록 열의 스타일 값은 직접 쓰고, 요일·때가 바뀔 때만 onFocus를 부른다.
+  // 스크롤 위치에서 열마다 가운데와의 거리(--near, 0~1)를 매기고, 가운데 열의 요일과 때를 알린다.
+  // 프레임마다 React 상태를 바꾸지 않도록 열의 스타일 값은 직접 쓰고, 열이 바뀔 때만 onFocus를 부른다.
   useEffect(() => {
     const box = scroller.current;
     let frame = 0;
@@ -111,52 +110,57 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
       const middle = box.scrollLeft + box.clientWidth / 2;
       let best = 0;
       let bestDistance = Infinity;
-      columns.current.forEach((col, day) => {
+      columns.current.forEach((col, index) => {
         if (!col) return;
         const distance = Math.abs(col.offsetLeft + col.offsetWidth / 2 - middle);
         col.style.setProperty("--near", Math.min(distance / (col.offsetWidth * 1.6), 1).toFixed(3));
-        if (distance < bestDistance) { bestDistance = distance; best = day; }
+        if (distance < bestDistance) { bestDistance = distance; best = index; }
       });
-      // 저녁 칸의 윗변이 보드 높이의 가운데보다 위로 올라오거나, 아래 끝까지 내렸으면 저녁을 보고 있는 것으로 본다.
-      const night = columns.current[best]?.querySelector('[data-slot="PM"]');
-      const atBottom = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-      const nightUp = night && night.getBoundingClientRect().top < box.getBoundingClientRect().top + box.clientHeight * 0.5;
-      const slot = atBottom || nightUp ? "PM" : "AM";
       // 뒤 배경 글씨가 스크롤보다 느리게 따라 움직이도록(시차) 보드를 감싼 곳에 가로 스크롤 값을 남긴다.
       box.parentElement.style.setProperty("--sx", String(box.scrollLeft));
-      if (best !== last.current.day || slot !== last.current.slot) {
-        last.current = { day: best, slot };
-        onFocus({ day: best, slot });
+      const { day, slot } = slideAt(best);
+      if (day !== last.current.day || slot !== last.current.slot) {
+        last.current = { day, slot };
+        onFocus({ day, slot });
       }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
+    // 사용자가 직접 밀거나 누르면(휠, 터치, 키보드) 화살표가 가려던 열은 잊고 지금 위치를 기준으로 삼는다.
+    const byUser = () => onUserScroll?.();
+    box.addEventListener("wheel", byUser, { passive: true });
+    box.addEventListener("touchstart", byUser, { passive: true });
+    box.addEventListener("keydown", byUser);
     box.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
+      box.removeEventListener("wheel", byUser);
+      box.removeEventListener("touchstart", byUser);
+      box.removeEventListener("keydown", byUser);
       box.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [onFocus, plan]);
-
+  }, [onFocus, onUserScroll, plan]);
   return (
     <div ref={scroller} className="board-scroll" tabIndex={0}
-      aria-label="한 주 루틴 보드. 좌우로 요일을, 위아래로 아침과 저녁을 넘겨 봅니다">
+      aria-label="한 주 루틴 보드. 좌우로 요일별 아침과 저녁을 한 칸씩 넘겨 봅니다">
       <div className="board" key={plan ? "plan" : "empty"}>
-        {DAY_NAMES.map((name, day) => {
-          const [caption, tone] = nightCaption(plan, day);
+        {Array.from({ length: SLIDE_COUNT }, (_, index) => {
+          const { day, slot } = slideAt(index);
+          // 쓰는 성분이나 "회복"은 저녁 열에만 적는다(아침 열은 같은 높이만 비워 둔다).
+          const [caption, tone] = slot === "PM" ? nightCaption(plan, day) : ["", ""];
           return (
-            <section key={name} ref={(el) => { columns.current[day] = el; }} style={{ "--col": day }}
-              className={`day-col${day === today ? " today" : ""}${day === focusDay ? " focus" : ""}`}
-              aria-label={name}>
+            <section key={index} ref={(el) => { columns.current[index] = el; }} style={{ "--col": index }}
+              className={`day-col ${slot === "AM" ? "am" : "pm"}${day === today ? " today" : ""}${index === focusIndex ? " focus" : ""}`}
+              aria-label={`${DAY_NAMES[day]} ${SLOT_NAMES[slot]}`}>
               <header className="day-head">
                 <span className="day-num">{String(day + 1).padStart(2, "0")}</span>
-                <span className="day-name">{name}</span>
+                <span className="day-name">{DAY_NAMES[day]}</span>
                 {day === today && <span className="today-mark">TODAY</span>}
                 <span className={`day-caption ${tone}`}>{caption}</span>
               </header>
-              {SLOTS.map((slot) => <Cell key={slot} plan={plan} day={day} slot={slot} onOpen={onOpen} />)}
+              <Cell plan={plan} day={day} slot={slot} onOpen={onOpen} />
             </section>
           );
         })}
@@ -164,5 +168,4 @@ const WeekBoard = forwardRef(function WeekBoard({ plan, today, focusDay, onFocus
     </div>
   );
 });
-
 export default WeekBoard;

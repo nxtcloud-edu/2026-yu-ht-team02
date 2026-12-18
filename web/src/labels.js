@@ -49,6 +49,72 @@ export function matchKind(product, query) {
   return null;
 }
 
+// ---- 루틴 만들기 ----
+// 스킨케어 단계. 세안부터 바르는 순서이고, 서버(routine.py)의 STEPS와 같은 category 값을 쓴다.
+export const ROUTINE_STEPS = [
+  { code: "cleanser", name: "세안", hint: "피부를 씻어 내는 첫 단계예요" },
+  { code: "toner", name: "토너", hint: "세안 뒤 결을 정돈하고 수분을 채워요" },
+  { code: "serum", name: "에센스·세럼", hint: "고민에 맞는 성분을 집중해서 더해요" },
+  { code: "treatment", name: "트리트먼트", hint: "스팟 케어나 각질 관리처럼 필요할 때 더해요" },
+  { code: "moisturizer", name: "보습", hint: "크림·로션으로 수분이 날아가지 않게 막아요" },
+  { code: "sunscreen", name: "자외선 차단", hint: "아침에 마지막으로 발라요" },
+];
+// 성분 하나를 "...에 좋아요"로 설명한다. 고른 고민에 필요한 성분이면 그 고민을 먼저, 아니면 DB의 효과를 쓴다.
+// 반환: {title: "여드름·피지·모공에 좋아요", detail: "여드름균을 줄인다"} (모르면 빈 글)
+export function ingredientBlurb(ingredient, myConcerns = []) {
+  const mine = ingredient.concerns.filter((c) => myConcerns.includes(c.code));
+  const concerns = mine.length ? mine : ingredient.concerns;
+  if (concerns.length) {
+    return { title: `${concerns.map((c) => c.name).join(", ")}에 좋아요`, detail: concerns[0].why };
+  }
+  if (ingredient.effects.length) return { title: `${ingredient.effects.join(", ")}에 좋아요`, detail: "" };
+  return { title: "기본 성분이에요", detail: "" };
+}
+// 고른 고민에 필요한 성분(위)과 그 밖의 효과 있는 성분(아래)으로 나눈다. 효과도 고민도 없는 성분(정제수 등)은 뺀다.
+export function groupIngredients(ingredients, myConcerns) {
+  const related = ingredients.filter((i) => i.concerns.some((c) => myConcerns.includes(c.code)));
+  const others = ingredients.filter((i) => !related.includes(i) && (i.effects.length || i.concerns.length));
+  return { related, others };
+}
+// 예전 화면은 "내 화장품"을 번호 목록(owned)으로 저장했다. 이제는 단계(종류)마다 하나라서, 종류별로 먼저 나온 한 개씩만 옮긴다.
+// 카탈로그에 없는 번호는 뺀다.
+export function migrateOwned(owned, products) {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const steps = {};
+  for (const id of Array.isArray(owned) ? owned : []) {
+    const product = byId.get(id);
+    if (product && !(product.category in steps)) steps[product.category] = id;
+  }
+  return steps;
+}
+// 단계별로 고른 제품 번호 중 아직 카탈로그에 있고 그 단계(category)가 맞는 것만 남긴다.
+export function cleanSteps(steps, products) {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  return Object.fromEntries(Object.entries(steps || {}).filter(([code, id]) => byId.get(id)?.category === code));
+}
+// 보드는 아침 열과 저녁 열이 따로 있어서 한 주가 14개 열(슬라이드)이다.
+// 월 아침(0) → 월 저녁(1) → 화 아침(2) … → 일 저녁(13).
+export const SLIDE_COUNT = DAY_NAMES.length * SLOTS.length;
+export const slideIndex = ({ day, slot }) => day * SLOTS.length + SLOTS.indexOf(slot);
+export const slideAt = (index) => ({ day: Math.floor(index / SLOTS.length), slot: SLOTS[index % SLOTS.length] });
+// delta만큼 앞뒤로 옮긴 {day, slot}을 돌려준다. 끝에서는 반대쪽 끝으로 이어진다.
+export const stepSlide = (focus, delta) => slideAt((((slideIndex(focus) + delta) % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT);
+// 제품 한 줄에 보일 사실(가격, 용량, 평점). 모르는 값(비어 있거나 0 이하)은 뺀다.
+export function productFacts(product) {
+  const facts = [];
+  if (product.price > 0) facts.push(won(product.price));
+  if (product.volumeMl > 0) facts.push(`${product.volumeMl}ml`);
+  if (product.rating > 0) facts.push(`★ ${Number(product.rating.toFixed(2))}`);
+  return facts;
+}
+// 찾기 결과를 종류(category)별로 센다. 모든 종류가 키로 들어 있다(없으면 0).
+export function countByCategory(hits) {
+  const counts = Object.fromEntries(Object.keys(CATEGORIES).map((code) => [code, 0]));
+  for (const { product } of hits) if (product.category in counts) counts[product.category] += 1;
+  return counts;
+}
+// 종류로 좁힌다. category가 비어 있으면 그대로 돌려준다.
+export const filterByCategory = (hits, category) => (category ? hits.filter((h) => h.product.category === category) : hits);
 // 검색어에 맞는 제품을 [{product, kind}] 로 돌려준다. 검색어가 없으면 모두(kind는 null)이고, 같은 순위 안에서는 원래 순서를 지킨다.
 export function searchProducts(products, query) {
   if (!normalize(query)) return products.map((product) => ({ product, kind: null }));
