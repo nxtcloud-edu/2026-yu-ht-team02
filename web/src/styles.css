@@ -167,13 +167,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
                 scroll-snap-type: x proximity; scroll-padding-inline: 24px; }
 .board-scroll:focus-visible { outline-offset: -2px; }
 /* 앞뒤 여백을 열 반 너비만큼 남겨 첫 요일과 마지막 요일도 가운데에 올 수 있게 한다. */
-.board { display: flex; align-items: flex-start; gap: 18px; width: max-content;
+.board { display: flex; align-items: flex-start; gap: 12px; width: max-content;
          padding: 0 calc(50% - var(--col-w) / 2) 36px; }
 .day-col { flex: 0 0 var(--col-w); scroll-snap-align: center;
            opacity: calc(1 - var(--near, 0) * 0.6); scale: calc(1 - var(--near, 0) * 0.06);
            filter: blur(calc(var(--near, 0) * 7px)) saturate(calc(1 - var(--near, 0) * 0.6));
            transform-origin: 50% 0; transition: opacity 0.3s ease, scale 0.3s ease, filter 0.3s ease;
            animation: col-in 0.8s var(--ease) backwards; animation-delay: calc(var(--col) * 55ms); }
+/* 요일이 바뀌는 곳(아침 열 앞)만 간격을 더 둬서 같은 요일의 아침·저녁이 한 쌍으로 보이게 한다. */
+.day-col.am:not(:first-child) { margin-left: 18px; }
 /* 흐린 요일도 마우스를 올리거나 키보드로 들어가면 읽을 수 있게 또렷하게 돌린다. */
 .day-col:hover, .day-col:focus-within { opacity: 1; filter: none; }
 @keyframes col-in { from { opacity: 0; translate: 0 36px; } }
@@ -198,12 +200,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cell { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 168px; margin-top: 12px;
         padding: 16px 16px 14px; text-align: left; font-size: 14px; cursor: pointer; color: var(--text);
         border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--paper) 82%, transparent);
-        transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s, opacity 0.35s, outline-color 0.3s; }
-/* 고른 때의 카드는 테두리로 강조하고, 같은 요일의 다른 카드는 흐리게 한다. 칸 수와 크기는 그대로다. */
-.cell.picked { outline: 2px solid var(--olive); outline-offset: 3px; }
-.cell.moon.picked { outline-color: var(--moon-ink); }
-.day-col.focus .cell:not(.picked) { opacity: 0.5; }
-.day-col.focus .cell:not(.picked):hover, .day-col.focus .cell:not(.picked):focus-visible { opacity: 1; }
+        transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s; }
 .cell:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgb(52 54 47 / 0.12); border-color: transparent; }
 .cell.sun.active { background: linear-gradient(160deg, var(--sun-soft), var(--paper) 75%); }
 .cell.moon.active { background: linear-gradient(160deg, var(--moon-soft), var(--paper) 75%); }

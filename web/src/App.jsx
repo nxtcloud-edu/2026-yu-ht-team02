@@ -15,7 +15,7 @@ import Sidebar, { PANELS } from "./Sidebar.jsx";
 import SkinSection from "./SkinSection.jsx";
 import StageHead from "./StageHead.jsx";
 import WeekBoard from "./WeekBoard.jsx";
-import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, stepSlide } from "./labels.js";
+import { DAY_NAMES, DEFAULT_DISCLAIMER, SLOT_NAMES, slideIndex, stepSlide } from "./labels.js";
 
 const SAVED = "skinary.v2";
 const NO_PRODUCTS = [];   // 목록을 받기 전에도 같은 배열을 넘겨 이름 표가 다시 만들어지지 않게 한다
@@ -72,7 +72,8 @@ export default function App() {
   }, []);
 
   // 처음에는 오늘 요일을 보드 가운데에 둔다.
-  useEffect(() => { board.current?.scrollToDay(today, false); }, [today]);
+  const start = useRef(focus);   // 처음 보여 줄 열: 오늘, 지금이 아침이면 아침 열 저녁이면 저녁 열
+  useEffect(() => { board.current?.scrollToSlide(slideIndex(start.current), false); }, []);
 
   useEffect(() => {
     if (choice) localStorage.setItem(SAVED, JSON.stringify(choice));
@@ -123,17 +124,13 @@ export default function App() {
     setOwned(product.id, true);
   };
   const onFocus = useCallback((next) => setFocus(next), []);
-  // 요일과 때(아침·저녁)를 골라 보드를 그쪽으로 옮긴다. 때를 안 주면 보고 있는 때를 그대로 두고 요일만 옮긴다.
-  // 요일 머리글은 보드가 스크롤되며 지나가는 요일을 따라 바뀌므로, 여기서는 때만 바로 바꾼다.
-  const pickSlide = (day, slot = focus.slot) => {
-    setFocus((f) => ({ ...f, slot }));
-    board.current?.scrollToDay(day, true, slot);
-  };
+  // 요일과 때(아침·저녁)를 골라 그 열을 보드 가운데로 옮긴다. 때를 안 주면 보고 있는 때 그대로 요일만 옮긴다.
+  // 머리글은 보드가 스크롤되며 가운데에 오는 열을 따라 바뀐다.
+  const pickSlide = (day, slot = focus.slot) => board.current?.scrollToSlide(slideIndex({ day, slot }));
   const stepSlideBy = (delta) => {
     const next = stepSlide(focus, delta);
     pickSlide(next.day, next.slot);
   };
-
   const owned = catalog && choice ? catalog.products.filter((p) => choice.owned.includes(p.id)) : [];
   const counts = {
     products: owned.length,

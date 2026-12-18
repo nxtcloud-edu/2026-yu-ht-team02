@@ -49,13 +49,13 @@ export function matchKind(product, query) {
   return null;
 }
 
-// 한 주 슬라이드의 한 단계는 (요일, 아침·저녁) 하나다. 월 아침 → 월 저녁 → 화 아침 … → 일 저녁 → (처음으로) 14단계.
+// 보드는 아침 열과 저녁 열이 따로 있어서 한 주가 14개 열(슬라이드)이다.
+// 월 아침(0) → 월 저녁(1) → 화 아침(2) … → 일 저녁(13).
+export const SLIDE_COUNT = DAY_NAMES.length * SLOTS.length;
+export const slideIndex = ({ day, slot }) => day * SLOTS.length + SLOTS.indexOf(slot);
+export const slideAt = (index) => ({ day: Math.floor(index / SLOTS.length), slot: SLOTS[index % SLOTS.length] });
 // delta만큼 앞뒤로 옮긴 {day, slot}을 돌려준다. 끝에서는 반대쪽 끝으로 이어진다.
-export function stepSlide({ day, slot }, delta) {
-  const total = DAY_NAMES.length * SLOTS.length;
-  const index = (((day * SLOTS.length + SLOTS.indexOf(slot) + delta) % total) + total) % total;
-  return { day: Math.floor(index / SLOTS.length), slot: SLOTS[index % SLOTS.length] };
-}
+export const stepSlide = (focus, delta) => slideAt((((slideIndex(focus) + delta) % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT);
 // 제품 한 줄에 보일 사실(가격, 용량, 평점). 모르는 값(비어 있거나 0 이하)은 뺀다.
 export function productFacts(product) {
   const facts = [];
